@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 28 天：GRPO 与强化学习微调：推理能力是奖励练出来的，不是示范教出来的</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI AGENTS 深入学习 · 第 28 天</div>
+  <h1>GRPO 与强化学习微调：推理能力是奖励练出来的，不是示范教出来的</h1>
+  <p class="thesis">第 4 天讲了 SFT 与 RLHF：SFT 是照着示范答案抄，RLHF 是按人类喜好调概率。但推理不一样——一道数学题，对就是对、错就是错，不需要人打分。DeepSeek-R1 的做法是：让模型自己对同一道题写很多份答案，答对的往上推、答错的往下压，推理能力就这么练出来了。关键的算法叫 GRPO：它把 PPO 里最贵的打分模型整个删掉，用同一组答案互相比较当基线。</p>
+  <div class="meta">2026-11-28 · 约 18 分钟</div>
+</header>
+
+<main>
+<section class="card">
+  <div class="eyebrow">01 为什么 SFT 教不会推理</div>
+  <h2>SFT 是抄答案，推理要的是试错</h2>
+  <p>SFT 的训练信号是“下一个词该是什么”：示范答案写一步，模型就学着写一步。它学到的是答案的样子，不是找答案的过程。推理题恰恰相反——中间步骤千变万化，只有最终答案能验对错。抄一百道例题，不等于会解第一百零一道。</p>
+  <p>第 4 天讲过，RLHF 是按人类偏好调概率：人喜欢哪个回答，就调高它的概率。但推理不需要“喜欢”，需要“对”。数学、代码、科学题的答案能用规则直接判定，这就给了强化学习一个不用人打分的奖励信号。后端类比：单元测试能自动判对错，就不用人工点检。</p>
+  <ul>
+    <li>SFT 学的是答案的形式，不是解题的过程。</li>
+    <li>推理题只有终点能验，中间步骤无法逐字打分。</li>
+    <li>规则能判对错的任务，奖励不用人给。</li>
+  </ul>
+</section>
+
+<section class="card c2">
+  <div class="eyebrow">02 PPO 为什么贵</div>
+  <h2>PPO 要养四个模型，打分模型最占地方</h2>
+  <p>第 4 天的 RLHF 用的就是 PPO。训练时要同时跑四个模型：策略（要练的模型）、参考模型（防跑偏的锚）、奖励模型（人类偏好的打分器）、还有一个打分模型 critic——它负责估计“从当前这一步往后，期望能拿多少分”。</p>
+  <p>critic 和策略一样大，训练时约占一半显存。更别扭的是：奖励通常只落在最后一个 token 上（整份答案对不对），critic 却要给每个 token 都估一个期望回报——像给一场考试的每一分钟都打分，只为了最后的总分。GRPO 的出发点就是：这个每 token 的打分器，能不能不要？</p>
+  <ul>
+    <li>PPO 四件套：策略、参考模型、奖励模型、critic。</li>
+    <li>critic 与策略同量级，约占一半训练显存。</li>
+    <li>奖励只在结尾，critic 却要逐 token 估值，性价比低。</li>
+  </ul>
+</section>
+
+<section class="card c3">
+  <div class="eyebrow">03 核心机制</div>
+  <h2>GRPO：同一道题写 G 份，组内比高低</h2>
+  <p>GRPO 的做法很直接：同一道题，让模型采样 G 份答案（常用 8–64 份），每份按规则打分；然后算这组的平均分和标准差，每份答案的优势 =（自己的分 − 组均值）/ 组标准差。高于平均的往上推，低于平均的往下压——基线不是学出来的，是这组答案自己算出来的。</p>
+  <p>更新时沿用 PPO 的老规矩：概率比值 clip 在 1±ε 之内，一步不许走太远；再加一项 KL 惩罚，把策略拽回参考模型身边，防它为了刷分跑偏。整个训练只剩三个模型，没有 critic——DeepSeekMath 实测：GSM8K 从 82.9% 提到 88.2%，MATH 从 46.8% 提到 51.7%。</p>
+  <ul>
+    <li>优势 =（奖励 − 组均值）/ 组标准差，组内比较代替 critic。</li>
+    <li>clip 限步幅、KL 锚参考模型，更新不敢走太远。</li>
+    <li>后端类比：A/B 测试里拿同批流量互比，不用另建评估服务。</li>
+  </ul>
+  <div class="anim"><h3>动画：组内比高低：优势就是自己比组平均高多少</h3><div class="cap">机制示意，不是真实模型行为：分数与组大小是示意，真实训练按任务配置。</div><div class="step"><div class="n">1</div><div><div class="lab">同一道题</div><div class="txt">给模型同一道数学题，不给示范答案。</div><div class="ro">1 道题</div></div></div><div class="step"><div class="n">2</div><div><div class="lab">各写一份</div><div class="txt">采样 8 份答案，写法各不相同，有的对有的错。</div><div class="ro">G = 8 份答案</div></div></div><div class="step"><div class="n">3</div><div><div class="lab">规则打分</div><div class="txt">答案对不对，规则直接判：对 1 分，错 0 分。</div><div class="ro">对 1 分，错 0 分</div></div></div><div class="step"><div class="n">4</div><div><div class="lab">算组均值</div><div class="txt">8 份里 3 份对，组均值 0.375——这就是基线。</div><div class="ro">均值 0.375</div></div></div><div class="step"><div class="n">5</div><div><div class="lab">优势正负</div><div class="txt">答对的优势为正、往上推；答错的优势为负、往下压。</div><div class="ro">对的为正，错的为负</div></div></div><div class="step"><div class="n">6</div><div><div class="lab">结论</div><div class="txt">不用另训打分模型：基线就是这组答案自己算出来的。</div><div class="ro">基线来自同组</div></div></div></div>
+</section>
+
+<section class="card c4">
+  <div class="eyebrow">04 奖励怎么定</div>
+  <h2>RLVR：奖励不用人打分，规则说了算</h2>
+  <p>强化学习最怕奖励被骗：神经网络打分器会被模型找到漏洞刷分。R1-Zero 只用两条规则奖励：准确性奖励——最终答案和标准答案一致才给分；格式奖励——思考过程必须包在指定标签里。规则是死的，模型骗不了，只能真把题做对。</p>
+  <p>但规则奖励有个硬边界：只覆盖答案能自动验证的任务——数学、代码、科学推理。开放式问答、写作、聊天没有标准答案，还是得靠人类偏好训出来的奖励模型。R1 的第四阶段就是这么分的：推理任务走规则奖励，通用场景走偏好奖励模型。</p>
+  <ul>
+    <li>规则奖励骗不了：答案对不对、格式对不对，程序直接判。</li>
+    <li>只覆盖可验证任务，开放问题仍需偏好奖励模型。</li>
+    <li>后端类比：能写断言的走自动化测试，写不了的才人工验收。</li>
+  </ul>
+</section>
+
+<section class="card c5">
+  <div class="eyebrow">05 R1-Zero 的涌现</div>
+  <h2>零示范数据，纯强化学习练出推理</h2>
+  <p>R1-Zero 的实验很干净：拿 DeepSeek-V3-Base，不做任何 SFT，直接上 GRPO 强化学习。几千步之后，AIME 2024 的 pass@1 从 15.6% 涨到 71.0%，多数投票到 86.7%。训练中回答越写越长，模型自发学会了回头检查、自我验证——论文里叫它 aha moment：算到一半停下来，“等一下，重新验算”。</p>
+  <p>但要读对这个结果。DeepSeekMath 的统一分析指出：强化学习主要提升的是 Maj@K（多采几份再投票的准确率），而不是 Pass@K（采 K 份里至少一份对的概率）。也就是说，RL 没有给模型变出新本事，它是把模型本来就会、但不常选对的解法，推成了多数选择。推理能力是被“挑”出来的，不是被“教”出来的。</p>
+  <ul>
+    <li>零 SFT、纯 RL：AIME 2024 从 15.6% 到 71.0%。</li>
+    <li>自发涌现：长思考链、自我验证、aha moment。</li>
+    <li>RL 提升 Maj@K 多于 Pass@K：挑出对的，不是变出新的。</li>
+  </ul>
+  <div class="anim"><h3>动画：纯强化学习：分数与回答长度一起涨</h3><div class="cap">机制示意，不是真实模型行为：分数是论文实测值，曲线形状为示意。</div><div class="step"><div class="n">1</div><div><div class="lab">起点</div><div class="txt">基础模型直接上强化学习，不做任何示范微调。</div><div class="ro">AIME 15.6%</div></div></div><div class="step"><div class="n">2</div><div><div class="lab">几千步</div><div class="txt">答对的往上推、答错的往下压，一轮一轮试错。</div><div class="ro">GRPO 更新</div></div></div><div class="step"><div class="n">3</div><div><div class="lab">回答变长</div><div class="txt">模型开始写更长的思考过程，步骤越来越多。</div><div class="ro">思考链拉长</div></div></div><div class="step"><div class="n">4</div><div><div class="lab">aha moment</div><div class="txt">算到一半停下来重新验算：自我验证自发出现了。</div><div class="ro">回头检查</div></div></div><div class="step"><div class="n">5</div><div><div class="lab">终点</div><div class="txt">AIME 2024 从 15.6% 练到 71.0%，多数投票 86.7%。</div><div class="ro">AIME 71.0%</div></div></div><div class="step"><div class="n">6</div><div><div class="lab">结论</div><div class="txt">强化学习挑出模型本来就会的解法，推成多数选择。</div><div class="ro">挑出来，不是教出来</div></div></div></div>
+</section>
+
+<section class="card c6">
+  <div class="eyebrow">06 从 Zero 到 R1</div>
+  <h2>冷启动四阶段：把能用的推理变成能读的答案</h2>
+  <p>R1-Zero 有两个毛病：可读性差，思考过程混着多种语言、格式乱。R1 的办法是加一个冷启动：先用几千条高质量长思考链做 SFT，让模型先学会“像人一样写推理”，再进强化学习。之后还有两轮：拒绝采样——采很多份、只留对的再 SFT；最后全场景强化学习，推理与通用能力一起练。</p>
+  <p>四阶段之后，DeepSeek-R1 在 AIME 2024 上拿到 79.8%（pass@1），MATH-500 拿到 97.3%，与 OpenAI o1-1217 相当。代价是流程变重：冷启动数据要人工挑、拒绝采样要大量采样——纯 RL 的优雅，换来了可读性与通用性。</p>
+  <ul>
+    <li>Zero 的毛病是可读性差、语言混杂，不是推理弱。</li>
+    <li>冷启动 SFT 先教会“写推理的样子”，再强化学习。</li>
+    <li>四阶段后 AIME 2024 79.8%、MATH-500 97.3%，追平 o1-1217。</li>
+  </ul>
+  <div class="visual"><h3>从 R1-Zero 到 R1：四阶段流水线</h3><div class="cap">冷启动解决可读性，拒绝采样固化好答案，四阶段后 AIME 2024 达 79.8%。</div><ol class="vflow"><li>冷启动 SFT：几千条长思考链，先学会写推理</li><div class="varrow">↓</div><li>推理强化学习：GRPO，数学代码科学</li><div class="varrow">↓</div><li>拒绝采样 SFT：采很多份，只留对的再训</li><div class="varrow">↓</div><li>全场景强化学习：推理 + 通用一起练</li></ol></div>
+</section>
+
+<section class="card c7">
+  <div class="eyebrow">07 边界与落地</div>
+  <h2>组内没差别，就学不到东西</h2>
+  <p>GRPO 有个结构性坑：同一组答案全对或全错时，优势全是 0，梯度为 0，这一轮白采了。所以筛题很关键——题目要难易适中，让组里有对有错；太难或太简单的题对训练没有贡献。组大小 G 也要够大，组太小，组均值抖得厉害。</p>
+  <p>另一个坑藏在归一化里：优势除以组标准差、再按回答长度平均，会让答错的长答案每 token 罚得更轻——模型越错越爱写长。Dr. GRPO（Liu 等人，2025）的修法很简单：去掉长度归一化和标准差归一化，7B 模型在 AIME 2024 上做到 43.3%，回答不再无谓变长。落地时记住：奖励可验证才用 RLVR，监控回答长度与奖励分布，别只看分数涨没涨。</p>
+  <ul>
+    <li>组内全对/全错 → 优势为 0，白采一轮；筛题要让组里有对有错。</li>
+    <li>归一化偏差会让错答案越写越长，Dr. GRPO 去掉两项归一化。</li>
+    <li>落地：先上可验证任务，监控长度与奖励分布，不只看分数。</li>
+  </ul>
+</section>
+
+<section class="card takeaways">
+  <div class="eyebrow">要点回顾</div>
+  <h2>这课记住什么</h2>
+  <ul>
+    <li>SFT 教“像答案”，强化学习教“找答案”：推理题只有终点能验，奖励要来自对错本身。</li>
+    <li>PPO 要养四个模型，critic 与策略同量级，约占一半训练显存；奖励只在结尾，critic 却逐 token 估值。</li>
+    <li>GRPO 删掉 critic：同一道题采 G 份答案，优势 =（奖励 − 组均值）/ 组标准差，组内比较当基线。</li>
+    <li>更新守两条：概率比值 clip 在 1±ε、KL 惩罚锚住参考模型，一步不许走太远。</li>
+    <li>RLVR 用规则奖励：答案对不对、格式对不对，程序直接判，模型骗不了；只覆盖可验证任务。</li>
+    <li>R1-Zero 零 SFT、纯 RL：AIME 2024 从 15.6% 到 71.0%，自发涌现长思考链与 aha moment。</li>
+    <li>RL 提升的是 Maj@K 不是 Pass@K：挑出模型本来就会的解法，不是变出新本事。</li>
+    <li>边界：组内全对/全错学不到东西；归一化偏差让错答案越写越长，Dr. GRPO 去掉两项归一化；落地先上可验证任务。</li>
+  </ul>
+</section>
+
+<section class="card quiz">
+  <div class="eyebrow">自测</div>
+  <h2>用 GRPO 训练时，同一组 8 份答案全都答对了，这一轮更新会发生什么？</h2>
+  <div class="opt">A. 所有答案都被往上推，模型学得更快</div>
+  <div class="opt right">B. 优势全是 0，梯度为 0，这一轮基本白采了 ✓</div>
+  <div class="opt">C. KL 惩罚会把策略拉回参考模型，抵消更新</div>
+  <div class="opt">D. clip 会截断更新，模型只学到一半</div>
+  <div class="exp"><b>解析：</b>优势 =（奖励 − 组均值）/ 组标准差：全对时每份奖励都等于组均值，优势全是 0，梯度为 0。GRPO 只从组内差别里学习，所以筛题要让组里有对有错；太简单或太难的题对训练没有贡献。KL 惩罚和 clip 都在，但它们管的是更新别走太远，不是这一轮有没有信号。</div>
+</section>
+
+<section class="card sources">
+  <div class="eyebrow">证据</div>
+  <h2>论文与文章</h2>
+  <ul>
+    <li><a href="https://arxiv.org/abs/2501.12948">DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</a>（Daya Guo, Dejian Yang, Haowei Zhang, Junxiao Song, et al. (DeepSeek-AI)，arXiv 2025）<br>支持：R1-Zero 纯强化学习、零 SFT：AIME 2024 pass@1 从 15.6% 到 71.0%，多数投票 86.7%；R1 四阶段后 79.8% / MATH-500 97.3%，与 o1-1217 相当；训练中自发涌现长思考链、自我验证与 aha moment；GRPO 为 RL 框架。<br><span class="b">边界：数字是论文评测配置下的结果（pass@1、采样温度与解析器都会影响复现）；R1-Zero 可读性差、语言混杂，R1 的分数来自多阶段流程，不只来自 GRPO。</span></li>
+    <li><a href="https://arxiv.org/abs/2402.03300">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</a>（Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei Zhang, Mingchuan Zhang, Y. K. Li, Y. Wu, Daya Guo，arXiv 2024）<br>支持：提出 GRPO：删掉 critic，用组内奖励的均值与标准差当基线，显著降低 PPO 的训练资源；DeepSeekMath-Instruct 经 GRPO 后 GSM8K 82.9%→88.2%、MATH 46.8%→51.7%；统一分析指出 RL 提升 Maj@K 多于 Pass@K。<br><span class="b">边界：实验是 7B 数学模型；组大小、奖励设计换任务要重调；Maj@K 与 Pass@K 的结论来自该文的统一范式分析。</span></li>
+    <li><a href="https://arxiv.org/abs/2503.20783">Understanding R1-Zero-Like Training: A Critical Perspective</a>（Zichen Liu, Changyu Chen, Wenjun Li, Penghui Qi, Tianyu Pang, Chao Du, Wee Sun Lee, Min Lin，arXiv 2025）<br>支持：指出 GRPO 的长度与标准差归一化会带来优化偏差，让答错的回答越写越长；Dr. GRPO 去掉两项归一化，恢复无偏策略梯度；极简配方下 7B 底座在 AIME 2024 上做到 43.3%。<br><span class="b">边界：结论来自 R1-Zero 式训练的分析与 7B 数学模型实验；换模型、换任务，长度偏差的程度会变。</span></li>
+  </ul>
+</section>
+</main>
+<footer>归档自学习应用 · 第 28 天 · 2026-11-28</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var inLessons = /\/lessons\//.test(location.pathname);
+  var jsonUrl = inLessons ? '../lessons.json' : 'lessons.json';
+  var prefix = inLessons ? '' : 'lessons/';
+  home.href = inLessons ? '../index.html' : 'index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

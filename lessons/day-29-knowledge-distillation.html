@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 29 天：知识蒸馏：大模型教小模型，教的是判断不是答案</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI AGENTS 深入学习 · 第 29 天</div>
+  <h1>知识蒸馏：大模型教小模型，教的是判断不是答案</h1>
+  <p class="thesis">第 28 天讲了强化学习：让模型自己试错，把推理练出来。但还有另一条路——请一个已经会推理的大模型当老师，把它的本事教给小模型。这条路叫知识蒸馏。关键不在抄答案，而在抄答案背后的判断：老师对每个选项的概率分布、解题的中间步骤，都是硬标签给不了的暗知识。</p>
+  <div class="meta">2026-11-29 · 约 18 分钟</div>
+</header>
+
+<main>
+<section class="card">
+  <div class="eyebrow">01 只抄答案，学不到判断</div>
+  <h2>硬标签只说对错，软标签说出像谁</h2>
+  <p>SFT 是照着示范答案抄：答案写什么，学生就学着写什么。答案本身只给了一个信息——最终结果是对的。老师是怎么排除其他选项的、哪个错误答案差一点就对了，这些判断全被扔掉了。</p>
+  <p>第 28 天讲过，强化学习靠自己试错练推理。蒸馏是另一条路：请一个已经会推理的大模型当老师，直接把它的判断搬给小模型。后端类比：只给最终结果的日志，和给了完整调用链的日志，排错效率天差地别。</p>
+  <ul>
+    <li>硬标签：只告诉学生“这是 2”。</li>
+    <li>软标签：还告诉它“2 像 3 七分、像 7 三分”。</li>
+    <li>蒸馏搬的是判断的分布，不是答案的文本。</li>
+  </ul>
+</section>
+
+<section class="card c2">
+  <div class="eyebrow">02 暗知识与温度</div>
+  <h2>温度是个旋钮，拧开才能看见暗知识</h2>
+  <p>老师对一张图给出的概率里，藏着它对世界的看法：一张宝马的照片，老师给“卡车”的概率很小、给“胡萝卜”的概率几乎为零——“像卡车不像胡萝卜”就是暗知识。平时这个分布是个尖峰，正确答案占 99% 以上，小概率全被压在 0 附近，看不见。</p>
+  <p>Hinton 的办法是在 softmax 里加一个温度 T：T=1 是原样，T 越高分布越平，小概率被放大到能学。训练时老师和学生用同一个 T，学生照着整条分布学；真正推理时温度降回 1，学生自己做决定。损失有两项：跟老师分布的蒸馏损失，和跟真实标签的学生损失，T² 因子把高温下缩小的梯度补回来。</p>
+  <ul>
+    <li>温度只放大信息，不改排名：第一名永远是老师定的。</li>
+    <li>T 太高会糊成均匀分布，信息反而没了；Hinton 的实验用 T=1 到 20。</li>
+    <li>学生损失是锚：只跟老师学，老师错了学生也跟着错。</li>
+  </ul>
+  <div class="anim"><h3>动画：温度旋钮：把老师的判断摊开给你看</h3><div class="cap">机制示意，不是真实模型行为：概率数字是示意，真实分布按任务与温度而定。</div><div class="step"><div class="n">1</div><div><div class="lab">T = 1</div><div class="txt">老师的原始输出：2 几乎 100%，3 和 7 的概率小到看不见。</div><div class="ro">P(2)≈100%</div></div></div><div class="step"><div class="n">2</div><div><div class="lab">T = 5</div><div class="txt">温度升高，分布摊开：3 和 7 的小概率开始浮现。</div><div class="ro">2 下降，3、7 浮现</div></div></div><div class="step"><div class="n">3</div><div><div class="lab">T = 20</div><div class="txt">小概率看得清清楚楚：2 像 3 七分、像 7 三分——这就是暗知识。</div><div class="ro">2 像 3、像 7</div></div></div><div class="step"><div class="n">4</div><div><div class="lab">学生照抄</div><div class="txt">学生训练时用同一个温度，对准老师的整条分布学，不只学最高分。</div><div class="ro">师生同温 T=20</div></div></div><div class="step"><div class="n">5</div><div><div class="lab">推理降温</div><div class="txt">真正用时温度降回 1：学生自己做决定，不再照着老师的分布。</div><div class="ro">推理时 T=1</div></div></div><div class="step"><div class="n">6</div><div><div class="lab">结论</div><div class="txt">温度只放大信息，不改排名：谁是第一名，始终是老师说了算。</div><div class="ro">排名不变，信息变多</div></div></div></div>
+</section>
+
+<section class="card c3">
+  <div class="eyebrow">03 三种教法</div>
+  <h2>软标签、采样、推理步骤：三种教法教的东西不一样</h2>
+  <p>第一种是 Hinton 的原版：老师对同一批输入输出软标签，学生拟合这条分布，学的是“怎么判断”。第二种是序列级蒸馏：老师直接生成完整回答当训练数据，学生拿去做 SFT，学的是“怎么说话、怎么写推理”——DeepSeek-R1 的蒸馏就是这一种。</p>
+  <p>第三种是过程蒸馏：不只给答案，还给得出答案的中间步骤。Distilling Step-by-Step 让老师用思维链写出推理过程，学生多任务训练——既学答题，也学写推理。770M 的 T5 只用 80% 的数据，就超过了 540B PaLM 的 few-shot 表现。</p>
+  <ul>
+    <li>软标签：搬判断的分布，适合分类与打分。</li>
+    <li>采样蒸馏：搬完整的回答，适合 LLM，成本是老师要大量生成。</li>
+    <li>过程蒸馏：搬推理步骤，学生学得更快、数据更省。</li>
+  </ul>
+</section>
+
+<section class="card c4">
+  <div class="eyebrow">04 R1 的蒸馏实测</div>
+  <h2>同一 32B 底座：有老师带，比自己摸索高 25.6 个点</h2>
+  <p>R1 的做法很直接：用 R1 生成 80 万条带推理过程的样本，直接对开源小模型做 SFT，连强化学习都没上。结果：Distill-Qwen-32B 在 AIME 2024 上 72.6%、MATH-500 上 94.3%，超过 o1-mini；7B 的版本 55.5%，超过了 32B 的 QwQ-32B-Preview。</p>
+  <p>最说明问题的是一组对照：同一个 Qwen2.5-32B 底座，第 28 天的 R1-Zero 式纯强化学习做到 47.0%，蒸馏做到 72.6%。自己试错能练出推理，但老师已经探明的路，直接抄作业更快——前提是老师愿意、也能够把过程写下来。</p>
+  <ul>
+    <li>蒸馏只用 SFT：便宜，但上限是老师。</li>
+    <li>1.5B 的蒸馏版 AIME 只有 28.9%：学生太小，装不下。</li>
+    <li>分数是论文评测配置下的结果，换评测、换采样会抖动。</li>
+  </ul>
+  <div class="anim"><h3>动画：同一 32B 底座：蒸馏 vs 自己练</h3><div class="cap">机制示意，不是真实模型行为：分数是论文实测值，条形长短为示意。</div><div class="step"><div class="n">1</div><div><div class="lab">起点</div><div class="txt">同一个 32B 底座，两条路练推理。</div><div class="ro">Qwen2.5-32B 底座</div></div></div><div class="step"><div class="n">2</div><div><div class="lab">纯 RL</div><div class="txt">R1-Zero 式纯强化学习：自己试错，AIME 2024 做到 47.0%。</div><div class="ro">AIME 47.0%</div></div></div><div class="step"><div class="n">3</div><div><div class="lab">蒸馏</div><div class="txt">用 R1 生成的 80 万条样本做 SFT：同一底座做到 72.6%。</div><div class="ro">AIME 72.6%</div></div></div><div class="step"><div class="n">4</div><div><div class="lab">差距</div><div class="txt">有老师带，比自己摸索高出 25.6 个百分点。</div><div class="ro">差 25.6 个点</div></div></div><div class="step"><div class="n">5</div><div><div class="lab">代价</div><div class="txt">蒸馏连强化学习都没上，只做 SFT——便宜，但上限是老师。</div><div class="ro">只用 SFT，不用 RL</div></div></div><div class="step"><div class="n">6</div><div><div class="lab">结论</div><div class="txt">蒸馏能把老师的本事搬过来，但搬不过来老师没有的东西。</div><div class="ro">老师决定上限</div></div></div></div>
+</section>
+
+<section class="card c5">
+  <div class="eyebrow">05 赢与输的分界</div>
+  <h2>蒸馏的上限是老师，下限是学生</h2>
+  <p>蒸馏赢在三件事：部署要小、要快、要便宜——32B 跑在单卡上，比 671B 的 R1 便宜得多；老师强且能调用；任务有标准答案，能筛掉老师写错的样本。R1 的 80 万条样本就是筛过的：只留对的、格式干净的。</p>
+  <p>输也在三件事：学生容量是硬天花板，再好的老师也教不会 1.5B 的模型做竞赛数学；老师的错误会原样继承，老师幻觉、学生也幻觉（第 3 天的坑会在这里复活）；老师不会的东西教不出来——蒸馏搬运能力，不创造能力。</p>
+  <ul>
+    <li>蒸馏 ≠ 压缩：量化、剪枝是把同一个模型变小；蒸馏是把知识换到另一个小模型身上。</li>
+    <li>想超过老师？蒸馏做不到，要靠第 28 天的强化学习自己练。</li>
+    <li>老师的输出质量决定一切：数据筛得越干净，学生越像老师。</li>
+  </ul>
+</section>
+
+<section class="card c6">
+  <div class="eyebrow">06 落地：蒸一个自己的小模型</div>
+  <h2>五步蒸出一个能上线的小模型</h2>
+  <p>流程是：定任务与验收标准——先写评测集（第 13 天）；请老师生成数据，同一题采多份、规则筛对错、去重去脏；学生拿去做 SFT，底座小的话可以叠加 LoRA（第 27 天），只训适配器；最后在评测集上对比底座、学生、老师三档分数。</p>
+  <p>成本账要这么算：老师的生成是一次性投入，学生的推理是长期支出——学生越小，每次调用越便宜（第 20 天的成本公式里，单价档位直接降档）。合规也要先看：有的闭源服务条款明确禁止拿输出训竞品模型，动手前先读条款；R1 这边是明确允许蒸馏的。</p>
+  <ul>
+    <li>筛数据比调参数重要：错答案进训练集，等于教学生犯错。</li>
+    <li>上线前做 A/B：小模型省了钱，别把准确率也省掉了。</li>
+    <li>留好老师的数据：换底座、换任务时不用重新请老师。</li>
+  </ul>
+  <div class="visual"><h3>蒸馏流水线：老师一次性投入，学生长期便宜</h3><div class="cap">老师的生成是一次性成本，学生的推理是长期成本；筛数据比调参数重要。</div><ol class="vflow"><li>定任务与评测集</li><div class="varrow">↓</div><li>老师生成多份答案</li><div class="varrow">↓</div><li>规则筛对错、去重</li><div class="varrow">↓</div><li>学生 SFT（可叠加 LoRA）</li><div class="varrow">↓</div><li>评测对比三档分数</li></ol></div>
+</section>
+
+<section class="card c7">
+  <div class="eyebrow">07 边界与误区</div>
+  <h2>四个误区：蒸馏不是万能复印机</h2>
+  <p>误区一：学生能超过老师——不能。蒸馏的理论上限就是老师的分布，学生最多无限接近。误区二：数据越多越好——错的、脏的、重复的数据越多，学生越像一个“会犯老师的错”的模型，筛比堆重要。</p>
+  <p>误区三：温度越高越好——太高糊成均匀分布，暗知识反而没了。误区四：蒸馏一次就够——老师升级、任务变了，都要重新蒸；学生上线后还是要像第 13 天那样持续评测、监控漂移。</p>
+  <ul>
+    <li>学生 ≤ 老师：想突破上限，回去用强化学习。</li>
+    <li>数据质量 &gt; 数据数量：筛过的 80 万条，是 R1 蒸馏效果的底座。</li>
+    <li>蒸馏是能力搬运，不是能力创造。</li>
+  </ul>
+</section>
+
+<section class="card takeaways">
+  <div class="eyebrow">要点回顾</div>
+  <h2>这课记住什么</h2>
+  <ul>
+    <li>硬标签只说对错，软标签说出“像谁”：老师分布里错选项的概率，就是暗知识。</li>
+    <li>温度 T 是旋钮：T=1 是尖峰，T 升高小概率浮现；师生训练时同温，推理时降回 1；损失 = 蒸馏损失 + 学生损失，T² 补梯度。</li>
+    <li>三种教法：软标签搬判断、采样蒸馏搬完整回答、过程蒸馏搬推理步骤。</li>
+    <li>R1 蒸馏只用 SFT、80 万条样本：Distill-Qwen-32B 在 AIME 2024 上 72.6%、MATH-500 上 94.3%，超过 o1-mini。</li>
+    <li>同一 32B 底座：纯强化学习 47.0%，蒸馏 72.6%——有老师带比自己摸索强 25.6 个点。</li>
+    <li>Distilling Step-by-Step：770M T5 用 80% 数据超过 540B PaLM 的 few-shot 表现，推理步骤是最省数据的监督。</li>
+    <li>上限是老师、下限是学生：学生装不下、老师错了会继承、老师不会的教不出来。</li>
+    <li>落地：筛数据比调参数重要；合规先看条款；上线前评测对比三档分数，别只省钱不看准确率。</li>
+  </ul>
+</section>
+
+<section class="card quiz">
+  <div class="eyebrow">自测</div>
+  <h2>老师用 T=20 的软标签教学生，学生训练时应该用什么温度？</h2>
+  <div class="opt">A. T=1，训练和推理都用 1</div>
+  <div class="opt right">B. T=20，和老师用同一个温度 ✓</div>
+  <div class="opt">C. T 越高越好，直接用 T=100</div>
+  <div class="opt">D. 随便，温度只影响老师不影响学生</div>
+  <div class="exp"><b>解析：</b>师生必须用同一个温度，分布才对得上：学生学的是老师在 T=20 下的软分布。推理时才降回 T=1，自己做决定。T 太高会糊成均匀分布，暗知识反而没了；T=1 则小概率全被压在 0 附近，等于没教。</div>
+</section>
+
+<section class="card sources">
+  <div class="eyebrow">证据</div>
+  <h2>论文与文章</h2>
+  <ul>
+    <li><a href="https://arxiv.org/abs/1503.02531">Distilling the Knowledge in a Neural Network</a>（Geoffrey Hinton, Oriol Vinyals, Jeff Dean (Google)，arXiv 2015）<br>支持：提出知识蒸馏：软标签 + 温度 T，错选项的概率藏着暗知识；两项损失（蒸馏损失 + 学生损失），T² 补偿梯度；MNIST 上只加软标签、不用其他正则，小网络测试错误从 146 降到 74。<br><span class="b">边界：实验是小规模分类任务（MNIST、语音声学模型）；大模型上的序列级蒸馏是后来的做法，数字不可直接外推到 LLM。</span></li>
+    <li><a href="https://arxiv.org/abs/2501.12948">DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</a>（DeepSeek-AI，arXiv 2025）<br>支持：用 R1 生成的 80 万条样本只做 SFT 蒸馏：Distill-Qwen-32B 在 AIME 2024 上 72.6%、MATH-500 上 94.3%、LiveCodeBench 57.2%，超过 o1-mini；7B 版 55.5% 超过 32B 的 QwQ-32B-Preview；同一 32B 底座纯 RL（R1-Zero-Qwen-32B）只有 47.0%。<br><span class="b">边界：分数是论文评测配置下的结果（pass@1、采样与解析器都会影响复现）；蒸馏模型只做了 SFT、没做 RL，分数不代表蒸馏的上限。</span></li>
+    <li><a href="https://arxiv.org/abs/2305.02301">Distilling Step-by-Step! Outperforming Larger Language Models with Less Training Data and Smaller Model Sizes</a>（Cheng-Yu Hsieh, Chun-Liang Li, et al. (University of Washington / Google Research)，arXiv 2023）<br>支持：Distilling Step-by-Step：把老师的思维链推理步骤作为额外监督，多任务训练小模型；770M 的 T5 只用 80% 的数据就超过 540B PaLM 的 few-shot 表现；同样 T5 做标准微调，用 100% 数据也追不上。<br><span class="b">边界：结论来自 4 个 NLP 基准任务；推理步骤的质量取决于老师的思维链，老师写错的推理也会被学生学去。</span></li>
+  </ul>
+</section>
+</main>
+<footer>归档自学习应用 · 第 29 天 · 2026-11-29</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var inLessons = /\/lessons\//.test(location.pathname);
+  var jsonUrl = inLessons ? '../lessons.json' : 'lessons.json';
+  var prefix = inLessons ? '' : 'lessons/';
+  home.href = inLessons ? '../index.html' : 'index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>
