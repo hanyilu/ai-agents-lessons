@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google 发布 Genie 4：输入一句话，实时生成一个能走进去、能改动、能对话的世界</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>Google 发布 Genie 4：输入一句话，实时生成一个能走进去、能改动、能对话的世界</h1>
+  <p class="thesis">10月27日，Google DeepMind 发布世界模型 Genie 4：输入一句话，实时生成一个能走进去、能用键盘走动、用文字改动的世界，环境音、音乐与人物对话和画面同一趟生成；Gemini Omni 管世界长什么样，Gemini 3.8 Flash 在循环里当导演兼监工。目前只是研究预览，先给受信任测试者。</p>
+  <div class="meta">2026-10-27 · Google DeepMind</div>
+</header>
+
+<main>
+<section class="card brief c4" id="brief-39">
+  <div class="eyebrow">2026-10-27<span class="tag">新模型</span></div>
+  <h2>Google 发布 Genie 4：输入一句话，实时生成一个能走进去、能改动、能对话的世界</h2>
+  <div class="src">来源：<a href="https://deepmind.google/blog/genie-4-a-new-generation-of-world-simulation/">Google DeepMind · Genie 4: A new generation of world simulation</a></div>
+  <p>10月27日，Google DeepMind 发布世界模型 Genie 4：输入一句话，实时生成一个能走进去、能用键盘走动、用文字改动的世界，环境音、音乐与人物对话和画面同一趟生成；Gemini Omni 管世界长什么样，Gemini 3.8 Flash 在循环里当导演兼监工。目前只是研究预览，先给受信任测试者。</p>
+  <p><b>这是什么：</b>Genie 4 是 Google DeepMind 的新一代世界模型：输入一句话，就实时生成一个可以走进去的世界——键盘控制走动与镜头，文字指令改天气、换镜头、加人物或加物体，世界实时跟变。和视频生成的区别在于：视频是“放录像，只能看”；世界模型是“现场演，能参与”，画面、环境音、音乐与人物对话同一趟生成，人物会实时接话、对你的输入作出反应。</p>
+  <p><b>为什么重要：</b>DeepMind 把理解并模拟物理世界称为通向 AGI 的关键能力之一：一个能实时模拟世界、还能被人干预的模型，既是交互体验的新形态，也是训练机器人与智能体的沙盒。眼前用途已经很具体：电影预演、游戏原型、机器人模拟训练、老照片变成可进入的历史场景。更值得学的是它的架构形态——世界模型负责渲染现实，推理模型在循环里负责规划与校验，这种“生成 + 监工”的双模型回路，正在成为智能体系统的主流做法。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>双模型分工：Gemini Omni 管“世界长什么样、合不合现实”——把模拟锚定在真实世界的外观与行为上；Gemini 3.8 Flash 在生成循环里当导演兼监工，把目标拆成一串步骤、逐帧盯着进度、确认每步做成、世界一变就调整计划。Genie 负责逐像素渲染当下的现实，Gemini 负责结构与叙事时间线，两者互补才有连贯的世界。</li>
+    <li>实时改世界：自然语言改动实时生效——改天气、移镜头、加人物或物体，Gemini 会把提示按场景上下文改写；两次输入之间，Gemini 也在监控和引导场景，让世界自己往前走得连贯，而不是每帧都等用户下指令。</li>
+    <li>物理与人的真实感：内置对物理世界的理解，模拟空气动力学、碰撞等真实物理场景；跃升最大的是人：角色移动自然、对环境有有机反应、可以被实时引导对话，不再是摆拍的假人。</li>
+    <li>声音是原生生成的：第一个实时生成原生音频的世界模型——环境音、音乐、人物对话与画面同一趟生成，人物会实时接话，对用户的输入和世界里的事件作出反应，而不是事后配音。</li>
+    <li>复杂事件的因果链：Gemini 加入后能建模多步复杂事件、测试 AI 系统在不同环境里的行为；与 Gemini 4 Argon 配合可模拟机器人任务——Argon 把任务拆成步骤，Genie 实时渲染，官方例子是 Apptronik Apollo 人形机器人下跳棋。</li>
+    <li>短板与边界：仍是早期研究预览——跑久或改动多会“漂移”，细节与物体变样甚至消失；实时语音准确度、画面文字、空间准确度、长期一致性仍在研究中；所有生成内容带 SynthID 隐形水印；先给受信任测试者，之后到 Google AI Ultra 订阅用户（Project Genie）与 Gemini API / AI Studio 早期合作伙伴。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-6.html">← 更新的一篇：Mistral 开源万亿参数 Large 4 权重：能自己部署的前沿编码与安全模型</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

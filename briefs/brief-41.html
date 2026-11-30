@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anthropic 把 Claude 变成办公室套件：白板、表格与数据故事都能在对话里接着做</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>Anthropic 把 Claude 变成办公室套件：白板、表格与数据故事都能在对话里接着做</h1>
+  <p class="thesis">11月10日，Anthropic 在 Claude 里上线白板与表格（Beta）并把数据看板正式更名为 Claude Data：团队不用把 Claude 的产出搬去别的工具，在对话里就能一起头脑风暴、编表格、做数据故事；交互式连接器还能把 Adobe、Atlassian、Box、Notion 等应用直接在 Claude 旁边打开。</p>
+  <div class="meta">2026-11-10 · Anthropic</div>
+</header>
+
+<main>
+<section class="card brief c4" id="brief-41">
+  <div class="eyebrow">2026-11-10<span class="tag">新技术</span></div>
+  <h2>Anthropic 把 Claude 变成办公室套件：白板、表格与数据故事都能在对话里接着做</h2>
+  <div class="src">来源：<a href="https://claude.com/resources/articles/sheets-whiteboards-data">Anthropic · Claude Whiteboards, Claude Sheets, and Claude Data</a></div>
+  <p>11月10日，Anthropic 在 Claude 里上线白板与表格（Beta）并把数据看板正式更名为 Claude Data：团队不用把 Claude 的产出搬去别的工具，在对话里就能一起头脑风暴、编表格、做数据故事；交互式连接器还能把 Adobe、Atlassian、Box、Notion 等应用直接在 Claude 旁边打开。</p>
+  <p><b>这是什么：</b>这是 Claude 从“聊天框”变成“工作台”的一步：白板、表格、数据看板都以 Artifact 形态留在 Claude 里，团队成员可以继续编辑，Claude 也能实时跟进进展与改动。Claude Whiteboards 是共享白板，团队与 Claude 一起头脑风暴；Claude Sheets 是 Claude 与你一起建、一起改的电子表格；Claude Data 是原 Claude Dashboards 的正式版，接公司数据源做数据故事与看板。三者覆盖全部付费计划，支持网页、桌面与移动端；Claude Data 需要接数据连接器（如数据仓库或 CRM）。另有交互式连接器升级：Adobe、Atlassian、Box、Notion 等应用可在对话旁或全屏打开，Claude 可直接在里面改东西。</p>
+  <p><b>为什么重要：</b>值得学的是“产出留在对话里”这个设计选择：以前 Claude 的产出要复制粘贴到别的工具，Claude 就看不到后续进展与改动，协作链在交接处断掉；把白板、表格、看板做成 Claude 里的原生 Artifact，模型就能持续参与同一份工作，而不是每次从头理解。代价也在官方文字里写明：表格目前只有简单功能，复杂建模仍要导出 Excel；数据看板里“谁的数据口径为准”靠人工认证查询来兜底；实时共享要处理“没权限的人能看到什么”的边界，企业版默认关闭白板与表格、11 月 19 日才默认开启 Data，说明 Anthropic 自己也在用默认设置管风险。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>白板：口头计划变共享时间线：与 Claude 口头聊一个杂乱的计划，Claude 把它变成带时间线、负责人与日期的白板，团队实时协作；回顾会上每人加笔记，Claude 按主题分组并为每人起草行动项。框选白板任意区域提问，Claude 只针对该部分回答；完成后可转成文档或幻灯片，或带进 Lucid、Miro、Vani by Zoho 继续做。</li>
+    <li>表格：从一句话提示建表、逐格改表：一句“做个活动追踪表”或“招聘预算”，Claude 生成带多标签页、公式、格式与下拉菜单的表格；直接在单元格里编辑，每处新修改都会标出，方便追踪。团队共享后可与 Claude 一起改；目前功能较简单，需要 Excel 完整功能时导出 .xlsx 或 CSV，或用 Claude for Excel，也可转入 Airtable、Asana、monday.com、Smartsheet。</li>
+    <li>数据故事与认证查询：Claude Data 接 Amazon Redshift、BigQuery、ClickHouse 等数据源，团队直接向数据提问。数据团队可认证“大家都该用的指标口径”，基于这些指标的图表带 certified 徽章，避免各人用不同口径做出互相打架的看板；也可与 Claude 一起把指标写成数据故事或旁白视频，审核后再分享。</li>
+    <li>实时共享与权限边界：实时共享让同事打开共享看板就看到最新数字，哪怕他们没有数据连接器的访问权限；但他们只能看到你批准过的查询结果，不能用你的权限跑别的查询。看板支持缓存与按看板设置刷新频率，改动可追踪、可回滚到指定版本；设计系统可接入以统一外观。</li>
+    <li>交互式连接器：应用在 Claude 里直接打开：交互式连接器现可作为完整应用在对话旁或全屏打开，Adobe、Atlassian、Box、Notion 等工具不必切出去；你可以在里面自己操作，也可以让 Claude 与你一起改。这是把外部工具变成 Claude 工作台一部分的做法。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-42.html">← 更新的一篇：Google DeepMind 开放 Gemini 4 Carbon：最强 Gemini，主攻长程智能体与网络安全</a>
+  <a href="brief-40.html">更早的一篇：Google DeepMind 发布 Gemini Robotics 2.5：人形机器人上真实产线分拣零件，成功率 96% →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>
