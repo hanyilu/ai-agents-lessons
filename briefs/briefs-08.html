@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 前沿速递</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递 · 第 8 组</div>
+  <h1>AI 前沿速递</h1>
+  <p class="thesis">2026-11-23 至 2026-11-26 · 共 11 篇</p>
+  <div class="meta">第 8 组 · 8 组中的第 8 组</div>
+</header>
+
+<main>
+<section class="card brief" id="brief-107">
+  <div class="eyebrow">2026-11-26<span class="tag">新模型</span></div>
+  <h2>Sber：GigaChat 4 开源 708B 混合注意力模型，快慢双模式合进一个检查点</h2>
+  <div class="src">来源：<a href="https://huggingface.co/ai-sage/GigaChat4-708B-A41B">Sber · ai-sage/GigaChat4-708B-A41B · Hugging Face</a></div>
+  <p>Sber 11 月 26 日开源 GigaChat 4：708B 总参数、每 token 只激活 41B 的混合专家模型，用 48 层线性注意力加 16 层稀疏注意力撑起百万 token 上下文，即时与推理两种模式共用一个检查点、按请求切换。</p>
+  <p><b>这是什么：</b>GigaChat 4 是 Sber 旗下 GigaChat 家族的旗舰开源权重模型，面向多语言对话、多步智能体任务、工具调用、结构化输出、数学推理、编码与长文档问答。它是混合专家（MoE）模型：总参数 708B，每 token 激活 41B；64 层解码器、隐藏维度 7168，每层从 256 个路由专家里选 8 个，另加 1 个共享专家，前 3 层用稠密前馈网络。上下文窗口 1,048,576 token。旗舰权重以 MIT 许可发布，提供 FP8 指令微调版、BF16 版、GGUF 版、基座版与中间检查点；另有 37B 总参数、每 token 激活 4B 的小模型，走个人非商业许可。官方给出 SGLang 与 vLLM 的部署配方，FP8 版要两台各 8 块 H100 80GB 的节点。</p>
+  <p><b>为什么重要：</b>值得学在它把三件通常分开做的事压进了一个模型：线性注意力省显存、稀疏注意力保长上下文检索、快慢两种推理模式共用一套权重。48 层 Gated DeltaNet 只维护固定大小的循环状态，不用给每个历史 token 存键值；16 层稀疏注意力再从百万 token 里挑 2048 个位置细看，两者 3:1 交错，分工明确。代价也写在官方自己的评测表里：SWE-bench Verified 推理模式 80.89 分不差，但长程软件工程任务 DeepSWE 只有 35.40 分，同表里 GLM-5.3 是 67.26、DeepSeek 4.1 是 74.34——百万上下文不等于长程任务做得稳。而且分数全是 Sber 自测、未经独立复现；跑起来也不便宜，FP8 就要 16 块 H100。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>混合注意力分工：64 层里 48 层是 Gated DeltaNet 线性注意力、16 层是 DeepSeek 稀疏注意力，按 3:1 交错排列；线性层用固定大小的循环状态概括历史，不用为每个 token 存键值，算力与显存不随上下文线性膨胀；稀疏层基于多头潜在注意力（MLA），每查询从历史里挑出 2048 个位置做精细注意力，负责把长上下文里真正相关的片段捞回来。</li>
+    <li>上下文分段拉长：窗口不是一步放到 1M，而是从 32K 扩展到 128K 再到 1M；稀疏注意力在 128K 阶段才引入，先只训练索引器（只学挑哪些位置），主干不动，到 1M 阶段再把索引器与主干联合优化；这样索引器先学会挑位置，再与主干一起适应超长输入，避免一开始就互相干扰。</li>
+    <li>快慢双模式合一：上一代要即时与推理各存一个检查点，GigaChat 4 把两种模式放进同一个检查点，调用时用 chat_template_kwargs.reasoning 按请求切换，省略该参数默认开推理；推理模式下返回把思考过程放在 message.reasoning_content、最终答案放在 message.content，工具调用与流式输出两种模式都支持。</li>
+    <li>循环多 token 预测加速：内置一层多 token 预测（MTP）层并循环复用，按 EAGLE-3 的思路一次草拟多个 token 再由主模型一次前向验证，比上一代三个独立 MTP 块省约三分之二的草拟器参数；另提供独立的 DFlash2 草拟器，五层 BF16 模型按 8 个位置一块并行预测（1 个锚点 token 加 7 个草拟位置），两种路线都靠“小模型先猜、大模型一次验证”省掉逐 token 的串行等待。</li>
+    <li>大规模训练的稳定手段：预训练用三招压住 708B 规模下的数值不稳定——渐进残差热身（ProRes）在训练早期逐步放开残差分支的贡献、深层放得更慢，防止激活值膨胀；针对投影的 z-loss 与 logit 软上限（softcapping）控制激活离群值与极端输出 logits；动态学习率重缩放（DLR）在检测到专家负载持续不均时，只调对应 MoE 块的学习率，不动其余部分。</li>
+    <li>分专家强化学习再蒸馏合一：有监督微调后，先在数学、编码、工具使用、多轮智能体工作流上分别用强化学习训出专家模型，再用多教师在策略蒸馏把它们并进一个模型——学生自己生成回答，各领域教师按任务给反馈，优化器用 Muon；合并后的单一模型同时保留各专家的能力，也就同时支持了即时与推理两种模式。</li>
+  </ul>
+</section>
+
+<section class="card brief c2" id="brief-103">
+  <div class="eyebrow">2026-11-26<span class="tag">新模型</span></div>
+  <h2>DeepL：Aure v2 用端到端语音直译加强化学习，实时翻译延迟减半</h2>
+  <div class="src">来源：<a href="https://www.deepl.com/en/press-release/aure-v2">DeepL · DeepL introduces Aure v2, its fastest Voice AI translation model</a></div>
+  <p>DeepL 11 月 26 日发布语音翻译模型 Aure v2：单模型直接语音翻语音，取代转录、翻译、合成三段串联，并用强化学习教模型判断何时开口；中位延迟比上一代低 50%。</p>
+  <p><b>这是什么：</b>Aure v2 是 DeepL 的语音 AI 翻译模型，用于 DeepL Voice 实时多语言对话。上一代 Aure 的特点是持续适配说话人的语调与语气；v2 换成新的端到端架构并引入强化学习：模型直接把一种语言的语音翻成另一种语言的语音，不再经过语音转文字、文字翻译、文字转语音三个独立阶段。官方内部基准称中位翻译延迟比 Aure 低 50%，翻译质量高于测试的六个竞品系统；首发支持英、德、法、西、日、韩六种语言。</p>
+  <p><b>为什么重要：</b>值得学在它抓住了实时翻译真正的瓶颈——不是算得不够快，而是“何时开口”这个判断：听少了翻错，听多了对话就断了，尤其德语、日语这类关键信息常在句尾的语言。Aure v2 的解法是把三段流水线压成一个模型省掉串联等待，再用强化学习补上“时机感”——而时机感恰恰是监督数据最稀缺的东西。代价是效果数字全部来自 DeepL 自己的内部研究，真实对话里可能打折；而且一次只支持六种语言，覆盖面还有限。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>端到端语音直译：传统做法是三段串联——先把语音转成文字，再把文字翻成另一种语言，再把译文合成语音；每段都要等前一段的结果，延迟与误差逐段累积；Aure v2 用单个模型直接语音进、语音出，省掉中间表示与交接等待，这是延迟减半的主要来源。</li>
+    <li>何时开口的时机判断：实时翻译最难的决定是何时开始输出译文；开始太早会丢掉还没听到的关键上下文导致翻错，开始太晚译文虽准但对话节奏被拖慢；德语、日语等语言的关键信息常出现在句尾，这个权衡更难；模型必须边听边判断已听到的上下文是否够翻得准。</li>
+    <li>强化学习教时机：带正确时机与表达的实时口译录音这类高质量数据很稀缺，靠堆监督数据教不会；DeepL 改用强化学习训练——训练中奖励“既准确又尽快开始”的翻译，模型在反复尝试中学会识别何时已经听够、可以开口。</li>
+    <li>表达的延续：承接上一代 Aure 的做法，翻译不只翻字面意思，还持续适配说话人的语调、语气、强调与节奏，让译文听起来像同一个人用另一种语言在说话，而不是逐句朗读的机器音。</li>
+    <li>效果数字与口径：内部基准称中位延迟比 Aure 低 50%，六个竞品系统在所有语言对上翻译质量都不及它，英日这对最难的语言对错误比 Google Gemini 3.5 Live Translate 少 32%；口径是 2026 年 11 月内部研究、1 分钟真实语音录音、10 个语言对、人工校验转录，官方注明真实对话结果可能不同。</li>
+    <li>落地与隐私：已覆盖 DeepL Voice 在线会议、面对面会话与语音 API，支持的语言自动启用、无需额外设置；企业侧音频、转录与翻译不用于训练模型，会议数据在通话结束时删除（按客户保留设置），持有 ISO 27001 与 SOC 2 Type II 认证并支持 GDPR 合规。</li>
+  </ul>
+</section>
+
+<section class="card brief c3" id="brief-106">
+  <div class="eyebrow">2026-11-25<span class="tag">新技术</span></div>
+  <h2>Together AI：Hurdle 让编码智能体在真实 API 任务上反复跑分，三重打分加沙箱守卫</h2>
+  <div class="src">来源：<a href="https://www.together.ai/blog/introducing-hurdle-run-agent-evals-on-your-api-skills-and-docs">Together AI · Introducing Hurdle: Run agent evals on your API, skills, and docs</a></div>
+  <p>Together AI 11 月 25 日开源 Hurdle：一个 npm 库，让 Claude Code 与 Codex 对着你的 API、文档与技能做真实任务，用代码检查、守卫拦截与 LLM 评委打分，同一任务可跨模型、跨条件重复跑出通过率。</p>
+  <p><b>这是什么：</b>Hurdle 是 Together AI 开源的智能体评测（eval）库，解决的问题是：编码智能体已是开发者用你的 API、SDK 与文档的主要入口，但你不知道它在你家的产品上到底行不行。用法是把开发者真实会提的任务写成提示，放进一个套件（suite）文件，指定要跑的智能体与模型组合、不同的起始条件与重复次数，Hurdle 就让智能体逐个跑、录下全程、按你定的规则打分，最后在查看器里给出通过率、平均耗时与每次平均成本。官方示例是一个找最便宜 GPU 集群的任务：1 个任务 × 2 个模型 × 2 种条件 × 15 次重复共 60 次运行，严格通过率 77%，平均每次 7 秒、0.07 美元。Hurdle 需要 Node.js 22.18 或更高版本，以及 Claude Code 或 Codex 的命令行工具。</p>
+  <p><b>为什么重要：</b>值得学在它把评测从“跑一次看运气”变成可复现的实验：智能体每次跑法都不一样，单次成败说明不了什么，只有同一任务跨模型、跨条件、重复多次，才看得出是模型、文档、技能还是运气在起作用。更关键的是安全边界：评测用的智能体会被要求做真实操作，一个理解偏差就可能真的建起付费集群、调错生产接口——Hurdle 把“不许做的事”做成执行中拦截的守卫，而不是事后检查。代价是它目前只支持 Claude Code 与 Codex 两个智能体，评测的真实性也受限于你写的任务与评判规则：任务写得不像真实用户，分数再高也没用；LLM 评委本身也可能误判，所以示例套件要求代码检查与评委同时通过才算过。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>任务与套件：任务就是开发者会给智能体的一句提示；套件文件定下任务清单、智能体与模型组合、条件与重复次数。Hurdle 把每个任务在每种智能体、每种条件下各跑重复次数遍，汇总成通过率，而不是只看一次结果。</li>
+    <li>三种打分可混用：代码检查断言运行结果，如智能体必须发出哪次 API 请求、产出什么文件或数据；守卫是执行中的禁令，如禁止创建付费集群，智能体一尝试就被拦下并计失败；评委是另一个大模型，按你用自然语言写的评分标准审阅录制的会话。三者可单用可混用。</li>
+    <li>条件对比：同一任务可在不同起始上下文下跑，例如一组装上你的 MCP 服务器、另一组不装，看它到底帮了还是害了；也可以在有技能与无技能之间对比。示例套件就用基线与带技能两种条件，配合两个模型、15 次重复跑出 60 次运行。</li>
+    <li>沙箱执行：正式评测走 Together Sandbox API，每个运行启动一个全新的隔离沙箱，智能体在里面执行代码、装依赖、调接口，碰不到你的本机。本地跑则直接在本机启动 claude 或 codex 命令行，用临时工作区与干净配置，但看不到也拦不住智能体的 API 请求，还会以你的身份读写本地文件与真密钥，复杂或有风险的任务必须用沙箱。</li>
+    <li>Guardian 代理与密钥隔离：沙箱本身没有网络，Hurdle 在本地启动 Guardian 代理，经一条 WebSocket 连通沙箱；智能体的每个连接都回流到 Guardian 批准或拒绝。被守卫禁掉的请求会收到 403，根本到不了你的 API；智能体拿到的是随机替身密钥，Guardian 在转发时才换成真密钥，所以替身即使漏进记录里也没事。注意：Guardian 只把密钥换进 Authorization 头，走其他认证方式的 API 无法认证；默认也不限制可调端点，评测要用低余额专用密钥并给危险操作加守卫。</li>
+    <li>结果查看：npx hurdle run --view 跑完打开查看器，顶部是总通过率、平均耗时与每次平均成本，下方按任务与条件分格展示通过率；点进单次运行能看到完整对话记录、工具调用、API 请求与每项检查的结果。结果存在项目里的 .hurdle/ 目录，随时用 npx hurdle view 重开。</li>
+  </ul>
+</section>
+
+<section class="card brief c4" id="brief-105">
+  <div class="eyebrow">2026-11-25<span class="tag">新论文</span></div>
+  <h2>腾讯 DFly2：复用目标模型的稀疏 KV 与索引，给长上下文推测解码省掉自建缓存</h2>
+  <div class="src">来源：<a href="https://arxiv.org/abs/2611.34776v1">arXiv · DFly2: Turbocharging Long-Context Speculative Decoding by Sharing the Target&#x27;s Sparsity</a></div>
+  <p>腾讯团队 11 月 25 日在 arXiv 发布 DFly2：面向原生稀疏注意力模型的块并行草稿模型，每层直接读配对目标层已缓存的键值、只读其索引器已选的位置，不自建缓存、不做打分；在 DeepSeek-V4.1-Flash、GLM-5.3-Flash 与 Hy4 flash 三款目标上，每步接受的 token 数都高于同配方训练的 DFlash 与 DSpark。</p>
+  <p><b>这是什么：</b>DFly2 是给长上下文大模型加速解码的草稿模型（drafter），用于推测解码（speculative decoding）：小模型先猜一批 token，大模型一次前向验证，接受最长的、与大模型分布一致的前缀，再由大模型自己补一个 token（bonus token），整个过程不改变输出结果。背景是 DeepSeek-V4、Hy4、GLM-5 这类模型已转向原生稀疏注意力：每层只关注索引器为当前查询挑出的固定数量的位置，KV 缓存也经过压缩；但它们的草稿模型还沿用为稠密目标设计的范式，自己维护一份全量或滑窗上下文缓存。DFly2 是 3 层块并行草稿模型，每层与目标的一层稀疏注意力层配对，直接复用目标已算好的东西；论文在三款稀疏注意力与架构各不相同的目标模型上做了评测，代码链接指向腾讯的 AngelSpec 仓库。</p>
+  <p><b>为什么重要：</b>值得学在它把草稿模型的上下文来源问题彻底交还给目标模型。自己维护缓存不只是占显存：草稿模型要在 prefill 实例上跑、拖慢首 token，还会抢走目标模型的前缀缓存命中——去掉自建缓存后，DeepSeek-V4.1-Flash 在 32K token 下可容纳的请求数变为 1.73 倍；全量缓存每 token 还要多加五分之一（Hy4 flash）到四分之三（DeepSeek-V4.1-Flash）的 KV。另一方面，按查询挑位置这件事草稿模型自己做不起——打分成本随上下文增长，而目标模型的索引器已经为每个查询挑好了位置。DFly2 的关键实测是：提前一步做出的选择，在 DeepSeek-V4.1-Flash 上仍能覆盖后续每个 token 所选位置的近九成，远高于同等大小滑窗的不到两成。代价是它深度绑定目标模型的稀疏结构：没有原生稀疏索引器可复用的模型用不上它；而且草稿查询必须落在产生该选择的查询空间里，这靠从配对层权重初始化来保证，不是任意小模型都能直接套用。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>KV 共享：草稿层不自己建缓存，直接读配对目标层已缓存的潜变量 KV，投影成自己的键和值；投影矩阵属于草稿模型、经过训练，目标只提供缓存内容。上下文与块内各槽的隐藏状态拼在一起做一次注意力，所以一次注意力同时覆盖上下文与整块草稿。</li>
+    <li>索引共享：每层读的位置集合就是配对层索引器在锚点前一行打出的 top-k，再加目标的近窗口；一份选择服务整块所有草稿槽。位置数由目标定死（DeepSeek-V4.1-Flash 每步 646 个，GLM-5.3-Flash 与 Hy4 flash 各 2054 个），不随上下文变长而增长，草稿层也不用自己打分、不用索引器。</li>
+    <li>从配对层初始化：草稿层的注意力形式与初始权重都取自配对的目标层，连前馈的路由专家也是从该层随机抽一部分、权重照搬；因为目标层的查询下投影同时喂给索引器，复制过来的权重自带共享查询潜变量，草稿查询一开始就落在产生该选择的查询空间里。</li>
+    <li>末层隐状态注入：目标末层隐状态只进语言模型头与多 token 预测层，没有任何缓存保存它；DFly2 把它与锚点词嵌入融合，经一个从零开始的门控加到锚点槽。在 prefill 与解码分离的部署里，这一步只让 prefill 到解码的传输每请求多一个向量。</li>
+    <li>块内校正：先用继承的 SwiGLU 隐校正，按槽的隐藏状态与前一槽猜出的 token 改写当前槽；再加一次上下文注意力重读共享上下文、一次门控前缀注意力读块内到当前槽为止的内容。校正的输出投影与门控都从零起步，起初等于只做继承的校正；校正逐槽顺序跑，是草稿步里唯一的顺序部分。</li>
+    <li>训练目标：只训练草稿模型参数，单阶段蒸馏——每个槽去匹配目标在该槽的分布，损失是 KL 与总变差距离的混合（LK 损失），权重按该槽起还期望接受的长度（D-PACE 权重）加权。训练时没有验证 pass，就用配对层索引器的冻结副本重算选择，让训练与实际服务看到同一批潜变量与位置。</li>
+  </ul>
+</section>
+
+<section class="card brief c5" id="brief-104">
+  <div class="eyebrow">2026-11-25<span class="tag">新技术</span></div>
+  <h2>Google DeepMind：Mass Spec Skills 让 Gemini 在 Antigravity 里按化学家流程认分子</h2>
+  <div class="src">来源：<a href="https://deepmind.google/blog/interpreting-mass-spectra-with-google-antigravity/">Google DeepMind · Identifying Molecules with Mass Spec Skills for Antigravity</a></div>
+  <p>Google DeepMind 11 月 25 日为 Antigravity 推出 Mass Spec Skills：把 Gemini 的化学推理与质谱工具、公共化学数据库接在一起，按四步流程从串联质谱推断分子结构；100 个有谱可查的化合物上，轻量模型也能达到约 97% 的准确识别。</p>
+  <p><b>这是什么：</b>Mass Spec Skills 是 Google Antigravity 上的一套领域技能（skill），用来解读串联质谱（MS/MS）——质谱仪把样品里的分子打成带电碎片，按质量测出碎片信号，但信号本身不直接告诉你分子结构。常规做法是拿谱图去公共参考谱库里比对，可平均只有约 5% 的谱图能被注释（人类样品约 10%），其余被称为质谱的“暗物质”。很多分子其实已收录在公共化学数据库里，只是没人测过它的参考谱，就没法比对。Mass Spec Skills 把 Gemini 的化学推理与现成的质谱工具、公共数据库查询接在一起：用户用自然语言描述任务和仪器容差，智能体自己挑选并串联相关技能，从一条未注释的串联质谱出发，一路做到候选分子结构与一份可核查的证据报告；每个小步骤也可以单独跑。技能已在 Antigravity 上可用。</p>
+  <p><b>为什么重要：</b>值得学在它找准了瓶颈：语言模型单靠读峰列表几乎认不出分子——官方对照里，不给联网与技能时三款模型的准确率都不到 4%。难的不是“推理”，而是精确质量计算、数百万化合物的数据库检索、模拟化学键如何断裂，这些必须由专用工具算。只给联网也不够：模型现写的查询脚本在母离子窗口、加合物与噪声峰面前很脆弱，前沿模型会漏掉四分之一到三分之一的谱图，轻量模型漏掉四分之三以上。把专家工作流沉淀成现成技能后，轻量模型 Gemini 3.8 Flash 的准确率追上了前沿模型，生成 token 也大幅下降。代价与边界同样写在官方页面上：镜像异构体等靠一张谱图根本分不出来的分子，需要保留时间、离子淌度或核磁共振等别的测量；数据库里没有的新分子也只能给出分子式、峰归属与注释表作为起点，不能直接定结构。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>四步鉴定流程：先准备信号（去噪、挑峰），再查参考谱库，接着推分子式并从化学数据库取候选结构逐个打分，最后交叉核对、精修；四步由 Mass Spec Skills 串起来，每步用现成的公开工具，Gemini 负责推理与汇总证据，化学家复核结论。</li>
+    <li>分子式锁定（SIRIUS）：以官方端到端例子为例，负离子模式谱图先禁用谱库查找，智能体用 SIRIUS 从碎片信息定出分子式 C20H21ClN6O；负离子谱传统上比正离子更难注释，因为参考库更少、断裂机理也不那么清楚。</li>
+    <li>候选结构排序：按分子式从 PubChem 取出全部 845 个同分异构体，逐个模拟碎片与中性丢失并打分；得分只看峰的质量匹配程度，不检验官能团与连接方式能不能真的断出这些碎片，所以高分也可能错。</li>
+    <li>化学一致性过滤：最高分的几个候选都覆盖了 97.7% 的碎片强度，但其中一个三唑苯并氮杂环异构体没有尿素键，根本无法丢出异氰酸（HNCO）；按“中央尿素键能断成测到的两半”过滤后只剩 5 个尿素区位异构体，再用氯苯基-吡唑一侧的次级碎片锁定真分子。</li>
+    <li>对照评估：100 个取自 Enamine REAL 质谱集、结构同时收录于 PubChem 的化合物，每谱跑 3 次，超 1 小时记失败；无联网无技能时准确率不到 4%，只给联网时前沿模型漏掉四分之一到三分之一，轻量模型漏掉四分之三以上；加上技能后三款模型都达到约 97% 的准确识别。</li>
+    <li>省 token 的方式：没有技能时模型要靠猜测从峰列表硬推，token 用得最多；只给联网时还要现写查询脚本、调试；用现成技能后，Flash 每尝试生成 token 降到约四分之一，Argon 约一半，Carbon 减少约两成。</li>
+  </ul>
+</section>
+
+<section class="card brief c6" id="brief-102">
+  <div class="eyebrow">2026-11-25<span class="tag">新论文</span></div>
+  <h2>Google：Cogentic 智能体一天写出六篇数学论文，整数分解宣称进入 L[1/3] 级别</h2>
+  <div class="src">来源：<a href="https://github.com/google-research/google-research/tree/master/cogentic_research_papers">Google Research · google-research/cogentic_research_papers at master · google-research/google-research</a></div>
+  <p>Google Research 11 月 25 日在 GitHub 放出 Cogentic（基于 Gemini 4 的多智能体证明系统）生成的六篇数学论文，领头一篇宣称整数分解有了无条件 L[1/3] 算法；Lean 形式化尚未公开、无同行评审。</p>
+  <p><b>这是什么：</b>Cogentic 是 Google Research 与 Google DeepMind 的多智能体证明发现系统，以 Gemini 4 为底座。11 月 25 日一次提交向公开仓库放入六篇由它生成的数学论文：无条件整数分解、确定性亚指数分解、固定特征有限域离散对数、双矩阵博弈 1/5 近似纳什均衡、对数秩猜想突破平方根障碍、线性密度图的边重构。各论文 README 称除初始提示外无人参与，且完整的 Lean 4 形式化已完成、将随附属投稿发布；但本次提交中没有 Lean 文件，也未经同行评审。</p>
+  <p><b>为什么重要：</b>值得学在它把“AI 做研究”组织成了一个可复述的工作流：不是一次生成撞运气，而是多智能体分工、互相挑错、只把验过的结果留进账本再往下走；六篇的选题也直指理论计算机的硬核——分解、离散对数、纳什均衡都是几十年没松动的问题。代价同样清楚：这批结果的可信度目前只建立在论文自身的文字上，承诺的机器核查证据还没交出来；而且领头结论的常数很大，是证明意义上的突破而非能用的更快算法。学它要学组织方式与核查缺口，而不是直接引用结论。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>多智能体分工：系统由一组共享磁盘工作区的智能体组成，编排器（orchestrator）是中央控制器，决定哪个智能体何时跑、跑什么；证明者（prover）并行起草候选证明，验证者（verifier）专门找草稿的漏洞，另有摘要器把历史压缩成针对每个证明者的简报。</li>
+    <li>证明-验证循环：每轮编排器把证明者名额分到不同的证明方向，各方向独立推进；每份草稿交给多个专门验证组件做对抗性核查；只有通过核查的中间结果才会被提升进持久的已验证账本（verified ledger），供后续轮次直接调用，失败的尝试与裁决也被记下来，避免重复走死路。</li>
+    <li>整数分解的领头结论：论文宣称存在无条件整数分解算法，期望时间 L_N[1/3, 105]——“无条件”指不依赖黎曼猜想等未证明假设，1/3 是与数域筛同级的增长指数，105 是背后的具体常数；每个素因子用 AKS 素性测试认证，算法是 Las Vegas 型（答案总对、时间是期望意义）。</li>
+    <li>其余五篇各攻什么：确定性亚指数分解与二次非剩余构造；固定小特征有限域上的离散对数亚拟多项式时间算法；双矩阵博弈 1/5 近似纳什均衡的多项式时间精确算法（MaximinKiteNE），此前多项式时间办法的界约 1/3；对数秩猜想在 Lovett 平方根界上取得多项式改进，指数增益 5×10⁻⁶；Harary 1964 年边重构猜想在线性密度图上成立。</li>
+    <li>效率与规模：按 Cogentic 论文的说法，多数问题只用约 100 次模型调用、最难的约 1000 次；这批之前文件夹里已有四篇（10 月 30 日至 11 月 23 日），11 月 25 日一次加六篇后共十篇；早期五项结果经领域专家独立验证，但这六篇的 README 里没有专家验证的记录。</li>
+    <li>核查缺口与边界：六篇论文称完整的 Lean 4 形式化（只用 Mathlib）已完成、将随附属投稿发布，但本次提交不含任何 Lean 文件，第三方目前无法机核查；也没有同行评审；常数 105 意味着领头结论是证明层面的进展——它不构成对 RSA 等实际加密的更快攻击，实用价值与理论价值要分开算。</li>
+  </ul>
+</section>
+
+<section class="card brief c7" id="brief-99">
+  <div class="eyebrow">2026-11-25<span class="tag">新技术</span></div>
+  <h2>Google：Workspace MCP 服务器与 CLI 正式可用，智能体须走 MCP 拿数据</h2>
+  <div class="src">来源：<a href="https://cloud.google.com/blog/products/identity-security/deploying-agents-safely-in-your-enterprise">Google Cloud · Deploying agents safely in your enterprise</a></div>
+  <p>Google 让 Workspace MCP 服务器与官方 CLI 正式可用，覆盖 Gmail、Drive、Docs 等 8 个应用，并宣布 2027 年 2 月 1 日起智能体访问 Workspace 数据须走 MCP，不再直接调 REST API。</p>
+  <p><b>这是什么：</b>Google 把 Workspace MCP 服务器与官方 Workspace CLI 推向正式可用，另有面向 Google Cloud 的 Agent Gateway。MCP 服务器是 Google 托管的专用远程服务器，覆盖 Gmail、Google Drive、Docs、Sheets、Slides、Calendar、Chat、Tasks，内置权限与 DLP 检查，对敏感动作做原生人工确认；CLI 面向本地智能体与终端工作流；Agent Gateway 是面向 LLM、MCP 与 Agent2Agent（A2A）流量的协议原生网关，校验智能体身份、执行 IAM 策略与默认拒绝出站规则，并用 Model Armor 筛查请求。</p>
+  <p><b>为什么重要：</b>它值得学在它改写了智能体访问企业数据的前提：传统 REST API 假设持有效 OAuth 令牌即代表用户意图，智能体以机器速度自主行动后这个假设失效，策略检查、数据边界与人工确认必须放进请求路径，而不是靠事后审计。代价与边界同样明确：迁移有硬截止日，2027 年 2 月 1 日起技术强制执行 MCP 优先，Scaled 用量计费 2027 年 4 月 1 日才开始、只收超出免费额度的部分；限时批准、按 Gmail 与 Drive 内容屏蔽智能体访问等控制仍是“即将推出”。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>MCP 服务器接入：智能体通过 Google 托管的 MCP 服务器调用 Gmail、Drive、Docs、Sheets、Slides、Calendar、Chat、Tasks 的预置工具；每次调用先过组织的 Workspace 权限、数据防泄漏（DLP）规则与分类标签，非智能体 OAuth 客户端会被拒绝，提示注入筛查走 Model Armor。</li>
+    <li>CLI 与结构化输出：本地与终端智能体用官方 Workspace CLI，按作用域做 OAuth 登录，输出结构化 JSON，便于脚本与自动化解析，而不是解析给人读的页面。</li>
+    <li>智能体专属身份与用量分层：Workspace 要求智能体用专用 OAuth 客户端 ID、最小权限作用域与用量配额；Google Cloud 一侧，智能体在 Agent Registry 里拥有独立的 Agent Identity，没有共享长效密钥，受 IAM 与组织、文件夹、项目配额约束，还可携带用户委托授权访问 Workspace。</li>
+    <li>高影响动作人工确认：起草、摘要等常规工作可自主跑；发邮件、改 Drive 共享权限、批量编辑须用户显式确认；云侧读敏感存储桶、改 IAM、改生产基建可要求多因素认证或人工批准。</li>
+    <li>可见性与事后规则：管理员在管理控制台查看、审计、撤销智能体，撤销身份或授权即刻断开访问；新版 Workspace AI Tools Addendum 禁止永久存放原始数据、拿数据训模型、超期保留衍生数据或抓取 API，断开连接后按窗口删除衍生与用户数据。</li>
+  </ul>
+</section>
+
+<section class="card brief" id="brief-98">
+  <div class="eyebrow">2026-11-25<span class="tag">新技术</span></div>
+  <h2>Anthropic：用生产流量当验证器，把 Messages API 从 Python 迁到 Rust</h2>
+  <div class="src">来源：<a href="https://www.anthropic.com/research/migrating-api-to-rust">Anthropic · Migrating our Messages API to Rust</a></div>
+  <p>Anthropic 公布如何用 Claude 智能体把 Messages API 从 Python 重写为 Rust：把生产系统本身当验证器，用影子比对加三层循环修差异，CPU 降约 70%、首字时延降约 20%，全程不停服。</p>
+  <p><b>这是什么：</b>Messages API 是客户以及 Claude Code、Cowork 等自家应用访问 Claude 的主要入口，2023 年用 Python 写成，最初只是请求转发器；到 2025 年底，每条请求都要经过验证、拼提示、token 化、安全分类，回复还要把 token 流分拣为文本、思考与工具调用，Python 在每步创建对象、释放内存、切换任务上都加开销。2024 年初到 2026 年秋流量增长约 1800 倍，Claude 约一周写出核心请求路径的 Rust 初版，2026 年 9 月公开流量已切到 Rust，CPU 约降 70%、内存降 80% 以上、中位首字时延约降 20%。真正的难点不在写代码，而在证明新版与旧版行为一致。</p>
+  <p><b>为什么重要：</b>它值得学在把“生成—验证鸿沟”搬进了真实生产系统：写代码变便宜后，瓶颈变成如何验证。测试套件既与实现耦合又覆盖不全，Rust 版 4 月通过约 98% 的测试时，生产流量匹配率只有约四分之一。代价是验证系统本身要精心设计：不能读用户请求、不能重复计费、模型输出不确定，都要在机制里处理；而且验证器只判断输出是否一致，不判断修法是否配得上发布，所以人工评审仍是必经关口。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>影子比对与单次模型调用：同一请求同时走 Python 与 Rust 两版，但模型只跑一次，输出回放给 Rust 处理，这样回复差异只能来自 API 代码而非模型随机性；计费与用量只计一次；模型调用前后的每一步都要逐段比对，因为 Claude 几乎接受任何提示，提示差几个字节也可能悄悄改变回复而不报错。</li>
+    <li>检查点定位差异：两版按相同步骤处理请求——受理或拒绝、解析设置、拼提示，每步的产物（错误或提示片段）都可逐段比对，第一个不同处大致定位 bug 所在；例如 Python 写 JSON 工具调用时把 emoji 转成文本码，Rust 直接原样写，导致两版提示差几个字节。</li>
+    <li>指纹归类差异：记录差异在提示中的起始位置与长度差，同一 bug 在不同请求上留下相同指纹；每 10–30 分钟聚类一次，只把新种类的差异交给协调智能体，避免一个 bug 产生几十万条重复记录。</li>
+    <li>内循环沙箱快验：智能体在云沙箱里同时持有两份代码，用不调模型的输入检查（不到 1 秒）和喂脚本化回复的输出检查自己写请求复现差异；猜错就换猜想，修好后补一条在旧版失败、新版通过的测试。</li>
+    <li>外循环与记忆循环：修法经人工 PR 评审才进生产影子比对，按模型与功能（提示缓存、工具、扩展思考）分组比较有无修法的构建，生产仍出现差异就回内循环；评审意见与教训记成规则供后续智能体共用，例如联网搜索工具描述缺失案中抄文本的捷径被否决，正确做法是让 Rust 去调内部服务；还加了防漂移测试、lint 与改 Python 须同步改 Rust 的合并检查。</li>
+  </ul>
+</section>
+
+<section class="card brief c2" id="brief-97">
+  <div class="eyebrow">2026-11-25<span class="tag">新论文</span></div>
+  <h2>arXiv 论文：让模型自己管上下文，紧预算下更准、更省 token</h2>
+  <div class="src">来源：<a href="https://arxiv.org/abs/2611.34147v1">arXiv · Letting Models Manage Their Own Context: Where We Stand</a></div>
+  <p>论文对比“框架代管”与“模型自管”两种上下文管理：在 NVIDIA 开源智能体框架 NOOA 里给模型一个上下文 API，让它自己决定何时、把哪段历史压成摘要；会用的模型在紧预算下更准且更省 token，但各模型差异很大。</p>
+  <p><b>这是什么：</b>智能体工作时，工具调用、输出与模型轮次不断增长，历史会“上下文腐烂”、难找关键信息，最终撑满窗口。现行做法是框架代管：窗口快满时框架触发压缩（compaction），把历史摘要化，模型只负责写摘要，何时压、压哪段由框架启发式定，容易丢关键信息。替代做法是模型自管：模型通过上下文 API 自己决定何时、压什么。实验在 NOOA（NVIDIA 的开源智能体框架）上做，对比文档研究 OfficeQA Pro v2（90 题）与机器学习工程 MLE-bench Lite（22 个 Kaggle 竞赛），预算从 8K 到 512K token，测 GPT-6.1 Sol、Kimi K3、DeepSeek V4 Pro、Claude Opus 5.5 四个模型。</p>
+  <p><b>为什么重要：</b>它值得学在把上下文管理从“窗口够大就行”变成“谁来决策”的设计问题：窗口越大不等于用得越好，关键是谁判断哪段历史还值钱。实验显示会用的模型在紧预算下收益最大，GPT-6.1 Sol 在 32K 预算下 OfficeQA 得分从 21% 升到 56%，Kimi 在 32K 下累计输入 token 少 41% 且得分略升；但能力并不均匀，Opus 5.5 只在 4% 的任务里用 API。代价是模型会“上下文焦虑”：去掉 85% 的时机提示后，Kimi、DeepSeek 会过早压缩，128K 以上预算下比框架基线低约 8 分；而且压缩省下的 token 不自动等于省算力，编辑会使后缀缓存失效，得靠推理引擎配合才省得下来。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>上下文 API 的两类操作：collapse 把一段事件历史换成摘要，被压事件归档并打标签，模型之后可按标签取回原文；另一操作按标签取回归档事件；模型还能看到实时上下文用量指示，自己判断该压哪段。</li>
+    <li>触发规则与兜底：模型自管组收到“用量到 85% 再考虑压缩”的指令，接近上限时收到上下文压力警告；框架代管组在 80% 预算时由框架摘要早期历史，保留初始指令与最近 10 个事件；若请求超预算，兜底删最旧事件重试，三次失败记为答错。</li>
+    <li>各模型用法差异：GPT、Kimi、DeepSeek 在 42–53% 的任务里至少调用一次，Opus 仅 4%；GPT 单次压缩中位把请求缩小 3.7 倍，Kimi 2.1 倍、DeepSeek 1.8 倍、Opus 1.5 倍；GPT 在 19% 的压缩后又取回归档内容，Kimi 7%、DeepSeek 3%——压得狠也要能找回来。</li>
+    <li>压力下的第一反应：64K 预算下，Opus 收到警告后多半直接交卷；GPT 在 69% 的回合里先读 API 文档再压缩，DeepSeek 在 46% 里先检查事件历史，Kimi 在 49% 里直接压缩。</li>
+    <li>后缀 KV 缓存复用：标准前缀缓存只复用未变前缀，编辑后摘要及之后内容都要重算；原型在 SGLang 里复用编辑后未变后缀的 KV 缓存，在三项基准上每请求 prefill 计算减少 4–15%，准确率无可测变化；OfficeQA 上省得最多，因工具取回的长文档占提示约 60%、约 1 万 token。</li>
+    <li>局限：基准很小（90 题、22 个竞赛），小差异未必显著；用缩小预算模拟长任务只是近似；GPT 更强的原因只是推测，未知训练细节；后缀缓存原型只在一个开源模型（Qwen3.6-27B）与一个推理引擎上测，且只量了 prefill 计算，未量端到端时延与成本。</li>
+  </ul>
+</section>
+
+<section class="card brief c3" id="brief-101">
+  <div class="eyebrow">2026-11-24<span class="tag">新论文</span></div>
+  <h2>OpenAI：内部模型宣称矩阵乘法指数恰为 9/4，九篇数学手稿同日放出</h2>
+  <div class="src">来源：<a href="https://github.com/openai/math/blob/main/history.md">OpenAI · math/history.md at main · openai/math</a></div>
+  <p>OpenAI 11 月 24 日在 openai/math 仓库放出九篇手稿，宣称矩阵乘法指数恰为 9/4，并给出强多项式线性规划算法、反驳多项式 Hirsch 猜想；均为未命名内部模型所产、未经同行评审。</p>
+  <p><b>这是什么：</b>OpenAI 在其公开数学仓库 openai/math 于 11 月 24 日新增九篇手稿，分属两个结果家族。379 家族七篇发展“欧氏张量几何”理论并用于算术复杂性与组合学，核心是《矩阵乘法指数是 9/4》：宣称 n×n 矩阵乘法的指数 ω 在一切域上恰为 9/4。380 家族两篇关于线性规划：强多项式算法回答 Smale 第九问题，超多项式图直径反驳多项式 Hirsch 猜想。仓库说明：手稿由未命名内部模型产出，是“原始研究数据”而非打磨过的论文，部分结果有 Lean 形式化，其余尚未验证。</p>
+  <p><b>为什么重要：</b>值得学在它把“模型会做数学”从解题推到了宣称关闭五十年开放问题的地步：ω=9/4 若成立，意味着矩阵乘法永远达不到接近 n² 的理想，改写算法复杂性的一块基石；同时它暴露了新科研范式的代价——证明以百页手稿加部分 Lean 代码的形式出现，没有同行评审，数学共同体只能自己核查；OpenAI 自己也留了后路：仓库明说未形式化结果可能有问题，10 月就曾因符号错误撤回三篇。读它要学的是论证结构与核查方式，而不是直接采信结论。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>指数 ω 的定义：ω 是最小的实数 s，使得 n×n 矩阵乘法能在约 n^s 次运算内完成；光写出 n² 个输出项就需要 n² 次运算，所以 ω 至少为 2；人类文献数十年间把上界从 3 磨到约 2.37，ω=2 的猜想始终未被证实也未被推翻。</li>
+    <li>上界一半早有出处：手稿承认上界 9/4 已知——OpenAI 10 月手稿先在复数域上给出，随后由他人推广到一切域；11 月 24 日这篇只补下界：任何形式算术电路做 n×n 矩阵乘法（n≥2）至少需要 ⌈n^{9/4}/2⌉ 个乘法或除法门，上下界合起来才把指数钉死在 9/4。</li>
+    <li>下界的证明思路（据手稿摘要）：若指数能小于 9/4，就能把张量网络压缩到足以违反一个判定下界——判断若干独立列表各自元素是否互不相同；证明把矩阵乘法写成张量（记录乘法规则的多维数组），用张量的几何与秩来度量计算代价，再把“指数比输出规模的指数恰好高 1/4”这一几何事实转成电路下界。</li>
+    <li>379 家族的七篇分工：欧氏张量几何打底，另有路径、树与网格分离 Valiant 层级、Hamilton 圈与积和式的电路下界、有限傅里叶变换与磁带上整数乘法的对数指数、向日葵问题的指数界；其中层级与电路下界两篇包含了 11 月 23 日《VP 与 VNP 不同》的结果，原稿保持不动以便引用。</li>
+    <li>380 家族的两篇：强多项式线性规划给出确定性强多项式算法求解线性规划，回答 Smale 第九问题——算法步数只由问题规模的多项式决定，不依赖输入数字的位数；超多项式图直径证明有界单有理多面体的图直径可以超多项式增长，从而反驳多项式 Hirsch 猜想。</li>
+    <li>生产与核查方式：仓库说明绝大多数结果由同一未发布内部模型按固定流程产出，平均每结果约 3 小时 ChatGPT Pro 思考算力，共向模型提了约 4000 个问题；每篇只形式化了部分结果，仓库整体约 42% 的顶层结果有 Lean 形式化；结论的边界是形式算术电路模型，不涉及位级算法，也不改变现实中的矩阵运算库。</li>
+  </ul>
+</section>
+
+<section class="card brief c4" id="brief-100">
+  <div class="eyebrow">2026-11-23<span class="tag">新模型</span></div>
+  <h2>蚂蚁集团：开源医疗模型家族 LingSante，560B 推理模型打头阵</h2>
+  <div class="src">来源：<a href="https://www.businesswire.com/news/home/20261122564652/en/Ant-Groups-AI-App-Afu-Open-Sources-Medical-and-Health-AI-Model-Family">Ant Group · Ant Group’s AI App Afu Open Sources Medical and Health AI Model Family</a></div>
+  <p>蚂蚁集团健康应用 Afu 开源医疗模型家族 LingSante，先放出两个权重：560B 参数的深度推理模型 LingSante-3.1-flash 与 124B 参数的多模态轻量模型 LingSante-3.1-air-VL，另有风险预测、安全守门与实时视频问诊等专用成员。</p>
+  <p><b>这是什么：</b>LingSante 是蚂蚁集团 AI 健康应用 Afu 背后的医疗模型家族，Afu 服务 1.5 亿用户、每天近 2000 万次健康咨询。先开源的两个核心模型分工不同：LingSante-3.1-flash 是面向复杂临床任务的专业深度推理模型，560B 总参数、每 token 激活约 25B、1M token 上下文；LingSante-3.1-air-VL 是轻量原生多模态模型，124B 总参数、每 token 激活 5.5B，支持文本、图像、视频输入，面向个人用户与小机构，可本地部署。家族另有 LingSante-Pulse（整合多种健康信号评估 150 多种疾病风险）、LingSante-MedGuard（医疗安全、合规与生物伦理风险守门）、LingSante-Live（实时多模态视频问诊智能体，已接入 Afu）。</p>
+  <p><b>为什么重要：</b>它值得学在把“医疗模型”从答题拆成三件不同的事：复杂推理、长流程执行、专业行为对齐，训练管线也按这个拆法组织：医疗混合预训练、中期训练、有监督微调、任务强化学习与多教师在策略蒸馏，通用与医疗数据全程混训。代价与边界同样明确：模型卡与公告都强调仅供研究评估，不是医疗器械，不能独立诊断、开药或做分诊；输出可能不正确、不完整或无证据支持，基准成绩不等于临床有效性；同时蚂蚁与 29 家机构推出了 InclusionMed 开放评测平台，试图把医疗模型的比较放到同一把尺子上。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>混合线性 MoE 架构：flash 保留 Ling-3.1-flash 的架构，混合线性 MoE，总参数 560B，每 token 激活约 25B，其中路由专家激活 8 个（共 512 个路由专家加 1 个共享专家），63 层 KDA 加 9 层门控 MLA（7:1），上下文 1M token。</li>
+    <li>医疗混合训练管线：通用与医疗数据在预训练、中期训练与有监督微调全程混用，医疗数据给领域知识与临床 grounded 样本，通用数据保推理、编码、搜索与工具能力；后训练再对医疗推理、工具使用、搜索与专业行为做强化学习，最后用多教师在策略蒸馏把多方长处合进一个模型。</li>
+    <li>三个对齐框架：医疗证据推理对齐框架用高质量数据合成与系统训练强化证据核查与冲突消解；长流程医疗任务框架在逼真交互环境、多样工具设置与结构化验证里练多子场景协同与计划调整；专业行为对齐框架让回答贴合真实临床场景与职业标准，应对信息不完整、上下文演变与严格安全预期。</li>
+    <li>分层家族分工：air-VL 轻量多模态做个人健康管理、医学影像理解、皮肤分析、饮食营养评估与报告解读；flash 做复杂病例分析与专业医疗智能体；Pulse 做 150 多种疾病风险预测，MedGuard 专做安全、合规与生物伦理风险识别，Live 做实时视频问诊（看症状、查体征、审药物与报告、实时给指导）。</li>
+    <li>开源与使用边界：两核心模型分阶段开源，权重在 Hugging Face 放出；模型卡明确仅供研究评估，不是医疗器械，不得独立诊断、处方、治疗或分诊；输出须经有资质的人复核，涉及个人健康信息须遵守隐私与数据治理要求。</li>
+  </ul>
+</section>
+</main>
+<footer>归档自学习应用 · AI 前沿速递 · 第 8 组</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+  <a class="nd-home" href="../briefs.html">查看全部速递 →</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>
