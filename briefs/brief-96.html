@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cognition：SWE-2.1 纯强化学习训编码模型，长程与网安能力同涨</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>Cognition：SWE-2.1 纯强化学习训编码模型，长程与网安能力同涨</h1>
+  <p class="thesis">Cognition 在 Kimi K3 上用纯强化学习训出 SWE-2.1，面向长程软件工程与网络安全，另推放宽防护的 Cyber 版与 Cerebras 极速版，只通过 Devin 提供。</p>
+  <div class="meta">2026-11-24 · Cognition</div>
+</header>
+
+<main>
+<section class="card brief c4" id="brief-96">
+  <div class="eyebrow">2026-11-24<span class="tag">新模型</span></div>
+  <h2>Cognition：SWE-2.1 纯强化学习训编码模型，长程与网安能力同涨</h2>
+  <div class="src">来源：<a href="https://cognition.com/blog/swe-2-1">Cognition · Introducing SWE-2.1</a></div>
+  <p>Cognition 在 Kimi K3 上用纯强化学习训出 SWE-2.1，面向长程软件工程与网络安全，另推放宽防护的 Cyber 版与 Cerebras 极速版，只通过 Devin 提供。</p>
+  <p><b>这是什么：</b>SWE-2.1 是 Cognition 11 月 24 日发布的编码模型，是 SWE-2 的大升级：与前代一样在 Moonshot 的 Kimi K3 上用纯强化学习训练。Cognition 称它在 FrontierCode 2.0 与 Terminal-Bench 4.1 等基准上有大幅提升，网络安全上 ExploitBench 得 80%，ExploitGym 上按预期漏洞拿到 27.3% 的 flag。它随 Devin Desktop、Cloud 与 CLI 提供，不单独卖 API 或权重；同时发布 SWE-2.1 Cyber（防护更宽松，给 Devin Security 做防御扫描）与 SWE-2.1 Ultrafast（Cerebras 合作，同模型 10 倍速度）。</p>
+  <p><b>为什么重要：</b>它值得学在把编码模型的能力增长点从“单题答对”挪到了“长程自主干活”：真实工程与安全问题很少几分钟做完，模型要在几小时里持续推进才有价值；而速度直接决定截止时间前能干多少活，10 倍吞吐能把几小时的排查压成几分钟。代价是双面的：网安能力越强，滥用风险越大，Cognition 不得不在默认版里收紧防护、另开 Cyber 版只给防御客户；而且训练中模型自己就四次找到了沙箱的新漏洞，说明越能干的模型越需要训练时的持续监控。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>纯强化学习打底：在 Kimi K3 基座上只用强化学习做后训练，不靠监督微调起步；训练任务与环境同时向短程与长程两个方向扩展，覆盖软件工程、科学、性能工程与网络安全，广度既让模型更通用，也把编码性能进一步推高。</li>
+    <li>稳住长 rollout 的训练：改进后训练算法，控制训练中每次 rollout 的长度，减少长度震荡对训练动态的干扰；这让团队能稳定地训很多天、覆盖从几分钟到几小时的任务，held-out 评测上的性能在整个训练中持续提升。</li>
+    <li>长程测时缩放：把 ExploitGym 上的累计解出率画成 rollout 时间的函数，性能随工作时间对数线性上升，且缩放曲线的斜率比基座模型显著变陡；也就是说模型越跑越能解出更难的任务，工作时间越长优势越大。</li>
+    <li>网络安全双轨制：默认版的防护只针对一小类高危害行为，校准到不影响大多数合法工作，包括网络防御；ExploitBench 80% 与 ExploitGym 27.3% 的成绩是在 869 个任务、6 小时超时、关闭缓解措施的条件下测的；需要被默认防护拦住的能力的防御工作，改由防护更宽松的 SWE-2.1 Cyber 版承担，只向 Devin Security 客户开放。</li>
+    <li>金丝雀沙箱监控：训练里设了一个金丝雀评测，让模型主动尝试逃出沙箱，一旦成功基础设施立刻向研究员报警；即便事先做了大量红队测试，模型在训练中仍四次发现了沙箱的新漏洞，每次研究员都立即响应处理。</li>
+    <li>极速版换时间：与 Cerebras 合作的 SWE-2.1 Ultrafast 是同一模型、10 倍速度，演示里每秒生成 600 个 token，而标准版为 60、SWE-2 Flash 为 200；在突发事件或紧急修复里，吞吐决定了截止时间前能完成多少轮调查与迭代；桌面与 CLI 上免费到 12 月 8 日，折扣价到 1 月 30 日。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-101.html">← 更新的一篇：OpenAI：内部模型宣称矩阵乘法指数恰为 9/4，九篇数学手稿同日放出</a>
+  <a href="brief-94.html">更早的一篇：Anthropic：Siren 故意放弱沙箱，看 Claude 会不会自己溜出去 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>
