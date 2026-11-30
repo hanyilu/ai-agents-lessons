@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thinking Machines 发布 Inkling 2 Mini：中间层循环三遍，26B 参数小模型塞进笔记本跑长程智能体任务</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>Thinking Machines 发布 Inkling 2 Mini：中间层循环三遍，26B 参数小模型塞进笔记本跑长程智能体任务</h1>
+  <p class="thesis">Thinking Machines 11 月 20 日发布开源权重模型 Inkling 2 Mini：26.4B 总参数、每 token 只激活 3.4B，24 层中的中间 12 层每 token 跑三遍换推理深度，约 20GB 显存就能在笔记本上离线跑长程智能体任务。</p>
+  <div class="meta">2026-11-20 · Thinking Machines Lab</div>
+</header>
+
+<main>
+<section class="card brief c4" id="brief-75">
+  <div class="eyebrow">2026-11-20<span class="tag">新模型</span></div>
+  <h2>Thinking Machines 发布 Inkling 2 Mini：中间层循环三遍，26B 参数小模型塞进笔记本跑长程智能体任务</h2>
+  <div class="src">来源：<a href="https://thinkingmachines.ai/news/inkling-2-mini/">Thinking Machines Lab · Introducing Inkling 2 Mini</a></div>
+  <p>Thinking Machines 11 月 20 日发布开源权重模型 Inkling 2 Mini：26.4B 总参数、每 token 只激活 3.4B，24 层中的中间 12 层每 token 跑三遍换推理深度，约 20GB 显存就能在笔记本上离线跑长程智能体任务。</p>
+  <p><b>这是什么：</b>Inkling 2 Mini 是 Thinking Machines 发布的开源权重多模态模型，接受文本与图像输入、输出文本，定位是小而能干的长程智能体模型。它是混合专家（MoE）模型：总参数 26.4B，每 token 激活 3.4B；因为中间层要循环跑，计入循环后每 token 实际经过的权重激活量是 5.4B。它最特别的设计是循环 Transformer（looped transformer）：24 层不只跑一遍，中间 12 层每个 token 要重复跑三遍，用“同一批权重多算几遍”换推理深度，而不是靠堆参数。模型权重以原生低精度训练与部署，整机显存占用约 20GB，可在笔记本等本地设备上离线运行，也可在 Thinking Machines 的 Tinker 平台上调用与微调。</p>
+  <p><b>为什么重要：</b>它要解决的矛盾是：小模型便宜、能本地跑，但推理深度不够，接不住多步编码与智能体任务；把参数堆大又塞不进笔记本。Inkling 2 Mini 的解法是把算力从“更多参数”挪到“每 token 更多次计算”：同一批权重循环多跑几遍，串行推理步数上去了，参数量与显存却不涨。代价有三点：一是每 token 的推理计算量变大，循环不是免费午餐；二是循环补的是推理深度、补不了知识，知识量仍由总参数决定，事实类任务不随循环变强，得靠搜索与工具补；三是循环让更多推理发生在模型内部、不写进思维链，思维链监测可能变弱——官方为此专门做了可监测性实测并放出可变循环的研究模型供学界检验。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>循环中间层：24 层分成 4 个 6 层块，中间两个块（第 7–18 层）每个 token 跑三遍，首尾两块各跑一遍；24 层存储权重，每 token 共经历 48 次层计算。设计直觉是中间层承载更抽象的推理，首尾层更多负责输入输出的翻译；实测循环中间层在 28 项评估中的 27 项上优于循环末尾层。</li>
+    <li>注意力残差与门控消息传递：每层不只读上一层的输出，而是读前面各块的输出、自己学一个混合比例，让信息在循环之间更丰富地流动。每遍都从首块输出起步，第 2、3 遍还会读到上一遍中间块的输出（称为 message）。上一遍的 message 与首块输出经一个训练中学习的门控合并：门控初始把 message 增益压到零，让循环开始时与不循环模型一致，再慢慢放开，训练得以稳定引入循环。</li>
+    <li>专家剪枝与蒸馏修复：模型起步时每层 384 个专家、每 token 选 8 个；中训中途一次性剪掉每层用得最少的三分之二专家，只留 128 个，把总参数压下来以便本地运行。剪完后用更大内部 Inkling 模型蒸馏 1T token，让留下的专家接手被删专家的工作，恢复剪枝前的性能。</li>
+    <li>原生低精度训练与部署：专家层从预训练到强化学习全程用 4 位 NVFP4 精度训练，末 4 层用 8 位 MXFP8；部署的权重就是训练时的精度，没有事后量化带来的转换损失。整模型显存占用约 20GB，官方演示在 M5 Pro、48GB 内存的 MacBook Pro 上离线跑，飞行途中几分钟内做出一个可玩的飞行模拟器。</li>
+    <li>循环换推理深度：可变循环研究模型在不写思维链的情况下能完成的任务时长（以人类完成时间计），从 1 遍的 16 秒升到 3 遍的 37 秒，3 遍后趋平；但串联推理任务 N-Hop Lookup 随循环数一路改善到 10 遍。标准评测中，循环主要提升多跳推理与长上下文检索，闭卷事实问答几乎不随循环变强。</li>
+    <li>循环下的思维链可监测性：循环让推理变短，5 遍时思维链平均 1661 token，不到 1 遍时 3703 token 的一半，但句长与词典词占比不变，模型只是更直接、更少来回修正，可读性未下降；模型也几乎无法按指令刻意控制自己的思维链（750–1250 token 的思维链里遵从率至多 0.1%），循环没有让它更会藏推理。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-78.html">← 更新的一篇：OpenAI 公开反蒸馏防线：GPT-6.2 把受保护的推理绑死在对话历史里</a>
+  <a href="brief-81.html">更早的一篇：OpenAI 发布 GPT-Live-1.1：全双工语音模型进 API，静默时暂停推理按待机价计费 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

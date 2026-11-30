@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenAI 发布 MedChemBench：99 道药物化学真题，专测模型会不会权衡取舍</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>OpenAI 发布 MedChemBench：99 道药物化学真题，专测模型会不会权衡取舍</h1>
+  <p class="thesis">OpenAI 11 月 20 日发布 MedChemBench：99 道取自已发表论文与专利的药物化学推理题、761 个分子结构，测模型能否把分子结构与实验数据连起来做判断；GPT-6.2 Astra 拿 84.5% 的可用分，但选化合物与预测数值这两项只有约一半得分。</p>
+  <div class="meta">2026-11-20 · OpenAI</div>
+</header>
+
+<main>
+<section class="card brief c2" id="brief-79">
+  <div class="eyebrow">2026-11-20<span class="tag">新技术</span></div>
+  <h2>OpenAI 发布 MedChemBench：99 道药物化学真题，专测模型会不会权衡取舍</h2>
+  <div class="src">来源：<a href="https://openai.com/index/introducing-medchembench/">OpenAI · Can AI help scientists identify promising drug candidates?</a></div>
+  <p>OpenAI 11 月 20 日发布 MedChemBench：99 道取自已发表论文与专利的药物化学推理题、761 个分子结构，测模型能否把分子结构与实验数据连起来做判断；GPT-6.2 Astra 拿 84.5% 的可用分，但选化合物与预测数值这两项只有约一半得分。</p>
+  <p><b>这是什么：</b>MedChemBench 是 OpenAI 发布的药物化学推理基准，99 道题取自 117 篇论文与专利，覆盖 761 个不同的分子结构。它不考背知识，而是给模型一个研究进行到某个节点时的全部已知信息——生物靶点、研究目标、已经研究过的化合物、部分实验结果——让模型像药物化学家一样判断下一步：解释实验现象、比较化合物、预测性质。做题时模型只有一次作答机会，不用工具、得不到反馈、也做不了新实验；答案按四个维度分别评分。11 个 GPT 模型参与了评估，GPT-6.2 Astra 在最高推理档位（xhigh）拿到 84.5% 的可用分。</p>
+  <p><b>为什么重要：</b>药物化学的核心难处是取舍：改一个分子结构让它对靶点更强，往往同时让它更难被吸收或在体内分解更快，化学家要在相互冲突的性质之间找平衡。MedChemBench 的价值在于它把这种取舍变成了可测量的诊断：GPT-6 Astra 重建分子结构拿了 95.4% 的分，说明读图与空间结构已经很稳；但选化合物与预测数值只有约一半得分，说明真正的短板在“基于证据做判断”而不是“认出分子”。代价与边界也很明确：题目全部取自已发表的研究，模型训练时可能见过这些来源，无法排除污染；结果是回溯推理，不能证明模型能发现新药或改善真实实验决策；每题只给一次机会，测的是单次推理而非带工具的完整工作流。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>回溯式出题：从真实研究里截取决策点：每道题取自一篇已发表论文或专利，把时间点定在研究进行中的某个节点：模型拿到当时已有的信息——生物靶点、研究目标、已研究的化合物、部分实验结果；之后才发生的实验结果不对模型公开，只用来评分。这样题目考的是在信息不全时做判断，而不是复述已知结论。</li>
+    <li>四个维度分开评分：每道题从四个维度分别给分——分子结构（按给定的图与化学基团拼出的分子，原子连接与立体化学都要对）、科学推理（解释有没有证据支撑，比如为什么选这个化合物）、排序与选择（化合物的排名与选择是否符合题目要求）、性质预测（预测值与来源材料报告的数值或类别是否一致）。分开计分才能定位模型到底强在哪、弱在哪。</li>
+    <li>部分分与复现检查：性质预测不按对错一刀切，而是按预测值与实测值的接近程度给部分分；同时，提示里已经给出的测量值也必须被正确复现，模型不能一边用着已知数据、一边把它写错。评分结合确定性打分与基于评分细则的打分，兼顾精确的分子图重建与需要判断的科学推理。</li>
+    <li>多性质联测考取舍：以 PRMT5（癌症药物研究的靶点蛋白）抑制剂为例，模型要同时预测三个相关化合物的三项性质：对细胞内 PRMT5 的抑制强度、穿过细胞膜的能力、在肝酶实验里被分解的速度。后续实验显示三者并不一致：化合物 23 在细胞内抑制更强，化合物 24 更易过膜且分解更慢；只看单一活性会选错，考的是同时把握多个性质的权衡。</li>
+    <li>空间推理专项题：化学图里编码着原子连接、环结构与立体化学，模型先要把分子拼对，才能谈性质。一道题要求从中心结构加两个基团拼出分子并保留一个 18 原子环：GPT-6 Astra 在最高推理档位十次全部拼对，GPT-5.6 Sol 拼成 15 原子环，GPT-5.6 Luna 拆成两个互不相连的片段；拼错环就等于在分析另一个分子，后面的推理全错。</li>
+    <li>评分协议与不确定度：11 个 GPT 模型在多档推理力度下作答，每题单次作答、无工具、无反馈、无新实验；分数按 99 道题平均并给出 95% 不确定区间，图里用性能对输出 token 数作图。官方同时写明边界：结果不能证明模型能发现新药或改善实验决策，来源论文可能已被模型见过。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-82.html">← 更新的一篇：腾讯把旗舰 Hy4 的权重开源了：770B 参数可下载自建，另附 FP8 版与预训练基座</a>
+  <a href="brief-78.html">更早的一篇：OpenAI 公开反蒸馏防线：GPT-6.2 把受保护的推理绑死在对话历史里 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>
