@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeCun 等人把柏拉图表示假说变成 JEPA 定理：对齐的关键是正样本，不是规模</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>LeCun 等人把柏拉图表示假说变成 JEPA 定理：对齐的关键是正样本，不是规模</h1>
+  <p class="thesis">Balestriero 与 LeCun 证明：用“同一场景的两次观测”作正样本训练的 JEPA，不同模态会学到只差一个旋转的同一表示；次词元预测则是坏视角，所以只能靠规模慢慢对齐。</p>
+  <div class="meta">2026-10-29 · arXiv</div>
+</header>
+
+<main>
+<section class="card brief c2" id="brief-7">
+  <div class="eyebrow">2026-10-29<span class="tag">新论文</span></div>
+  <h2>LeCun 等人把柏拉图表示假说变成 JEPA 定理：对齐的关键是正样本，不是规模</h2>
+  <div class="src">来源：<a href="https://arxiv.org/abs/2610.39302v1">arXiv · Proving and Improving the Platonic Representation Hypothesis with JEPAs</a></div>
+  <p>Balestriero 与 LeCun 证明：用“同一场景的两次观测”作正样本训练的 JEPA，不同模态会学到只差一个旋转的同一表示；次词元预测则是坏视角，所以只能靠规模慢慢对齐。</p>
+  <p><b>这是什么：</b>柏拉图表示假说（PRH）猜测：不同模态、不同数据上训练的模型，随着规模增大，会收敛到对同一个世界的大致相同的统计表示。这篇论文把它从观察变成了定理，对象是联合嵌入预测架构（JEPA）：编码器把输入映射为向量表示，训练目标是让“正样本对”的表示彼此可预测，同时用防坍缩项防止所有表示塌成同一个点。所谓“只差一个旋转”，是指两个模态的表示在几何上相同，只是坐标系转了一个角度，旋转回去就能对上。好视角（good views）指正样本是同一场景的两次观测，例如同一场景的两张照片或两句说明；坏视角（bad views）指对同一个观测做变换，例如同一张照片的裁剪。</p>
+  <p><b>为什么重要：</b>它值得学，因为它把“多模态为什么能对上”从规模叙事换成了数据设计叙事：语言模型与视觉模型对不齐，可能不是模型不够大，而是正样本的定义本身没有指向同一个世界。代价与边界同样写在定理的条件里：理想化设定要求渲染是单射、不同模态共享正样本、取总体最优、谱有间隔；真实数据里一句说明只看到照片的一部分、不同模态的正样本也未必一致，这时定理退化为误差界而非精确保证。理解这些条件，才能判断何时可以只用一个旋转拼模型，何时必须先修数据。 </p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>世界、渲染与正样本图谱：先把世界抽象成一组带概率的状态，模态是把状态渲染成观测的单射映射，例如照片像素或说明文字。JEPA 的训练对象是“正样本对”，即被声明为彼此视角的一对输入；损失由预测项加防坍缩项组成，且两者都对旋转不变。带白化二阶防坍缩的 JEPA 学到的是正样本在世界状态上画出的图的谱嵌入，即归一化邻接矩阵靠前的特征向量；谱有间隔时，最优解在旋转意义下唯一。</li>
+    <li>好视角与坏视角， nuisance 会占掉表示维度：好视角的正样本是同一场景的两次观测，两个观测各自的 nuisance（说明文字的措辞、照片的拍摄角度与光线）相互独立；坏视角的正样本是对同一个观测做变换，例如同一张照片的不同裁剪、同一句话的不同掩码，它们共享 nuisance。编码器每花一个维度去记本模态的 nuisance，就少一个维度留给世界状态，而且任何旋转都无法把这种 nuisance 对齐到另一模态。论文用“场景解释比例”来度量这一点。</li>
+    <li>正样本不一致时的误差界：两个模态的正样本并不天然相同，论文给出界：旋转后对齐的误差只取决于两件事，正样本图谱差多少，以及谱顶部的间隔有多大。被大间隔隔开的方向受到保护、容易对齐，靠近谱末尾的方向则未必对齐。反过来，正样本对只通过一个旋转矩阵进入对齐：一般位置上的 k 对配对就足以定出这个 k 维旋转，更多配对则把残余不对齐平均掉。</li>
+    <li>次词元预测是一种坏视角 JEPA：语言模型的正样本是一篇文档内的前缀与它的续写，防坍缩项就是 softmax 的 log-partition（归一化项）。这样得到的核按共享措辞把文本连起来，而不是按共享世界状态；前缀与续写还共享同一篇文档的作者措辞与风格这类 nuisance。另有一类隐式正样本：被同一个后续 token 跟随的上下文会在训练中聚到该 token 的输出向量附近，但一个 token 很少跨越整个场景，所以要把同一场景的描述连起来，需要很密的数据链；高频词还会把不同场景的上下文串起来。</li>
+    <li>一个旋转拼出看图说话：把冻结的 DINOv2 或 DINOv3 图像编码器与只在文本上微调过的语言模型拼起来，唯一在图像—说明配对上拟合的部分是一个行正交的线性映射，即一个旋转（维度不同时为带正交行的线性映射），就能在 COCO 上得到 CIDEr 0.838 的看图说话效果。完全不用配对时，旋转可从不成对的图像与说明各自的几何形状中找出来，在无配对基准上，109M 文本 JEPA 的零样本 ImageNet-100 准确率达 64%，高于基准中至多 56% 的水平。</li>
+    <li>好视角的样本效率与对齐缩放律：同一语料上，好视角 JEPA 用 2160 万个训练样本就达到次词元预测用 9 亿个样本才达到的对齐水平，约 42 倍样本效率；对齐程度随好视角比例与已见样本数服从缩放律，能在训练前预测新一轮实验的结果，精度与换个随机种子重跑相当。在 9.4 亿张网络图像的文本上训练的 109M 参数文本 JEPA，对齐分数达 0.184，高于作者评估的所有语言模型（最高至 72B 参数的 Qwen2.5 为 0.154）与 CLIP 文本编码器。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-8.html">← 更新的一篇：谷歌在轨 TPU 发回首个 AI 回答：Project Suncatcher 的太空算力“Hello World”</a>
+  <a href="brief-6.html">更早的一篇：Mistral 开源万亿参数 Large 4 权重：能自己部署的前沿编码与安全模型 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

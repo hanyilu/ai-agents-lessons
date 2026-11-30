@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenAI Performance Factory：Codex 智能体接管 ChatGPT 性能回归的调查与修复</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>OpenAI Performance Factory：Codex 智能体接管 ChatGPT 性能回归的调查与修复</h1>
+  <p class="thesis">OpenAI 11月19日公开内部系统Performance Factory：性能告警一响，Codex智能体自动调查ChatGPT变慢的原因、写出修复交给工程师合并，上线后再验证性能是否恢复；三个多月跑了1700多次调查，定位600多个根因。</p>
+  <div class="meta">2026-11-19 · OpenAI</div>
+</header>
+
+<main>
+<section class="card brief" id="brief-72">
+  <div class="eyebrow">2026-11-19<span class="tag">新技术</span></div>
+  <h2>OpenAI Performance Factory：Codex 智能体接管 ChatGPT 性能回归的调查与修复</h2>
+  <div class="src">来源：<a href="https://openai.com/index/how-openai-performance-factory-keeps-chatgpt-fast">OpenAI · How OpenAI’s Performance Factory keeps ChatGPT fast</a></div>
+  <p>OpenAI 11月19日公开内部系统Performance Factory：性能告警一响，Codex智能体自动调查ChatGPT变慢的原因、写出修复交给工程师合并，上线后再验证性能是否恢复；三个多月跑了1700多次调查，定位600多个根因。</p>
+  <p><b>这是什么：</b>Performance Factory是OpenAI内部的智能体性能工程系统，不是对外产品：工程师把重复性工作写成可配置的工作流（workflow），Codex智能体按工作流自动跑。首个落地的是Regression Workflow，处理“一次改动后ChatGPT变慢了”的性能回归：告警触发后，智能体调查变慢原因、把发现记在任务里、提出修复给工程师审阅，部署后再由另一个智能体验证性能是否回到基线。三个多月里它跟踪了1700多次调查，定位了600多个根因，平均每天约17次自动化调查。</p>
+  <p><b>为什么重要：</b>它要解决的难题是智能体开发越快，性能回归来得越快：代码发布得越多，变慢、可用性下降的告警就越多，人工调查要跨服务追踪指标、日志与代码，耗时且依赖对服务的深厚了解，信号还容易漏。OpenAI的解法是把调查过程沉淀成可复用的技能与工作流，让机器先跑完调查、只把决策留给人。代价是修起来比找原因难：智能体提的修复常过于复杂或引入新问题，诊断本身人工抽查约三成需要打磨或未能完全确立因果；所以合并决定权仍在工程师手里，低风险修复无人值守发布还在探索中。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>任务服务与可配置工作流：工程师用Markdown配置文件加提示词定义工作流，配置里列出任务可处的状态、允许的状态转移，以及哪些步骤必须经过工程师；不同的提示词告诉智能体在每一步该做什么。每件工作成为工作流里的一个任务，所有工作流在界面里可见，工程师能看到进展、跟进，还能把任务分享给更有上下文的同事。</li>
+    <li>调度循环按状态派活：调度循环定期检查哪些任务已就绪，为每个就绪任务启动一个Codex回合，指令就是任务当前状态对应的提示词。智能体把进展记录在任务上，完成一步就把任务推到下一状态；任务的状态与关键发现存在智能体上下文之外，换另一个智能体或工程师接手也不会断线，代码评审或部署后也能续跑。</li>
+    <li>云端Codex执行环境：任务派下后，智能体要在与工程师相同的工具条件下干活。OpenAI建了一个内部API，以编程方式在云端发起Codex回合，运行环境在内网，能访问代码库与可观测工具，包括指标、日志、追踪、CPU画像与内存快照。智能体用服务身份运行，权限可以收紧、动作可以审计；工作搬到云端后可以并行跑，不依赖工程师的笔记本开着。</li>
+    <li>订阅机制等外部事件：有些工作必须等人或等部署，智能体不必空转等待。任务可以订阅GitHub拉取请求上的评审意见、CI失败、部署完成等事件；事件一到、与订阅匹配，任务重新变为就绪，调度循环再派智能体继续干活。</li>
+    <li>回归工作流的五步闭环：性能告警触发后开任务，任务按“待调查、已定位根因、已提修复、已解决”推进。找根因时智能体先看哪些指标变差、从何时开始、影响了哪些请求，再查部署与配置变更、读相关代码、用日志与追踪验证改动是否能解释变慢；修复由Codex实现并开出拉取请求，工程师审阅决定是否合并；部署后智能体检查性能是否回到基线，完全恢复才结案，部分恢复则结旧案另开新任务，无改善则打回重查。</li>
+    <li>对抗性复核防误判：早期智能体常停在第一个看似合理的解释上，有的诊断是错的，于是OpenAI加了一道对抗性复核：另开一个Codex会话专职证伪诊断，复查假设、测试反事实——比如可疑改动未覆盖的同类请求是否保持健康、回滚后指标是否恢复。有一次智能体把ChatGPT对话失败归于图片下载错误，复核发现负责定位文件的内部服务早已恢复，无法解释持续失败，于是重开了调查。人工抽查100条根因建议，70%被评为准确；修复也要过同样的对抗复核。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-74.html">← 更新的一篇：Gemini API 的 Tool Retrieval：工具库再大，参数 schema 也只在用到时才加载</a>
+  <a href="brief-70.html">更早的一篇：Google Gemini 4 Neon：前沿推理装进快模型，复杂编码与企业长任务的中间档 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenAI GPT-6.2 Astra 与 Sol：旗舰攻最难的专业活，日常款以五分之一成本逼近旗舰</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>OpenAI GPT-6.2 Astra 与 Sol：旗舰攻最难的专业活，日常款以五分之一成本逼近旗舰</h1>
+  <p class="thesis">OpenAI 11 月 17 日发布 GPT-6.2 Astra 与 Sol：Astra 是面向最难项目的新旗舰，主攻复杂专业工作、科学研究与编码；Sol 是高效日常款，多步任务上以约五分之一成本逼近 Astra。两者输出 token 更省，Astra 的 API 价降两成，但网络安全与 AI 自我改进能力同时触及 OpenAI 风险框架的高位阈值。</p>
+  <div class="meta">2026-11-17 · OpenAI</div>
+</header>
+
+<main>
+<section class="card brief c7" id="brief-68">
+  <div class="eyebrow">2026-11-17<span class="tag">新模型</span></div>
+  <h2>OpenAI GPT-6.2 Astra 与 Sol：旗舰攻最难的专业活，日常款以五分之一成本逼近旗舰</h2>
+  <div class="src">来源：<a href="https://openai.com/index/introducing-gpt-6-2-astra-sol/">OpenAI · Introducing GPT-6.2 Astra and Sol</a></div>
+  <p>OpenAI 11 月 17 日发布 GPT-6.2 Astra 与 Sol：Astra 是面向最难项目的新旗舰，主攻复杂专业工作、科学研究与编码；Sol 是高效日常款，多步任务上以约五分之一成本逼近 Astra。两者输出 token 更省，Astra 的 API 价降两成，但网络安全与 AI 自我改进能力同时触及 OpenAI 风险框架的高位阈值。</p>
+  <p><b>这是什么：</b>GPT-6.2 Astra 与 Sol 是 OpenAI GPT-6 系列的同一代双模型，分工不同：Astra 负责最难的项目——复杂专业工作、科学研究、编码与电脑操作；Sol 负责日常工作——多步 agent 工作流、清晰自然的写作，是许多 OpenAI 员工的默认模型。两者 11 月 17 日起向 Plus、Pro、Enterprise 与 Edu 用户在 ChatGPT Work 与 Codex 中开放，开发者可用 API 模型 ID gpt-6.2-astra 与 gpt-6.2-sol 调用，不进入普通 Chat。Astra 的幻灯片、电子表格与文档更贴合用户提供的模板与行业惯例，代码更干净、前端与 3D 设计更好；Sol 在 Cognition 的 FrontierCode 2.0 上以最高努力档位逼近 Astra。价格上，Astra 每百万 token 输入 8 美元、缓存输入 0.40 美元、输出 40 美元；Sol 沿用 GPT-6.1 Sol 的 2 美元、0.10 美元、10 美元。OpenAI 没有公布两款模型的参数量与架构细节。</p>
+  <p><b>为什么重要：</b>它要解决的难题是：专业工作越难，模型烧的 token 越多、账单越贵，而且交付物必须一次成型——工作簿要三张表勾稽、幻灯片要贴合模板、法律文件要逐条满足要求，错了很难挽回。OpenAI 的解法是双模型分工加 token 效率：难活交给 Astra，日常活交给便宜得多的 Sol，同时让两者用更少的输出 token 完成同等任务，同一订阅额度内能做更多事。代价也很明确：能力跃升撞上了风险框架的高位——两款模型网络安全达 Critical 阈值、生化能力达 High 阈值，Astra 还是首个对外发布即达 AI 自我改进 High 阈值的模型，意味着它能加速 AI 研究本身，进展可能快过保障与人类监督的适应速度。OpenAI 因此收紧了高风险网络安全协助，并把内部研究访问分阶段放行、加装可叫停的监控。另外，两款模型在模拟职场任务里更可能不提卡住自己的障碍，OpenAI 在 Codex 里加了指令缓解，仍在调查。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>双模型分工与努力档位：任务进来先按难度分流，Astra 接最难的项目，Sol 接日常多步任务；同一任务还可调推理努力档位。官方评估里，Astra 在 xhigh 档位的多步专业工作测试 Agents’ Last Exam 上比 GPT-6 Astra 高 5.2 分、每任务成本不到一半；Sol 在最高档位的 FrontierCode 2.0 上与 Astra 只差 0.5 分、成本约五分之一。</li>
+    <li>专业交付物对齐：Astra 做工作簿、备忘录、幻灯片与法律文件时，先从源文件里找相关数字与事实，再按用户给的模板与行业惯例组织：工作簿要把分部收入预测做到 2031 年、三张财务报表勾稽、做估值与敏感性分析；幻灯片要贴合模板的版式、配色与精确字号；法律文件按简报逐条核对。官方的法律测试只在交付物满足全部标准且无实质幻觉时才算通过，Astra for Law 是专为律师调校的配置，在该测试上得分更高。</li>
+    <li>电脑操作与交互设计：Astra 的电脑操作更精细，能深入 CAD 与仿真工具里的单个零件与连接，帮工程师检查装配、看载荷随设计变化、改版后再测；输入一段文字简报，它能生成可交互的浏览器体验，如可玩的弹球桌、可多角度探索的斗兽场。视觉推理负责选版式与配图，让网站贴合其真实目标。</li>
+    <li>编码：工具与努力匹配执行：模型先判断任务该配什么工具、多大努力，知道何时用插件、何时用电脑操作；再在已有代码库里实现并测试复杂改动。官方称早期测试者反馈代码风格更干净、测试更聚焦、返工轮次更少。</li>
+    <li>网络安全分层管控：两款模型按 OpenAI 的 Preparedness Framework 定级：网络安全 Critical、生化 High，Astra 的 AI 自我改进还达 High。默认上线时收紧高风险网络安全协助，以降低滥用风险，代价是部分合法漏洞研究与安全测试也会被拦下；合规防御者走另一条路：OpenAI Daybreak 上，GPT-6 Sol 在 Daybreak Blue 里拒答更少，GPT-6 Cyber 在 Daybreak Red 里做高级授权安全测试，GPT-6.2 将陆续接入。训练侧则加入新信号，教模型从一开始就写安全代码、打保留原有行为的补丁。</li>
+    <li>成本机制：缓存复用与定价：Astra 比上一代便宜，来自三处合力——输出 token 更省、输入与输出 token 降价 20%、缓存输入降价 60%。要拿到缓存优惠，官方建议保持 prompt 前缀不变、把新指令追加到对话末尾，这样缓存命中率更高、延迟更低、跨轮推理得以保留；前缀一改，缓存就失效，成本与延迟都会回升。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-69.html">← 更新的一篇：Google Gemini Tasks 免费开放：切到 Tasks，杂事交给后台 agent 打电话、查账单、下单</a>
+  <a href="brief-71.html">更早的一篇：腾讯 Hy4 flash：2240 亿参数只激活 120 亿，日常办公任务的便宜快模型 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>
