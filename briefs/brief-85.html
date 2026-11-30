@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Z.ai GLM-5.4：把 28 层循环跑两遍的 Loop Transformer 旗舰模型</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>Z.ai GLM-5.4：把 28 层循环跑两遍的 Loop Transformer 旗舰模型</h1>
+  <p class="thesis">Z.ai 发布首个 Loop Transformer 旗舰模型 GLM-5.4：不堆参数，把 GLM-5 的 28 层复用跑两遍来加深推理，并把代码能力扩展到视频、游戏与 CAD。</p>
+  <div class="meta">2026-11-23 · Z.ai</div>
+</header>
+
+<main>
+<section class="card brief c5" id="brief-85">
+  <div class="eyebrow">2026-11-23<span class="tag">新模型</span></div>
+  <h2>Z.ai GLM-5.4：把 28 层循环跑两遍的 Loop Transformer 旗舰模型</h2>
+  <div class="src">来源：<a href="https://z.ai/blog/glm-5.4">Z.ai · Toward Generalized Coding with Our First Loop Transformer</a></div>
+  <p>Z.ai 发布首个 Loop Transformer 旗舰模型 GLM-5.4：不堆参数，把 GLM-5 的 28 层复用跑两遍来加深推理，并把代码能力扩展到视频、游戏与 CAD。</p>
+  <p><b>这是什么：</b>GLM-5.4 是 Z.ai（智谱）11 月 23 日发布的旗舰模型，750B 规模，首个采用 Loop Transformer 架构的旗舰。它不是从头训练一个循环模型，而是对已预训练好的 GLM-5 底座做继续训练改造。模型新增了视觉能力，定位是“通用编码”（Generalized Coding）：用代码作为载体去做视频、游戏、3D 与机械设计等传统软件开发之外的事。目前可通过 GLM Coding Plan、ZCode 与 Z.ai Chat 使用，API 即将推出，权重计划在完成安全加固后开源。</p>
+  <p><b>为什么重要：</b>它抓住了推理任务的真正瓶颈：需要更多有效计算，而不是更多参数与记忆。把同一组层跑两遍，等于用计算换深度，参数量不涨，部署的权重内存也不涨；这是与单纯放大模型相对的另一条缩放路线。但要诚实地说：Z.ai 称其智能水平堪比 2T–3T 参数模型，官方文章里并没有给出旗舰模型本身的基准分数表，支撑证据是一组 30B 规模的对照实验；而且模型自己承认会陷入过长的“马拉松式思考”循环。所以这篇的看点是架构机制本身，不是那句等价性宣称。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>循环结构：标准 Transformer 每个层在一次前向里只跑一遍；Loop Transformer 让一组权重共享的层跑多遍，每一遍以前一遍产生的隐状态为输入继续细化，等于加深网络而不增加参数；GLM-5.4 把 GLM-5 底座的 28 层循环跑两遍。</li>
+    <li>从预训练底座转化而非从头训练：从头预训练循环模型在相同预训练算力下仍落后于不共享权重的模型；Z.ai 改为对已训好的 GLM-5 底座做继续训练，把它改造成循环结构，用相对较小的额外算力抬高智能上限。</li>
+    <li>门控渐进更新：把中间层改成多遍循环时，直接覆写隐状态会让激活值范数逐遍膨胀，下游层拿到超出预期尺度与分布的表示；GLM-5.4 给每次迭代加独立的逐 token 门，按比例把候选更新写回残差流，第一遍门值小、保守地建立全局上下文，第二遍开大门做完整精修，门还按 token 难度动态调步长。</li>
+    <li>混合 KV 缓存：朴素做法是每遍循环各存一份完整 KV 缓存，内存随循环数翻倍；GLM-5.4 让第二遍复用第一遍选出的稀疏 KV，自己新产生的 KV 只保留在局部滑动窗口内，两股 KV 流可在同一位置重叠，让模型同时看到第一遍的上下文表示与第二遍更新后的局部表示；多一遍循环只多一个滑动窗口的缓存，在 1M 上下文下仍把部署成本增幅控制住。</li>
+    <li>稀疏注意力索引复用：底座用稀疏注意力，第二遍直接复用第一遍索引器生成的注意力索引，不增加索引开销，实验显示效果与每遍重算索引几乎相同。</li>
+    <li>规模验证与推理效率：架构先在 1B、4B、30B、750B 底座上逐级验证；30B 同参数对照实验里，只多约 10% 训练算力，循环版就有清晰提升，长推理链任务（数学、科学推理、长上下文）收益最大，GPQA-Diamond 与 MMLU-Pro 等任务上平均输出长度还下降 10–14%；推理速度非高峰可达 200 token/s、高峰 70–80 token/s，代价是模型有时会陷入过长思考循环，但长时间反思与自纠正仍能持续提升准确率。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-86.html">← 更新的一篇：Anthropic Claude Ship：AI 智能体接管 PR 评审、修复与放行</a>
+  <a href="brief-84.html">更早的一篇：Anthropic 开放企业前沿防护公测：零数据保留也能跨请求查滥用 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

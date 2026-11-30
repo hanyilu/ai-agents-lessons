@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenAI 与思科 Shirudo：让 AI 智能体在补丁到来前给运行中的 Linux 打临时护盾</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>OpenAI 与思科 Shirudo：让 AI 智能体在补丁到来前给运行中的 Linux 打临时护盾</h1>
+  <p class="thesis">OpenAI 与思科开源 Shirudo 运行时：AI 智能体针对漏洞写出小而精准的 eBPF 护盾，挡住利用行为、不重启服务，等正式补丁落地再退役。</p>
+  <div class="meta">2026-11-23 · OpenAI</div>
+</header>
+
+<main>
+<section class="card brief c7" id="brief-83">
+  <div class="eyebrow">2026-11-23<span class="tag">新技术</span></div>
+  <h2>OpenAI 与思科 Shirudo：让 AI 智能体在补丁到来前给运行中的 Linux 打临时护盾</h2>
+  <div class="src">来源：<a href="https://openai.com/index/introducing-shirudo/">OpenAI · OpenAI and Cisco introduce Shirudo</a></div>
+  <p>OpenAI 与思科开源 Shirudo 运行时：AI 智能体针对漏洞写出小而精准的 eBPF 护盾，挡住利用行为、不重启服务，等正式补丁落地再退役。</p>
+  <p><b>这是什么：</b>Shirudo（日语“盾”）是 OpenAI 与思科 11 月 23 日联合推出的开源运行时，解决漏洞披露与正式补丁部署之间的空窗期问题：补丁的测试与部署可能要花几天甚至几周，而攻击者可能在披露当天就动手。它的办法不是加快补丁，而是让 AI 智能体先给运行中的 Linux 系统装上一道临时防护——“护盾”（shield），只挡住触发漏洞的那条行为路径，服务不用停。项目以 BSD 2-Clause 开源，BPF 程序按 BSD 与 GPL 双许可。</p>
+  <p><b>为什么重要：</b>它值得学在直面一个两难：漏洞利用与合法请求可能依赖同一个 Linux 操作，把整个操作封掉，服务就下线了；不封，系统就暴露着。Shirudo 把防护粒度从“封操作”降到“只挡恶意行为”，并把“智能体写内核防护”这个高风险动作包进签名、验证与硬件背书三层信任机制里——因为一旦让智能体往内核里写东西，错的防护本身就可能成为故障或后门。护盾只是过渡方案，正式补丁落地即退役，这一定位本身就是设计的一部分。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>eBPF 挂点防护：用 eBPF 技术让小程序运行在操作系统内部的特定位置，得以观察可疑活动，并对运行中的系统施加有针对性的防护，护盾可以拦截有漏洞的代码路径而无需重启系统；部署前可先监测它对应用的影响。</li>
+    <li>护盾的生成与验证流程：智能体扫描开源代码、接收厂商披露，把每个漏洞追踪到受影响资产与攻击路径，写出小而精准的护盾；再验证护盾确实挡住了利用行为、且合法请求仍能通过；只有证据表明安全时，护盾才从测试进入主动拦截，操作员批准后部署，服务全程继续运行。</li>
+    <li>Java4Shell 实例：团队用 OpenAI 的 Codex 生成一道护盾，给 Java 的 Base64 解码器加了一处输入检查，直接挂到运行中的 Elasticsearch 进程上；攻击尝试的恶意输入被拒绝，Elasticsearch 继续运行，全程无需重启。</li>
+    <li>签名与可信部署：每道护盾在加载前都要经过密码学签名与验证；Linux 的 eBPF 验证器按安全规则检查 eBPF 程序，内核安全控制限制未授权的改动，安全团队掌握最终部署决定权。</li>
+    <li>硬件背书的验证记录：用可信平台模块（TPM）为护盾的加载与移除留下一份可验证的记录，运维人员据此核查系统是否符合安全要求；长期目标还包括硬件证明与独立网络控制，即使个别系统被攻破也能提供额外保证。</li>
+    <li>护盾的生命周期：护盾是临时措施，只在正式补丁准备与部署期间存在，等真正的补丁落地就退役；项目方希望将来经过测试的护盾能随漏洞披露一起提供，让运维人员在准备补丁的同时就有办法评估与部署临时防护。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-84.html">← 更新的一篇：Anthropic 开放企业前沿防护公测：零数据保留也能跨请求查滥用</a>
+  <a href="brief-82.html">更早的一篇：腾讯把旗舰 Hy4 的权重开源了：770B 参数可下载自建，另附 FP8 版与预训练基座 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>
