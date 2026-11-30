@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenAI：内部模型宣称矩阵乘法指数恰为 9/4，九篇数学手稿同日放出</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>OpenAI：内部模型宣称矩阵乘法指数恰为 9/4，九篇数学手稿同日放出</h1>
+  <p class="thesis">OpenAI 11 月 24 日在 openai/math 仓库放出九篇手稿，宣称矩阵乘法指数恰为 9/4，并给出强多项式线性规划算法、反驳多项式 Hirsch 猜想；均为未命名内部模型所产、未经同行评审。</p>
+  <div class="meta">2026-11-24 · OpenAI</div>
+</header>
+
+<main>
+<section class="card brief c3" id="brief-101">
+  <div class="eyebrow">2026-11-24<span class="tag">新论文</span></div>
+  <h2>OpenAI：内部模型宣称矩阵乘法指数恰为 9/4，九篇数学手稿同日放出</h2>
+  <div class="src">来源：<a href="https://github.com/openai/math/blob/main/history.md">OpenAI · math/history.md at main · openai/math</a></div>
+  <p>OpenAI 11 月 24 日在 openai/math 仓库放出九篇手稿，宣称矩阵乘法指数恰为 9/4，并给出强多项式线性规划算法、反驳多项式 Hirsch 猜想；均为未命名内部模型所产、未经同行评审。</p>
+  <p><b>这是什么：</b>OpenAI 在其公开数学仓库 openai/math 于 11 月 24 日新增九篇手稿，分属两个结果家族。379 家族七篇发展“欧氏张量几何”理论并用于算术复杂性与组合学，核心是《矩阵乘法指数是 9/4》：宣称 n×n 矩阵乘法的指数 ω 在一切域上恰为 9/4。380 家族两篇关于线性规划：强多项式算法回答 Smale 第九问题，超多项式图直径反驳多项式 Hirsch 猜想。仓库说明：手稿由未命名内部模型产出，是“原始研究数据”而非打磨过的论文，部分结果有 Lean 形式化，其余尚未验证。</p>
+  <p><b>为什么重要：</b>值得学在它把“模型会做数学”从解题推到了宣称关闭五十年开放问题的地步：ω=9/4 若成立，意味着矩阵乘法永远达不到接近 n² 的理想，改写算法复杂性的一块基石；同时它暴露了新科研范式的代价——证明以百页手稿加部分 Lean 代码的形式出现，没有同行评审，数学共同体只能自己核查；OpenAI 自己也留了后路：仓库明说未形式化结果可能有问题，10 月就曾因符号错误撤回三篇。读它要学的是论证结构与核查方式，而不是直接采信结论。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>指数 ω 的定义：ω 是最小的实数 s，使得 n×n 矩阵乘法能在约 n^s 次运算内完成；光写出 n² 个输出项就需要 n² 次运算，所以 ω 至少为 2；人类文献数十年间把上界从 3 磨到约 2.37，ω=2 的猜想始终未被证实也未被推翻。</li>
+    <li>上界一半早有出处：手稿承认上界 9/4 已知——OpenAI 10 月手稿先在复数域上给出，随后由他人推广到一切域；11 月 24 日这篇只补下界：任何形式算术电路做 n×n 矩阵乘法（n≥2）至少需要 ⌈n^{9/4}/2⌉ 个乘法或除法门，上下界合起来才把指数钉死在 9/4。</li>
+    <li>下界的证明思路（据手稿摘要）：若指数能小于 9/4，就能把张量网络压缩到足以违反一个判定下界——判断若干独立列表各自元素是否互不相同；证明把矩阵乘法写成张量（记录乘法规则的多维数组），用张量的几何与秩来度量计算代价，再把“指数比输出规模的指数恰好高 1/4”这一几何事实转成电路下界。</li>
+    <li>379 家族的七篇分工：欧氏张量几何打底，另有路径、树与网格分离 Valiant 层级、Hamilton 圈与积和式的电路下界、有限傅里叶变换与磁带上整数乘法的对数指数、向日葵问题的指数界；其中层级与电路下界两篇包含了 11 月 23 日《VP 与 VNP 不同》的结果，原稿保持不动以便引用。</li>
+    <li>380 家族的两篇：强多项式线性规划给出确定性强多项式算法求解线性规划，回答 Smale 第九问题——算法步数只由问题规模的多项式决定，不依赖输入数字的位数；超多项式图直径证明有界单有理多面体的图直径可以超多项式增长，从而反驳多项式 Hirsch 猜想。</li>
+    <li>生产与核查方式：仓库说明绝大多数结果由同一未发布内部模型按固定流程产出，平均每结果约 3 小时 ChatGPT Pro 思考算力，共向模型提了约 4000 个问题；每篇只形式化了部分结果，仓库整体约 42% 的顶层结果有 Lean 形式化；结论的边界是形式算术电路模型，不涉及位级算法，也不改变现实中的矩阵运算库。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-97.html">← 更新的一篇：arXiv 论文：让模型自己管上下文，紧预算下更准、更省 token</a>
+  <a href="brief-96.html">更早的一篇：Cognition：SWE-2.1 纯强化学习训编码模型，长程与网安能力同涨 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

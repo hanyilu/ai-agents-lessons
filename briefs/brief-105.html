@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>腾讯 DFly2：复用目标模型的稀疏 KV 与索引，给长上下文推测解码省掉自建缓存</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>腾讯 DFly2：复用目标模型的稀疏 KV 与索引，给长上下文推测解码省掉自建缓存</h1>
+  <p class="thesis">腾讯团队 11 月 25 日在 arXiv 发布 DFly2：面向原生稀疏注意力模型的块并行草稿模型，每层直接读配对目标层已缓存的键值、只读其索引器已选的位置，不自建缓存、不做打分；在 DeepSeek-V4.1-Flash、GLM-5.3-Flash 与 Hy4 flash 三款目标上，每步接受的 token 数都高于同配方训练的 DFlash 与 DSpark。</p>
+  <div class="meta">2026-11-25 · arXiv</div>
+</header>
+
+<main>
+<section class="card brief c4" id="brief-105">
+  <div class="eyebrow">2026-11-25<span class="tag">新论文</span></div>
+  <h2>腾讯 DFly2：复用目标模型的稀疏 KV 与索引，给长上下文推测解码省掉自建缓存</h2>
+  <div class="src">来源：<a href="https://arxiv.org/abs/2611.34776v1">arXiv · DFly2: Turbocharging Long-Context Speculative Decoding by Sharing the Target&#x27;s Sparsity</a></div>
+  <p>腾讯团队 11 月 25 日在 arXiv 发布 DFly2：面向原生稀疏注意力模型的块并行草稿模型，每层直接读配对目标层已缓存的键值、只读其索引器已选的位置，不自建缓存、不做打分；在 DeepSeek-V4.1-Flash、GLM-5.3-Flash 与 Hy4 flash 三款目标上，每步接受的 token 数都高于同配方训练的 DFlash 与 DSpark。</p>
+  <p><b>这是什么：</b>DFly2 是给长上下文大模型加速解码的草稿模型（drafter），用于推测解码（speculative decoding）：小模型先猜一批 token，大模型一次前向验证，接受最长的、与大模型分布一致的前缀，再由大模型自己补一个 token（bonus token），整个过程不改变输出结果。背景是 DeepSeek-V4、Hy4、GLM-5 这类模型已转向原生稀疏注意力：每层只关注索引器为当前查询挑出的固定数量的位置，KV 缓存也经过压缩；但它们的草稿模型还沿用为稠密目标设计的范式，自己维护一份全量或滑窗上下文缓存。DFly2 是 3 层块并行草稿模型，每层与目标的一层稀疏注意力层配对，直接复用目标已算好的东西；论文在三款稀疏注意力与架构各不相同的目标模型上做了评测，代码链接指向腾讯的 AngelSpec 仓库。</p>
+  <p><b>为什么重要：</b>值得学在它把草稿模型的上下文来源问题彻底交还给目标模型。自己维护缓存不只是占显存：草稿模型要在 prefill 实例上跑、拖慢首 token，还会抢走目标模型的前缀缓存命中——去掉自建缓存后，DeepSeek-V4.1-Flash 在 32K token 下可容纳的请求数变为 1.73 倍；全量缓存每 token 还要多加五分之一（Hy4 flash）到四分之三（DeepSeek-V4.1-Flash）的 KV。另一方面，按查询挑位置这件事草稿模型自己做不起——打分成本随上下文增长，而目标模型的索引器已经为每个查询挑好了位置。DFly2 的关键实测是：提前一步做出的选择，在 DeepSeek-V4.1-Flash 上仍能覆盖后续每个 token 所选位置的近九成，远高于同等大小滑窗的不到两成。代价是它深度绑定目标模型的稀疏结构：没有原生稀疏索引器可复用的模型用不上它；而且草稿查询必须落在产生该选择的查询空间里，这靠从配对层权重初始化来保证，不是任意小模型都能直接套用。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>KV 共享：草稿层不自己建缓存，直接读配对目标层已缓存的潜变量 KV，投影成自己的键和值；投影矩阵属于草稿模型、经过训练，目标只提供缓存内容。上下文与块内各槽的隐藏状态拼在一起做一次注意力，所以一次注意力同时覆盖上下文与整块草稿。</li>
+    <li>索引共享：每层读的位置集合就是配对层索引器在锚点前一行打出的 top-k，再加目标的近窗口；一份选择服务整块所有草稿槽。位置数由目标定死（DeepSeek-V4.1-Flash 每步 646 个，GLM-5.3-Flash 与 Hy4 flash 各 2054 个），不随上下文变长而增长，草稿层也不用自己打分、不用索引器。</li>
+    <li>从配对层初始化：草稿层的注意力形式与初始权重都取自配对的目标层，连前馈的路由专家也是从该层随机抽一部分、权重照搬；因为目标层的查询下投影同时喂给索引器，复制过来的权重自带共享查询潜变量，草稿查询一开始就落在产生该选择的查询空间里。</li>
+    <li>末层隐状态注入：目标末层隐状态只进语言模型头与多 token 预测层，没有任何缓存保存它；DFly2 把它与锚点词嵌入融合，经一个从零开始的门控加到锚点槽。在 prefill 与解码分离的部署里，这一步只让 prefill 到解码的传输每请求多一个向量。</li>
+    <li>块内校正：先用继承的 SwiGLU 隐校正，按槽的隐藏状态与前一槽猜出的 token 改写当前槽；再加一次上下文注意力重读共享上下文、一次门控前缀注意力读块内到当前槽为止的内容。校正的输出投影与门控都从零起步，起初等于只做继承的校正；校正逐槽顺序跑，是草稿步里唯一的顺序部分。</li>
+    <li>训练目标：只训练草稿模型参数，单阶段蒸馏——每个槽去匹配目标在该槽的分布，损失是 KL 与总变差距离的混合（LK 损失），权重按该槽起还期望接受的长度（D-PACE 权重）加权。训练时没有验证 pass，就用配对层索引器的冻结副本重算选择，让训练与实际服务看到同一批潜变量与位置。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-106.html">← 更新的一篇：Together AI：Hurdle 让编码智能体在真实 API 任务上反复跑分，三重打分加沙箱守卫</a>
+  <a href="brief-104.html">更早的一篇：Google DeepMind：Mass Spec Skills 让 Gemini 在 Antigravity 里按化学家流程认分子 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

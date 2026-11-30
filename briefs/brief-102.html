@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google：Cogentic 智能体一天写出六篇数学论文，整数分解宣称进入 L[1/3] 级别</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>Google：Cogentic 智能体一天写出六篇数学论文，整数分解宣称进入 L[1/3] 级别</h1>
+  <p class="thesis">Google Research 11 月 25 日在 GitHub 放出 Cogentic（基于 Gemini 4 的多智能体证明系统）生成的六篇数学论文，领头一篇宣称整数分解有了无条件 L[1/3] 算法；Lean 形式化尚未公开、无同行评审。</p>
+  <div class="meta">2026-11-25 · Google Research</div>
+</header>
+
+<main>
+<section class="card brief c6" id="brief-102">
+  <div class="eyebrow">2026-11-25<span class="tag">新论文</span></div>
+  <h2>Google：Cogentic 智能体一天写出六篇数学论文，整数分解宣称进入 L[1/3] 级别</h2>
+  <div class="src">来源：<a href="https://github.com/google-research/google-research/tree/master/cogentic_research_papers">Google Research · google-research/cogentic_research_papers at master · google-research/google-research</a></div>
+  <p>Google Research 11 月 25 日在 GitHub 放出 Cogentic（基于 Gemini 4 的多智能体证明系统）生成的六篇数学论文，领头一篇宣称整数分解有了无条件 L[1/3] 算法；Lean 形式化尚未公开、无同行评审。</p>
+  <p><b>这是什么：</b>Cogentic 是 Google Research 与 Google DeepMind 的多智能体证明发现系统，以 Gemini 4 为底座。11 月 25 日一次提交向公开仓库放入六篇由它生成的数学论文：无条件整数分解、确定性亚指数分解、固定特征有限域离散对数、双矩阵博弈 1/5 近似纳什均衡、对数秩猜想突破平方根障碍、线性密度图的边重构。各论文 README 称除初始提示外无人参与，且完整的 Lean 4 形式化已完成、将随附属投稿发布；但本次提交中没有 Lean 文件，也未经同行评审。</p>
+  <p><b>为什么重要：</b>值得学在它把“AI 做研究”组织成了一个可复述的工作流：不是一次生成撞运气，而是多智能体分工、互相挑错、只把验过的结果留进账本再往下走；六篇的选题也直指理论计算机的硬核——分解、离散对数、纳什均衡都是几十年没松动的问题。代价同样清楚：这批结果的可信度目前只建立在论文自身的文字上，承诺的机器核查证据还没交出来；而且领头结论的常数很大，是证明意义上的突破而非能用的更快算法。学它要学组织方式与核查缺口，而不是直接引用结论。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>多智能体分工：系统由一组共享磁盘工作区的智能体组成，编排器（orchestrator）是中央控制器，决定哪个智能体何时跑、跑什么；证明者（prover）并行起草候选证明，验证者（verifier）专门找草稿的漏洞，另有摘要器把历史压缩成针对每个证明者的简报。</li>
+    <li>证明-验证循环：每轮编排器把证明者名额分到不同的证明方向，各方向独立推进；每份草稿交给多个专门验证组件做对抗性核查；只有通过核查的中间结果才会被提升进持久的已验证账本（verified ledger），供后续轮次直接调用，失败的尝试与裁决也被记下来，避免重复走死路。</li>
+    <li>整数分解的领头结论：论文宣称存在无条件整数分解算法，期望时间 L_N[1/3, 105]——“无条件”指不依赖黎曼猜想等未证明假设，1/3 是与数域筛同级的增长指数，105 是背后的具体常数；每个素因子用 AKS 素性测试认证，算法是 Las Vegas 型（答案总对、时间是期望意义）。</li>
+    <li>其余五篇各攻什么：确定性亚指数分解与二次非剩余构造；固定小特征有限域上的离散对数亚拟多项式时间算法；双矩阵博弈 1/5 近似纳什均衡的多项式时间精确算法（MaximinKiteNE），此前多项式时间办法的界约 1/3；对数秩猜想在 Lovett 平方根界上取得多项式改进，指数增益 5×10⁻⁶；Harary 1964 年边重构猜想在线性密度图上成立。</li>
+    <li>效率与规模：按 Cogentic 论文的说法，多数问题只用约 100 次模型调用、最难的约 1000 次；这批之前文件夹里已有四篇（10 月 30 日至 11 月 23 日），11 月 25 日一次加六篇后共十篇；早期五项结果经领域专家独立验证，但这六篇的 README 里没有专家验证的记录。</li>
+    <li>核查缺口与边界：六篇论文称完整的 Lean 4 形式化（只用 Mathlib）已完成、将随附属投稿发布，但本次提交不含任何 Lean 文件，第三方目前无法机核查；也没有同行评审；常数 105 意味着领头结论是证明层面的进展——它不构成对 RSA 等实际加密的更快攻击，实用价值与理论价值要分开算。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-104.html">← 更新的一篇：Google DeepMind：Mass Spec Skills 让 Gemini 在 Antigravity 里按化学家流程认分子</a>
+  <a href="brief-99.html">更早的一篇：Google：Workspace MCP 服务器与 CLI 正式可用，智能体须走 MCP 拿数据 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>
