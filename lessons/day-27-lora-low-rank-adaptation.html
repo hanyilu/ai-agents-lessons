@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 27 天：LoRA 低秩微调：只动万分之一的参数，就能把模型调成专才</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI AGENTS 深入学习 · 第 27 天</div>
+  <h1>LoRA 低秩微调：只动万分之一的参数，就能把模型调成专才</h1>
+  <p class="thesis">第 4 天讲了训练与对齐：SFT 与 RLHF 改的是整张概率分布，但代价是全量参数都要算梯度、存优化器状态。GPT-3 175B 全量微调要 1.2TB 显存——这不是调参，是搬家。LoRA 的发现是：微调时权重真正需要的改动，住在一个很低维的子空间里。冻结原权重，只训两个小矩阵的乘积，效果不输全量微调，还能随时合并、随时切换。</p>
+  <div class="meta">2026-11-27 · 约 18 分钟</div>
+</header>
+
+<main>
+<section class="card">
+  <div class="eyebrow">01 为什么全量微调贵</div>
+  <h2>全量微调贵在优化器状态，不在权重本身</h2>
+  <p>全量微调每步要给每个参数算梯度，Adam 还要给每个参数存两份优化器状态（m 和 v）。175B 参数乘上权重、梯度、两份 fp32 状态，GPT-3 175B 全量微调要 1.2TB 显存。</p>
+  <p>更贵的是部署：每个任务都要一份 175B 的完整副本，10 个任务就是 10 份，存不下也换不起。第 4 天讲过，微调只是把分布往任务方向推一把——推一把，需要动全部参数吗？</p>
+  <ul>
+    <li>Adam 的 m、v 两份状态是显存大头，不是权重本身。</li>
+    <li>每任务一份全量副本，部署成本按任务数线性涨。</li>
+    <li>后端类比：给每个租户复制一整份数据库，而不是只存一份增量。</li>
+  </ul>
+</section>
+
+<section class="card c2">
+  <div class="eyebrow">02 核心机制</div>
+  <h2>W = W0 + BA：更新就是两个小矩阵的乘积</h2>
+  <p>每一层权重 W（d×k）原地不动，旁边挂两个小矩阵：A（r×k）把输入压到 r 维，B（d×r）再把它撑回 d 维。前向变成 h = W0x + BAx，r 只有 4、8、16。</p>
+  <p>参数量从 d×k 变成 r×(d+k)。GPT-3 一层 d=k=12,288，全量约 1.5 亿参数；r=4 时两个小矩阵只有约 10 万，差了 1500 倍。整模型只动 Q、V 两个投影矩阵时，总量少 1 万倍。</p>
+  <ul>
+    <li>训练只更新 A、B，W0 的梯度根本不算、优化器状态也不存。</li>
+    <li>r 是容量旋钮：越大越能学，越小越便宜。</li>
+    <li>后端类比：数据库只存增量变更日志，不复制整库。</li>
+  </ul>
+  <div class="anim"><h3>动画：低秩分解：一个大矩阵，拆成两个小矩阵</h3><div class="cap">机制示意，不是真实模型行为：A、B 的形状是示意，真实维度按模型层宽定。</div><div class="step"><div class="n">1</div><div><div class="lab">冻结 W0</div><div class="txt">原权重 W0 冻结：不算它的梯度，不存它的优化器状态。</div><div class="ro">175B 参数不动</div></div></div><div class="step"><div class="n">2</div><div><div class="lab">压下来</div><div class="txt">小矩阵 A 把输入从 k 维压到 r 维，r 只有 4，参数量极小。</div><div class="ro">A：r×k</div></div></div><div class="step"><div class="n">3</div><div><div class="lab">撑回去</div><div class="txt">小矩阵 B 再把 r 维撑回 d 维，两步合起来就是一次权重更新。</div><div class="ro">B：d×r</div></div></div><div class="step"><div class="n">4</div><div><div class="lab">乘积即更新</div><div class="txt">两个小矩阵相乘，得到与 W0 同形状的更新量 ΔW。</div><div class="ro">ΔW = BA</div></div></div><div class="step"><div class="n">5</div><div><div class="lab">加回原权重</div><div class="txt">前向时输出是 W0x + BAx：原能力不动，新能力叠加上去。</div><div class="ro">W0 + BA</div></div></div><div class="step"><div class="n">6</div><div><div class="lab">结论</div><div class="txt">可训练参数从 d×k 变成 r×(d+k)，GPT-3 上少了 1 万倍。</div><div class="ro">只训两个小矩阵</div></div></div></div>
+</section>
+
+<section class="card c3">
+  <div class="eyebrow">03 为什么低秩够用</div>
+  <h2>微调的解，住在低维子空间里</h2>
+  <p>凭什么 r=4 就够？因为微调要找的解，本来就住在一个低维子空间里。Aghajanyan 等人 2020 年实测：只优化 200 个随机投影回全空间的参数，RoBERTa 在 MRPC 上就能达到全量微调 90% 的效果。</p>
+  <p>预训练已经把世界知识压进了权重，微调不是从头学新能力，只是把现成的能力对准任务——对准这个动作，自由度很小。模型越大，内在维度反而越低，大模型微调起来反而更“听话”。</p>
+  <ul>
+    <li>内在维度量的是任务本身的复杂度，不是模型的大小。</li>
+    <li>预训练隐式地压低了内在维度，这是大模型好调的原因之一。</li>
+    <li>r 不是越大越好：超过任务的内在维度，多出来的容量就是浪费。</li>
+  </ul>
+</section>
+
+<section class="card c4">
+  <div class="eyebrow">04 初始化与缩放</div>
+  <h2>B 从 0 起步：训练是渐进的，不是一上来就推歪</h2>
+  <p>训练开始时 ΔW 必须等于 0，否则刚起步就把预训练模型推歪了。做法是：A 按高斯分布随机初始化，B 全填 0——乘积 BA 初始就是 0，模型起步时和原模型一模一样，再慢慢长出改动。</p>
+  <p>前向里 BAx 还要乘一个缩放系数 α/r：r 变大时缩放把它压回去，让不同 r 的更新幅度差不多，调参时不用跟着 r 重调学习率。训练结束，BA 直接加进 W0，推理时一分钱延迟都不多。</p>
+  <ul>
+    <li>B=0 是关键：起步零扰动，训练是渐进长出改动，不是跳变。</li>
+    <li>α/r 让学习率对 r 不敏感，r 翻倍不用重扫学习率。</li>
+    <li>后端类比：灰度发布先 0 流量，再慢慢放量。</li>
+  </ul>
+</section>
+
+<section class="card c5">
+  <div class="eyebrow">05 合并与切换</div>
+  <h2>一份底座，千张卡片：切换只换小文件</h2>
+  <p>推理时 W = W0 + BA 一次合并，之后和原模型一样跑，没有多余算子、不多一层延迟。适配器方法要在每层中间插新层，推理要多算一次，LoRA 没有这个问题。</p>
+  <p>更值钱的是切换：底座模型只留一份常驻显存，每个任务的 LoRA 只有几 MB 到几十 MB，换任务就是换一套小矩阵。客服、代码、翻译三个 LoRA 共用一个底座，来回切换只要加载小文件。</p>
+  <ul>
+    <li>合并后推理零额外延迟，这是 LoRA 胜过适配器的一点。</li>
+    <li>适配器按任务存小文件，底座只留一份，部署成本按小文件算。</li>
+    <li>后端类比：一个镜像加多份配置，换配置不用重启服务。</li>
+  </ul>
+  <div class="anim"><h3>动画：训练、合并、切换：一份底座，多张卡片</h3><div class="cap">机制示意，不是真实模型行为：切换时加载的是小矩阵文件，不是整份模型。</div><div class="step"><div class="n">1</div><div><div class="lab">底座常驻</div><div class="txt">底座模型只留一份在显存里，所有任务共用。</div><div class="ro">W0 一份</div></div></div><div class="step"><div class="n">2</div><div><div class="lab">只训小矩阵</div><div class="txt">训练只更新 A、B，W0 全程冻结。</div><div class="ro">A、B 在动</div></div></div><div class="step"><div class="n">3</div><div><div class="lab">合并</div><div class="txt">训练完把 BA 加进 W0，推理和原模型一样跑。</div><div class="ro">W = W0 + BA</div></div></div><div class="step"><div class="n">4</div><div><div class="lab">零延迟</div><div class="txt">合并后没有多余的层、不多一次前向，延迟和原来一样。</div><div class="ro">不多一层算子</div></div></div><div class="step"><div class="n">5</div><div><div class="lab">换任务</div><div class="txt">换任务不用换底座，加载另一套几 MB 的 A、B 就行。</div><div class="ro">换一套小矩阵</div></div></div><div class="step"><div class="n">6</div><div><div class="lab">结论</div><div class="txt">一个底座挂多张任务卡片，部署成本按小文件算，不按整模型算。</div><div class="ro">底座 + 卡片</div></div></div></div>
+  <div class="visual"><h3>一份底座，多张卡片：切换只换小文件</h3><div class="cap">底座只留一份，任务切换的成本是一套小矩阵，不是整份模型。</div><ol class="vflow"><li>底座 W0 常驻显存，一份就够</li><div class="varrow">↓</div><li>每个任务只存一套 A、B 小矩阵</li><div class="varrow">↓</div><li>训练只动 A、B，W0 不动</li><div class="varrow">↓</div><li>推理前 BA 合并进 W0</li><div class="varrow">↓</div><li>切换任务就是换一套小文件</li><div class="varrow">↓</div><li>延迟与单模型一致</li></ol></div>
+</section>
+
+<section class="card c6">
+  <div class="eyebrow">06 边界</div>
+  <h2>学得少，也忘得少：低秩是约束，也是正则</h2>
+  <p>低秩是约束，也是正则。Biderman 等人 2024 年拿 Llama-2-7B 做代码和数学微调：常用小秩（r=16、64）明显学不过全量微调，尤其持续预训练（约 20B token）时差距补不回来；但 LoRA 在源领域任务上掉得更少。</p>
+  <p>全量微调学到的权重改动，秩比典型 LoRA 配置高 10–100 倍——r=8 的笼子，装不下 r=800 的改动。指令微调时把 r 抬到 256，代码任务上能追平全量（HumanEval pass@1 0.498 对 0.497）；持续预训练里高秩也追不上。</p>
+  <ul>
+    <li>低秩等于正则：忘得少，但新能力学得慢。</li>
+    <li>r=256 在指令微调能追平全量，持续预训练不行。</li>
+    <li>后端类比：只读副本扩容容易，写主库要全量迁移。</li>
+  </ul>
+</section>
+
+<section class="card c7">
+  <div class="eyebrow">07 落地清单</div>
+  <h2>先定任务类型，再定 r</h2>
+  <p>先判断任务类型：风格、格式、领域口吻对齐，LoRA 足够；教模型全新的硬知识（新编程语言、新数学体系），先抬 r，不行再全量。r 从 16 起步，效果不够再翻倍；只给注意力投影（Q、V）挂 LoRA 是省钱默认项，想多学一点就把所有线性层都挂上。</p>
+  <p>学习率比 r 更敏感：LoRA 的学习率通常比全量高一个量级，扫参时先扫学习率再扫 r。训练完记得合并验证：合并前后的输出要一致；多任务共用底座时，定期测源领域任务有没有被带偏——LoRA 忘得少，不是不会忘。</p>
+  <ul>
+    <li>先定任务类型，再定 r；教新东西先抬 r，不行再全量。</li>
+    <li>学习率优先于 r：先扫学习率，再扫 r。</li>
+    <li>合并后验证输出一致，源领域任务定期回归。</li>
+  </ul>
+</section>
+
+<section class="card takeaways">
+  <div class="eyebrow">要点回顾</div>
+  <h2>这课记住什么</h2>
+  <ul>
+    <li>全量微调贵在优化器状态：Adam 给每个参数存两份状态，GPT-3 175B 要 1.2TB 显存。</li>
+    <li>LoRA 的机制是冻结 W0，只训两个小矩阵 A、B，更新 ΔW = BA，r 是容量旋钮。</li>
+    <li>数字：GPT-3 175B 上可训练参数少 1 万倍，显存从 1.2TB 降到 350GB。</li>
+    <li>为什么够用：微调的解住在低维子空间里，200 个参数就能让 RoBERTa 达到全量微调 90%（MRPC）。</li>
+    <li>初始化：B=0、A 随机，起步时 ΔW=0；缩放 α/r 让学习率对 r 不敏感。</li>
+    <li>推理时 BA 合并进 W0，零额外延迟；底座一份常驻，任务切换只换几 MB 的小矩阵。</li>
+    <li>边界：低秩是正则，学得少也忘得少；教新能力时 r=8 不够，指令微调 r=256 能追平全量，持续预训练追不上。</li>
+    <li>落地：先定任务类型再定 r，学习率比 r 更敏感，合并后验证、源领域定期回归。</li>
+  </ul>
+</section>
+
+<section class="card quiz">
+  <div class="eyebrow">自测</div>
+  <h2>用 LoRA 微调模型教它一门新编程语言，r=8 效果很差，最可能的原因是什么？</h2>
+  <div class="opt">A. 学习率没扫够，LoRA 对学习率很敏感</div>
+  <div class="opt right">B. 低秩装不下新能力需要的权重改动：全量微调学到的扰动秩比典型 LoRA 高 10–100 倍 ✓</div>
+  <div class="opt">C. B 矩阵初始化错了，应该随机初始化</div>
+  <div class="opt">D. W0 没有冻结，全量参数一起动了</div>
+  <div class="exp"><b>解析：</b>Biderman 等人 2024 年实测：全量微调学到的权重扰动，秩比典型 LoRA 配置高 10–100 倍。教新语言是学新能力，不是微调对准——r=8 的笼子装不下；而且持续预训练里即使抬高秩也追不上全量，学新知识要优先考虑全量微调。学习率确实敏感，但它不是这个场景的主因。</div>
+</section>
+
+<section class="card sources">
+  <div class="eyebrow">证据</div>
+  <h2>论文与文章</h2>
+  <ul>
+    <li><a href="https://arxiv.org/abs/2106.09685">LoRA: Low-Rank Adaptation of Large Language Models</a>（Edward J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang, Weizhu Chen，NeurIPS 2022 2021）<br>支持：冻结预训练权重、只训低秩分解矩阵 BA；GPT-3 175B 上可训练参数少 1 万倍、显存从 1.2TB 降到 350GB；r=1–2 在 d=12,288 时够用；RoBERTa、DeBERTa、GPT-2、GPT-3 上与全量微调相当或更好；合并后零推理延迟。<br><span class="b">边界：数字是 GPT-3 175B、Adam 优化器下的实测；换模型、换优化器、换任务，结果会变。</span></li>
+    <li><a href="https://arxiv.org/abs/2012.13255">Intrinsic Dimensionality Explains the Effectiveness of Language Model Fine-Tuning</a>（Armen Aghajanyan, Luke Zettlemoyer, Sonal Gupta，arXiv / ICLR 2021 2020）<br>支持：只优化 200 个随机投影回全空间的参数，RoBERTa 在 MRPC 上达到全量微调 90% 的效果；预训练隐式压低内在维度；模型越大，内在维度越低。<br><span class="b">边界：实验对象是 BERT、RoBERTa 级模型与 GLUE 任务；大模型上的内在维度是趋势性结论，不是逐任务的精确数字。</span></li>
+    <li><a href="https://arxiv.org/abs/2405.09673">LoRA Learns Less and Forgets Less</a>（Dan Biderman, Jacob Portes, Jose Javier Gonzalez Ortiz, Mansheej Paul, Philip Greengard, Connor Jennings, Daniel King, Sam Havens, Vitaliy Chiley, Jonathan Frankle, Cody Blakeney, John P. Cunningham，TMLR 2024）<br>支持：Llama-2-7B 代码与数学微调：常用低秩明显落后全量；r=256 指令微调可追平全量（HumanEval pass@1 0.498 对 0.497），持续预训练追不上；全量学到的扰动秩比典型 LoRA 高 10–100 倍；LoRA 忘得更少、生成更多样。<br><span class="b">边界：结论来自 Llama-2-7B、代码与数学两个领域；换模型、换领域，秩的阈值会变。</span></li>
+  </ul>
+</section>
+</main>
+<footer>归档自学习应用 · 第 27 天 · 2026-11-27</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var inLessons = /\/lessons\//.test(location.pathname);
+  var jsonUrl = inLessons ? '../lessons.json' : 'lessons.json';
+  var prefix = inLessons ? '' : 'lessons/';
+  home.href = inLessons ? '../index.html' : 'index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

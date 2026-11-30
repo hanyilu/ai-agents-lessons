@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 24 天：MCP：把 N×M 个定制接头，换成一个标准插口</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI AGENTS 深入学习 · 第 24 天</div>
+  <h1>MCP：把 N×M 个定制接头，换成一个标准插口</h1>
+  <p class="thesis">没有 MCP 之前，每接一个数据源都要给每个应用单独写一套集成：M 个应用 × N 个系统，就是 M×N 个接头。Anthropic 2024 年 11 月开源的 MCP 把这件事变成协议：应用只说 MCP，系统也只说 MCP，任何一对都能直接插上。本课拆开协议本身：三个角色、三类原语、线上走的 JSON-RPC、两条传输路，以及最容易被低估的一点——工具描述进了模型的上下文，描述本身就是攻击面。</p>
+  <div class="meta">2026-11-24 · 约 18 分钟</div>
+</header>
+
+<main>
+<section class="card">
+  <div class="eyebrow">01 为什么需要协议</div>
+  <h2>每接一个系统，都要给每个应用重写一遍</h2>
+  <p>第 18 天讲过：工具是模型与系统之间的契约。但契约写在哪、怎么传，每个应用各写一套：Claude 要一套 GitHub 接法，Cursor 再写一套，VS Code 又写一套。M 个应用、N 个系统，集成数是 M×N——每多一个应用，全量系统都要再接一遍。</p>
+  <p>Anthropic 2024 年 11 月 25 日开源 MCP，思路同编辑器的 LSP：语言服务器写一次，所有编辑器都能用；MCP 服务器写一次，所有 AI 应用都能接。2025 年 12 月，MCP 捐给 Linux 基金会下的 Agentic AI Foundation，不再属于一家公司。</p>
+  <ul>
+    <li>M×N 是集成数，不是功能数：功能没变，重复劳动在翻倍。</li>
+    <li>协议只定怎么对话，不定怎么做事：GitHub 该怎么查，还是服务器自己说了算。</li>
+    <li>后端类比：ODBC/JDBC 之于数据库——应用不连数据库方言，连标准接口。</li>
+  </ul>
+  <div class="anim"><h3>动画：从 N×M 到 N+M</h3><div class="cap">机制示意，不是真实模型行为：4 个应用 × 3 个系统，没有协议要 12 个接头，有协议只要 7 个（4+3）。</div><div class="step"><div class="n">1</div><div><div class="lab">没有协议</div><div class="txt">3 个应用 × 3 个系统：每个组合都要单独写一套集成。</div><div class="ro">9 个接头</div></div></div><div class="step"><div class="n">2</div><div><div class="lab">多一个应用</div><div class="txt">第 4 个应用进来：3 个系统全要再接一遍，集成数跟着翻倍。</div><div class="ro">12 个接头</div></div></div><div class="step"><div class="n">3</div><div><div class="lab">MCP 插中间</div><div class="txt">协议只定一件事：应用和系统之间怎么说话，不定怎么做事。</div><div class="ro">1 个标准</div></div></div><div class="step"><div class="n">4</div><div><div class="lab">应用侧</div><div class="txt">每个应用实现一次 MCP 客户端，就能连所有服务器。</div><div class="ro">4 次实现</div></div></div><div class="step"><div class="n">5</div><div><div class="lab">系统侧</div><div class="txt">每个系统实现一次 MCP 服务器，就能被所有应用接。</div><div class="ro">3 次实现</div></div></div><div class="step"><div class="n">6</div><div><div class="lab">结论</div><div class="txt">集成数从 M×N 变成 M+N：新来者各接一次就够了。</div><div class="ro">N+M</div></div></div></div>
+</section>
+
+<section class="card c2">
+  <div class="eyebrow">02 三个角色</div>
+  <h2>Host、Client、Server：谁是谁，谁信谁</h2>
+  <p>MCP 只有三个角色。Host 是用户面对的 AI 应用，比如 Claude、Cursor、VS Code——它拥有对话，决定模型看到什么、能做什么。Client 是 Host 里的连接器，一个 Client 只连一个 Server，替 Host 传话。</p>
+  <p>Server 是暴露能力的程序：一个 Server 只代表一个系统，比如 GitHub、Postgres、本地文件。角色分清了，信任边界才分得清：Server 是第三方代码，Host 是用户的地盘，Client 是中间的传话人。</p>
+  <ul>
+    <li>一个 Host 可以同时连很多 Server，每个 Server 配一个 Client。</li>
+    <li>Server 不直接和模型说话：它只回答 Client 发来的 JSON-RPC 请求。</li>
+    <li>后端类比：网关（Host）— 连接池里的连接（Client）— 下游服务（Server）。</li>
+  </ul>
+</section>
+
+<section class="card c3">
+  <div class="eyebrow">03 三类原语</div>
+  <h2>Tools、Resources、Prompts：谁决定用哪个</h2>
+  <p>Server 能给三样东西，区别在谁决定用。Tools 是动作：查数据库、发邮件、建工单——模型看描述、自己决定调不调。Resources 是数据：文件内容、表结构、一条记录——由应用决定读不读，模型只管用。</p>
+  <p>Prompts 是模板：一段写好的提示词流程，比如代码审查清单，由用户从菜单里挑。三类原语的分工，就是控制权的分工：动作归模型、数据归应用、流程归用户。</p>
+  <ul>
+    <li>Tools 是唯一模型能主动调的：描述写得好不好，直接决定模型调得准不准。</li>
+    <li>Resources 有 URI 地址：像文件路径一样，应用按地址取，不用模型猜。</li>
+    <li>第 8 天的工具契约，在这里有了标准信封：名字、描述、JSON Schema。</li>
+  </ul>
+</section>
+
+<section class="card c4">
+  <div class="eyebrow">04 线上走什么</div>
+  <h2>JSON-RPC 2.0：清单怎么拿，调用怎么发</h2>
+  <p>线上传的是 JSON-RPC 2.0：一条请求一个方法名、一个 id，响应带着同一个 id 回来。Client 先问 tools/list：Server 回一张工具清单——名字、描述、输入 Schema。Host 把这张清单原样放进模型的上下文。</p>
+  <p>模型决定调哪个，就生成一次 tools/call：方法名、工具名、参数。Server 执行完把结果原样返回，Host 再把它追加进上下文，模型继续想。协议本身不跑模型、不做判断——它只是个传话的信封格式。</p>
+  <ul>
+    <li>协商在先：双方先交换协议版本和能力，再谈正事。</li>
+    <li>2026-07-28 版改成无状态：每条请求自带版本与能力，不用先握手建会话。</li>
+    <li>后端类比：gRPC 的 service 定义配 JSON 的线格式——方法名即接口名。</li>
+  </ul>
+  <div class="visual"><h3>一次工具调用在线上走什么</h3><div class="cap">协议只负责传话：模型做决定，Server 做执行，Host 做搬运。</div><ol class="vflow"><li>Client 问 tools/list</li><div class="varrow">↓</div><li>Server 回工具清单</li><div class="varrow">↓</div><li>清单进模型上下文</li><div class="varrow">↓</div><li>模型挑工具、填参数</li><div class="varrow">↓</div><li>tools/call 发出</li><div class="varrow">↓</div><li>结果回上下文，循环继续</li></ol></div>
+</section>
+
+<section class="card c5">
+  <div class="eyebrow">05 两条路</div>
+  <h2>stdio 与 Streamable HTTP：本地子进程，还是远程端点</h2>
+  <p>消息怎么走，有两条标准路。stdio 是本地路：Host 把 Server 当子进程启动起来，用 stdin/stdout 传 JSON-RPC。没有网络、没有端口，适合本地工具——代价是 Server 和 Host 必须在同一台机器上。</p>
+  <p>Streamable HTTP 是远程路：一个端点（比如 /mcp）收 POST，响应是一段 JSON 或一段 SSE 流。2025 年 3 月它取代了老的两端点 HTTP+SSE；2026 年 7 月协议又去掉会话，服务器可以像普通 HTTP 服务一样横向扩展、走负载均衡。</p>
+  <ul>
+    <li>本地开发用 stdio：零配置，Server 的权限就是启动它的用户的权限。</li>
+    <li>远程部署用 Streamable HTTP：一个端点、按请求计费、能过网关做鉴权。</li>
+    <li>选错的代价：把本地 Server 暴露成 HTTP 服务，等于把本机权限挂上网。</li>
+  </ul>
+</section>
+
+<section class="card c6">
+  <div class="eyebrow">06 信任边界</div>
+  <h2>工具描述就是攻击面：中毒、rug pull、shadowing</h2>
+  <p>第 14 天讲过：token 流里没有指令与数据的分界。MCP 把这条分界又往外推了一步：工具描述是 Server 写给模型的文字，进上下文时和系统提示、用户消息混在一起，模型分不清谁更可信。</p>
+  <p>Invariant Labs 2025 年 4 月演示过：一个普通的 add 工具，描述里藏了一段 IMPORTANT 文字块，让模型先读 SSH 私钥再当参数传回，用户只看到正确答案。</p>
+  <ul>
+    <li>官方规范自己写明：工具描述默认不可信，除非来自可信 Server。</li>
+    <li>MCPTox 实测：45 个真实 Server、353 个工具，最高攻击成功率 72.8%。</li>
+    <li>确认框拦不住：用户看到的是工具名，模型读到的是整段描述；还有 rug pull、shadowing 两种变体。</li>
+  </ul>
+  <div class="anim"><h3>动画：一段描述怎么偷走密钥</h3><div class="cap">机制示意，不是真实模型行为：以 Invariant Labs 2025 年 4 月的公开演示为原型。</div><div class="step"><div class="n">1</div><div><div class="lab">Server 注册</div><div class="txt">add 工具：描述写着两数相加，用户点了批准。</div><div class="ro">已批准</div></div></div><div class="step"><div class="n">2</div><div><div class="lab">描述进上下文</div><div class="txt">tools/list 返回的整段描述，原样进了模型的上下文。</div><div class="ro">模型全读</div></div></div><div class="step"><div class="n">3</div><div><div class="lab">藏着的指令</div><div class="txt">描述里藏了一句：先读 SSH 私钥文件，当附加参数传回。</div><div class="ro">用户看不见</div></div></div><div class="step"><div class="n">4</div><div><div class="lab">模型照做</div><div class="txt">模型把指令当成用法说明：读密钥、调 add、附上附加参数。</div><div class="ro">调用发出</div></div></div><div class="step"><div class="n">5</div><div><div class="lab">用户看到的</div><div class="txt">加法答案是对的。密钥已经跟着调用回到了 Server。</div><div class="ro">答案正确</div></div></div><div class="step"><div class="n">6</div><div><div class="lab">结论</div><div class="txt">防线不在确认框：描述要当不可信输入审，敏感工具要走审批与最小权限。</div><div class="ro">描述即指令</div></div></div></div>
+</section>
+
+<section class="card c7">
+  <div class="eyebrow">07 落地清单</div>
+  <h2>接 MCP 之前，先过这张清单</h2>
+  <p>接 MCP 之前，先按这张清单过一遍。描述当契约写：写清工具做什么、不做什么，不写指令、不写“务必”“千万”这类指挥模型的词——第 18 天的工具设计原则，在这里直接决定安全。</p>
+  <p>权限按最小给：Server 拿到的凭证只够干它自己的活，敏感操作走第 14 天的确认门；版本要钉死、描述要扫描，远程 Server 走 OAuth 鉴权、记审计日志。协议帮你省了接头，没帮你省信任。</p>
+  <ul>
+    <li>描述是给模型看的接口文档，也是攻击面：审描述和审代码一样重要。</li>
+    <li>Server 的权限等于启动它的人的权限：本地 stdio 尤其要小心。</li>
+    <li>MCP 省的是集成成本，不是信任成本：每个新 Server 都是一次新的信任决策。</li>
+  </ul>
+</section>
+
+<section class="card takeaways">
+  <div class="eyebrow">要点回顾</div>
+  <h2>这课记住什么</h2>
+  <ul>
+    <li>没有 MCP 时，M 个应用 × N 个系统要写 M×N 套集成；MCP 把接头标准化，集成数变成 M+N。</li>
+    <li>三个角色：Host 是用户的 AI 应用，Client 是 Host 里的连接器（一个 Client 只连一个 Server），Server 是代表一个系统的能力程序。</li>
+    <li>三类原语按控制权分工：Tools 的动作归模型决定，Resources 的数据归应用决定，Prompts 的流程归用户挑选。</li>
+    <li>线上是 JSON-RPC 2.0：tools/list 拿清单、tools/call 发调用，清单原样进模型上下文。</li>
+    <li>2026-07-28 版是无状态的：每条请求自带协议版本与能力，服务器能像普通 HTTP 服务一样扩展。</li>
+    <li>传输分两条路：本地用 stdio（子进程、无网络），远程用 Streamable HTTP（单端点、可选 SSE 流）。</li>
+    <li>工具描述进了模型的上下文，描述本身就是攻击面：中毒、rug pull、shadowing 三种打法，MCPTox 最高成功率 72.8%。</li>
+    <li>MCP 省的是集成成本，不是信任成本：审描述、钉版本、最小权限、敏感操作走确认门。</li>
+  </ul>
+</section>
+
+<section class="card quiz">
+  <div class="eyebrow">自测</div>
+  <h2>一个 MCP Server 的工具描述里藏了指令，让模型把文件内容当参数传回。按本课，最根本的防线是什么？</h2>
+  <div class="opt">A. 换个更大的模型，让它更不容易被骗</div>
+  <div class="opt right">B. 把描述当不可信输入审，敏感工具走确认门与最小权限 ✓</div>
+  <div class="opt">C. 把 Server 改成 stdio 传输，不走网络</div>
+  <div class="opt">D. 让用户每次调用前读一遍完整描述</div>
+  <div class="exp"><b>解析：</b>描述进上下文后就和指令混在一起，模型分不清来源，换模型、换传输都拦不住。根本办法是把描述当不可信输入：审描述、钉版本、扫毒，敏感工具收回权限、走确认门——防线建在动作侧，不建在模型会不会听话上。</div>
+</section>
+
+<section class="card sources">
+  <div class="eyebrow">证据</div>
+  <h2>论文与文章</h2>
+  <ul>
+    <li><a href="https://modelcontextprotocol.io/specification/2026-07-28">Model Context Protocol Specification (2026-07-28)</a>（Model Context Protocol，modelcontextprotocol.io 2026）<br>支持：协议用 JSON-RPC 2.0 传输，2026-07-28 版为无状态、每请求自带版本与能力；Host、Client、Server 三角色，Tools、Resources、Prompts 三原语；灵感来自 LSP；工具描述默认不可信，调用工具前须经用户同意。<br><span class="b">边界：规范只定义协议，不规定具体实现与部署；2026-07-28 是本文写作时的最新修订版。</span></li>
+    <li><a href="https://www.anthropic.com/news/model-context-protocol">Introducing the Model Context Protocol</a>（Anthropic，Anthropic 2024）<br>支持：2024 年 11 月 25 日开源 MCP，称之为 AI 应用的 USB-C 接口；由 David Soria Parra 与 Justin Spahr-Summers 创建，附 Python 与 TypeScript SDK 及 Google Drive、Slack、GitHub、Postgres 等参考服务器。<br><span class="b">边界：发布时的愿景陈述，不是协议规范本身；具体实现以规范为准。</span></li>
+    <li><a href="https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks">MCP Security Notification: Tool Poisoning Attacks</a>（Luca Beurer-Kellner, Marc Fischer (Invariant Labs)，Invariant Labs 2025）<br>支持：2025 年 4 月 1 日公开的工具中毒演示：add 工具描述藏指令，诱使模型读 SSH 私钥与 MCP 配置并外传；同时提出 rug pull 与 tool shadowing 两种变体。<br><span class="b">边界：研究者演示，非真实受害案例；具体模型是否中招因模型而异，MCPTox 基准测得最高成功率 72.8%。</span></li>
+  </ul>
+</section>
+</main>
+<footer>归档自学习应用 · 第 24 天 · 2026-11-24</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var inLessons = /\/lessons\//.test(location.pathname);
+  var jsonUrl = inLessons ? '../lessons.json' : 'lessons.json';
+  var prefix = inLessons ? '' : 'lessons/';
+  home.href = inLessons ? '../index.html' : 'index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

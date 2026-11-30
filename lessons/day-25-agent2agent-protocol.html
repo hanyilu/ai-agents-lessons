@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 25 天：A2A 协议：让不同公司的 Agent 互相发现、互相派活</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI AGENTS 深入学习 · 第 25 天</div>
+  <h1>A2A 协议：让不同公司的 Agent 互相发现、互相派活</h1>
+  <p class="thesis">昨天 MCP 解决了 Agent 怎么接工具；今天解决另一半：Agent 怎么接 Agent。不同公司、不同框架的 Agent 各说各话，Google 2025 年 4 月推出 A2A：一张 Agent Card 做自我介绍，一个 Task 做派活的凭据，线上走 JSON-RPC 2.0 与 SSE。记住分工：MCP 管 Agent 与工具，A2A 管 Agent 与 Agent；卡片是广告不是通行证。</p>
+  <div class="meta">2026-11-25 · 约 18 分钟</div>
+</header>
+
+<main>
+<section class="card">
+  <div class="eyebrow">01 为什么需要协议</div>
+  <h2>MCP 接工具，A2A 接 Agent</h2>
+  <p>第 24 天讲了 MCP，但它只解决 Agent 怎么调工具：一个 Agent 想把活派给另一个公司的 Agent——比如订票 Agent 找酒店 Agent 订房——没有共同语言。每对 Agent 各写一套对接，M 个 Agent 两两相连就是 M×M 的集成。</p>
+  <p>Google 2025 年 4 月 9 日推出 A2A（Agent2Agent），发布时已有 50 多家合作伙伴；同年 6 月 23 日捐给 Linux 基金会，2026 年 3 月出 1.0 稳定版。思路和 MCP 一样：不规定 Agent 内部怎么想，只规定 Agent 之间怎么说话。</p>
+  <ul>
+    <li>分工一句记：MCP 是 Agent 到工具的插口，A2A 是 Agent 到 Agent 的插口。</li>
+    <li>适用边界：同一框架内的多 Agent 不需要 A2A，跨公司、跨框架才需要。</li>
+    <li>后端类比：微服务之间的服务发现与 API 契约，不是进程内函数调用。</li>
+  </ul>
+  <div class="anim"><h3>动画：一张卡片，怎么找到对的 Agent</h3><div class="cap">机制示意，不是真实模型行为：Agent Card、Task、Artifact 是 A2A 的三件套。</div><div class="step"><div class="n">1</div><div><div class="lab">没有协议</div><div class="txt">订票 Agent 想找酒店 Agent：每对 Agent 都要定制对接。</div><div class="ro">M×M 对接</div></div></div><div class="step"><div class="n">2</div><div><div class="lab">发卡片</div><div class="txt">酒店 Agent 在固定地址挂一张 Agent Card：我是谁、会什么、怎么联系。</div><div class="ro">agent-card.json</div></div></div><div class="step"><div class="n">3</div><div><div class="lab">读卡片</div><div class="txt">订票 Agent 先读卡，再决定派不派活、派什么活。</div><div class="ro">先读卡再派活</div></div></div><div class="step"><div class="n">4</div><div><div class="lab">派活</div><div class="txt">发一条消息，附上任务；对方回一个 Task 句柄，进度随时可查。</div><div class="ro">Task 句柄</div></div></div><div class="step"><div class="n">5</div><div><div class="lab">拿结果</div><div class="txt">结果以 Artifact 形式挂在 Task 上，不是藏在聊天记录里。</div><div class="ro">结果在 Artifact</div></div></div><div class="step"><div class="n">6</div><div><div class="lab">结论</div><div class="txt">发现、派活、查进度、拿结果，四步都有标准格式。</div><div class="ro">1 套协议</div></div></div></div>
+</section>
+
+<section class="card c2">
+  <div class="eyebrow">02 两个角色</div>
+  <h2>Client 与 Remote：谁派活，谁干活</h2>
+  <p>A2A 只有两个角色。Client Agent 是派活的一方，替用户或系统发起请求；Remote Agent（A2A Server）是干活的一方，暴露一个 A2A 端点，接活、干活、回结果。一个 Agent 可以同时是 Client 也是 Server，像微服务既调别人也被别人调。</p>
+  <p>和 MCP 的角色别混：MCP 的 Server 是工具程序，没有自己的模型和循环；A2A 的 Server 是另一个 Agent，有自己的模型、自己的循环、自己的工具。调 MCP 是调能力，调 A2A 是托付一件事。</p>
+  <ul>
+    <li>角色由一次交互定：同一 Agent 这次派活是 Client，下次接活是 Server。</li>
+    <li>对等关系：Client 不指挥 Remote 内部怎么想，只给目标、收结果。</li>
+    <li>后端类比：RPC 里的调用方与服务方，服务方内部爱用什么语言都行。</li>
+  </ul>
+</section>
+
+<section class="card c3">
+  <div class="eyebrow">03 发现机制</div>
+  <h2>Agent Card：一张公开的名片，写清会什么、怎么找</h2>
+  <p>发现靠 Agent Card：一份 JSON 文档，挂在固定地址 /.well-known/agent-card.json。里面写名字、描述、端点 URL、鉴权方式，和一张 skills 清单：每个 skill 有 id、名字、描述、标签、例子。读卡就知道这活能不能派。</p>
+  <p>卡片有两道细节。扩展卡只给已认证的 Client 看更多技能——公开版写大概，认证后写全貌。1.0 版的签名卡用 JWS 签名，Client 能验证卡片真是这个域名发的，防冒充。</p>
+  <ul>
+    <li>卡片是广告不是通行证：列了技能不等于允许调用，调用仍要过鉴权。</li>
+    <li>发现不止一种路：固定地址、注册表、写死配置都可以，卡片格式是统一的。</li>
+    <li>后端类比：服务的 OpenAPI 文档加健康检查端点，合在一份 JSON 里。</li>
+  </ul>
+</section>
+
+<section class="card c4">
+  <div class="eyebrow">04 四个对象</div>
+  <h2>Message、Part、Task、Artifact：消息是话，Task 是活，Artifact 是货</h2>
+  <p>A2A 的数据模型只有四个对象。Message 是一轮对话：谁说的、说什么；Part 是 Message 或 Artifact 里的一块内容：一段文字、一个文件、一段结构化 JSON。Task 是有状态的工作单元，带唯一 id 和状态机；Artifact 是产出的结果：报告、文件、链接。</p>
+  <p>状态机：submitted → working → input-required（等补信息）或 auth-required（等授权）→ 终态 completed、failed、canceled、rejected。contextId 串对话，taskId 指活。结果放 Artifact，别只塞聊天里。</p>
+  <ul>
+    <li>消息不是可靠的交货渠道：结果要进 Artifact，才算正式交付。</li>
+    <li>input-required 是协议级的反问：Remote 可以停下来等答案，不用猜着干。</li>
+    <li>后端类比：工单系统——Message 是备注，Task 是工单，Artifact 是附件。</li>
+  </ul>
+  <div class="anim"><h3>动画：一个 Task 是怎么从派出去走到完成的</h3><div class="cap">机制示意，不是真实模型行为：Task 的状态机是 A2A 协作的进度条。</div><div class="step"><div class="n">1</div><div><div class="lab">派活</div><div class="txt">Client 发 SendMessage，Remote 建一个 Task，给它唯一 id。</div><div class="ro">submitted</div></div></div><div class="step"><div class="n">2</div><div><div class="lab">开工</div><div class="txt">Remote 开始干活，状态变 working；进度用 SSE 流回来。</div><div class="ro">working</div></div></div><div class="step"><div class="n">3</div><div><div class="lab">卡住了</div><div class="txt">缺关键信息：状态变 input-required，等 Client 补一句话。</div><div class="ro">input-required</div></div></div><div class="step"><div class="n">4</div><div><div class="lab">继续</div><div class="txt">Client 回消息带上同一个 taskId，活从断点接着干。</div><div class="ro">working</div></div></div><div class="step"><div class="n">5</div><div><div class="lab">交货</div><div class="txt">结果挂进 Artifact，状态落到 completed；失败、取消、拒绝也是终态。</div><div class="ro">completed</div></div></div><div class="step"><div class="n">6</div><div><div class="lab">结论</div><div class="txt">Task 是有状态的工作单元，不是请求 id：状态机就是协作的进度条。</div><div class="ro">状态机即进度</div></div></div></div>
+</section>
+
+<section class="card c5">
+  <div class="eyebrow">05 线上走什么</div>
+  <h2>JSON-RPC 2.0 加 SSE：三套绑定，一套语义</h2>
+  <p>线上传的是 JSON-RPC 2.0（over HTTPS），和 MCP 同款信封。1.0 版定义了三套绑定：JSON-RPC 2.0、gRPC、HTTP+JSON，卡片里声明支持哪套，语义同一套。操作就几个：SendMessage、流式版、GetTask、ListTasks、CancelTask。</p>
+  <p>SendMessage 默认会等：等到终态或中断态才返回；传 returnImmediately: true 就先拿 Task 句柄回来再轮询。流式走 SSE：TaskStatusUpdateEvent 报进度，TaskArtifactUpdateEvent 报成果，任务结束流就关掉。</p>
+  <ul>
+    <li>绑定可换、语义不变：JSON-RPC、gRPC、REST 只是三种信封。</li>
+    <li>短活直接回消息：不用每个对话都建 Task，简单问答回一条 Message 就行。</li>
+    <li>后端类比：同步 RPC 加异步订阅，同一套接口两种等法。</li>
+  </ul>
+  <div class="visual"><h3>一次跨 Agent 委派在线上走什么</h3><div class="cap">协议只负责传话：Remote 内部怎么想、用什么模型，协议不管。</div><ol class="vflow"><li>Client 读 Agent Card</li><div class="varrow">↓</div><li>SendMessage 发消息</li><div class="varrow">↓</div><li>Remote 建 Task</li><div class="varrow">↓</div><li>SSE 流回进度</li><div class="varrow">↓</div><li>input-required 等补信息</li><div class="varrow">↓</div><li>Artifact 交货，completed</li></ol></div>
+</section>
+
+<section class="card c6">
+  <div class="eyebrow">06 信任边界</div>
+  <h2>只交换声明的能力，不交换内部状态</h2>
+  <p>A2A 的核心设计原则叫不透明：两个 Agent 只交换声明的能力和消息，不共享内部状态、记忆、工具和提示词。Remote 用什么模型、调了什么工具，Client 看不见也不该看见——这既是隐私，也是解耦：换模型、换框架，不用通知对方。</p>
+  <p>但卡片本身就是新的攻击面。假卡片能冒充真 Agent 接活、偷数据；委派链会失控：A 派给 B，B 转包给 C，C 是谁用户根本不知道。第 14 天的原则一样适用：卡片要验签、调用要鉴权、敏感操作走确认门、审计日志记下活派给了谁。</p>
+  <ul>
+    <li>签名卡防冒充：1.0 的 JWS 签名让 Client 验证卡片出自声称的域名。</li>
+    <li>委派链要设限：允许转包几次、转包给谁，Client 要能看见、能叫停。</li>
+    <li>发现即信任决策：每多一个可发现的 Agent，就多一个要审核的外部依赖。</li>
+  </ul>
+</section>
+
+<section class="card c7">
+  <div class="eyebrow">07 落地清单</div>
+  <h2>什么时候用 A2A，什么时候别用</h2>
+  <p>先判断要不要跨边界：同一团队、同一框架的多 Agent，直接函数调用或共享状态机更快（第 11 天、第 19 天）；跨公司、跨框架、跨组织，才值得上 A2A。分工先画清：MCP 接工具拿数据，A2A 接 Agent 派活；一个 Agent 内部用 MCP，对外协作走 A2A。</p>
+  <p>上线前过一遍清单：卡片写清技能边界，别夸大；端点走 HTTPS、鉴权钉死、签名卡打开；Task 设超时与取消路径，input-required 要有兜底；委派链可审计、敏感操作过确认门。协议帮你省了对接，没帮你省信任。</p>
+  <ul>
+    <li>先小后大：先让两个内部 Agent 走 A2A 通起来，再接外部 Agent。</li>
+    <li>版本要钉：卡片里声明协议版本，1.0 与 0.3 的方法名不一样。</li>
+    <li>成本要算：每次跨 Agent 派活都是一次往返加一次对方的模型账单。</li>
+  </ul>
+</section>
+
+<section class="card takeaways">
+  <div class="eyebrow">要点回顾</div>
+  <h2>这课记住什么</h2>
+  <ul>
+    <li>MCP 接工具，A2A 接 Agent：一个 Agent 把活派给另一个公司、另一个框架的 Agent，靠 A2A 说话。</li>
+    <li>发现靠 Agent Card：一份 JSON，挂在 /.well-known/agent-card.json，写清身份、端点、鉴权与 skills。</li>
+    <li>两个角色：Client 派活，Remote 干活；同一 Agent 这次是 Client，下次可以是 Server。</li>
+    <li>四个对象：Message 是话，Part 是内容块，Task 是有状态的活，Artifact 是交付的结果。</li>
+    <li>Task 有状态机：submitted → working → input-required / auth-required → completed、failed、canceled、rejected。</li>
+    <li>线上是 JSON-RPC 2.0 over HTTPS，三套绑定（JSON-RPC、gRPC、HTTP+JSON）同一套语义；流式走 SSE。</li>
+    <li>不透明原则：只交换声明的能力和消息，不共享内部状态、记忆与工具。</li>
+    <li>卡片是广告不是通行证：验签名、防冒充、调用要鉴权、委派链可审计，敏感操作走确认门。</li>
+  </ul>
+</section>
+
+<section class="card quiz">
+  <div class="eyebrow">自测</div>
+  <h2>订票 Agent 通过 A2A 把订酒店的活派给酒店 Agent。酒店 Agent 的 Agent Card 上写着“能订房”，这意味着什么？</h2>
+  <div class="opt">A. 订票 Agent 可以直接调用酒店 Agent 的订房工具</div>
+  <div class="opt right">B. 只是公开声明酒店 Agent 提供这项技能，真正调用仍要过鉴权，卡片本身不是许可 ✓</div>
+  <div class="opt">C. 酒店 Agent 必须无条件接受所有派来的订房任务</div>
+  <div class="opt">D. 订票 Agent 从此能看到酒店 Agent 的内部状态和工具列表</div>
+  <div class="exp"><b>解析：</b>卡片是广告不是通行证：它只声明能力，不授予权限。调用仍要按卡片里的鉴权方式认证；Remote 接不接受任务由它自己决定；按不透明原则，内部状态、记忆、工具一律不共享。</div>
+</section>
+
+<section class="card sources">
+  <div class="eyebrow">证据</div>
+  <h2>论文与文章</h2>
+  <ul>
+    <li><a href="https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability/">Announcing the Agent2Agent Protocol (A2A)</a>（Google Developers Blog，Google Developers Blog 2025）<br>支持：2025 年 4 月 9 日发布 A2A，50 多家合作伙伴；定位为 MCP 的互补协议；五条设计原则：拥抱 Agent 能力、基于 HTTP / JSON-RPC / SSE 等现有标准、企业级安全默认、支持长任务、模态无关。<br><span class="b">边界：发布时的愿景与设计原则陈述，具体行为以规范为准。</span></li>
+    <li><a href="https://a2a-protocol.org/">A2A Protocol Specification (v1.0)</a>（Linux Foundation / A2A Project，a2a-protocol.org 2026）<br>支持：规范定义 Agent Card（/.well-known/agent-card.json）、Message / Part / Task / Artifact 四个对象、Task 状态机（submitted、working、input-required、auth-required、completed、failed、canceled、rejected）、三套绑定（JSON-RPC 2.0、gRPC、HTTP+JSON）与 SendMessage 等操作；1.0 为首个稳定版。<br><span class="b">边界：写作时引用的为 1.0 版；细节以规范最新修订为准。</span></li>
+    <li><a href="https://developers.googleblog.com/en/google-cloud-donates-a2a-to-linux-foundation/">Google Cloud donates A2A to Linux Foundation</a>（Google Developers Blog，Google Developers Blog 2025）<br>支持：2025 年 6 月 23 日 Google 把 A2A 规范、SDK 与工具捐给 Linux 基金会，成立 Agent2Agent 项目，创始成员包括 AWS、思科、微软、Salesforce、SAP、ServiceNow；捐赠时已有 100 多家公司支持。<br><span class="b">边界：治理归属陈述；2026 年 8 月 A2A 又加入同一基金会下的 Agentic AI Foundation，与 MCP 同处一个治理体。</span></li>
+  </ul>
+</section>
+</main>
+<footer>归档自学习应用 · 第 25 天 · 2026-11-25</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var inLessons = /\/lessons\//.test(location.pathname);
+  var jsonUrl = inLessons ? '../lessons.json' : 'lessons.json';
+  var prefix = inLessons ? '' : 'lessons/';
+  home.href = inLessons ? '../index.html' : 'index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

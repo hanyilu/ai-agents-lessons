@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 26 天：结构化输出与约束解码：让模型只能说出合法 JSON</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI AGENTS 深入学习 · 第 26 天</div>
+  <h1>结构化输出与约束解码：让模型只能说出合法 JSON</h1>
+  <p class="thesis">第 8 天讲了工具调用：模型生成一段结构化文本，后端再执行。但“请返回 JSON”只是请求，不是保证——解析失败一次，Agent 循环就多一轮重试、多一份账单。约束解码把保证做进采样本身：先把 JSON Schema 编成文法，再在每一步把会断句的 token 概率清零，模型只能说出合法的形状。形状由构造保证，内容对不对，仍要靠写侧校验。</p>
+  <div class="meta">2026-11-26 · 约 18 分钟</div>
+</header>
+
+<main>
+<section class="card">
+  <div class="eyebrow">01 为什么需要保证</div>
+  <h2>“请返回 JSON”只是请求，不是保证</h2>
+  <p>Agent 循环里，模型每步都要交出结构化产物：工具参数、计划步骤、抽取结果。第 8 天讲过，模型只生成文本、后端执行——但文本长什么样，模型说了算。“请返回 JSON”只是 prompt 里的请求，模型随时可能多写一句解释、漏一个括号、少一个必填字段。</p>
+  <p>一次解析失败不是小事：循环多跑一轮重试，上下文多一段错误回填，账单多一份。失败还会传染：下游解析器一崩，整条链路停摆。OpenAI 2024 年 8 月上线 Structured Outputs 时实测：复杂 schema 上，带约束的 gpt-4o-2024-08-06 遵循率 100%，只靠提示词的旧 GPT-4 不到 40%。</p>
+  <ul>
+    <li>三档保证要分清：prompt 约定靠运气，JSON mode 只保合法 JSON，strict 才保 schema 形状。</li>
+    <li>解析失败的代价不在解析本身，在重试轮次与上下文膨胀。</li>
+    <li>后端类比：API 网关的请求校验——格式不对，请求根本进不了处理函数。</li>
+  </ul>
+</section>
+
+<section class="card c2">
+  <div class="eyebrow">02 核心机制</div>
+  <h2>Logit 掩码：打分之后、采样之前，加一道关卡</h2>
+  <p>生成一个 token 分两步：模型先给全词表每个 token 打分（logits），再按分数采样一个。约束解码插在这两步之间：约束引擎看当前文法状态，算出哪些 token 合法，把其余 token 的概率直接置零，再采样。公式写出来就是 m ⊙ α：掩码 m 乘上 logits，非法项变零。</p>
+  <p>关键在掩码只改支撑集，不改合法 token 之间的相对顺序：模型最喜欢的合法 token，仍是最可能被选中的那一个。约束没有教模型新知识，只是把“会断句”的路堵死——形状的保证，来自每一步都走在合法边上，而不是事后解析碰运气。</p>
+  <ul>
+    <li>掩码插在打分与采样之间：先清零，再采样，非法 token 永远选不到。</li>
+    <li>掩码不改合法 token 的相对顺序：模型最喜欢的合法答案，仍是最可能被选中的。</li>
+    <li>后端类比：中间件在 handler 之前拦掉非法请求，而不是等 handler 报错。</li>
+  </ul>
+  <div class="anim"><h3>动画：掩码：非法 token 在采样前就被清零</h3><div class="cap">机制示意，不是真实模型行为：掩码只改概率的支撑集，不改合法 token 之间的相对顺序。</div><div class="step"><div class="n">1</div><div><div class="lab">模型打分</div><div class="txt">模型对词表里每个 token 都算一个分数（logit），还没选，候选有几万个。</div><div class="ro">全词表打分</div></div></div><div class="step"><div class="n">2</div><div><div class="lab">查文法状态</div><div class="txt">约束引擎看当前状态：schema 规定这里必须是整数，知道哪些 token 合法。</div><div class="ro">现在要一个整数</div></div></div><div class="step"><div class="n">3</div><div><div class="lab">掩码清零</div><div class="txt">把会断句的 token（引号、字母、逗号）概率置零，只留数字与合法符号。</div><div class="ro">非法 token → 0</div></div></div><div class="step"><div class="n">4</div><div><div class="lab">采样</div><div class="txt">采样只在剩下的合法 token 里进行，模型再喜欢引号也选不到它。</div><div class="ro">只在合法里挑</div></div></div><div class="step"><div class="n">5</div><div><div class="lab">状态推进</div><div class="txt">选出的 token 喂给文法，状态机走到下一步，下一轮掩码重新算。</div><div class="ro">状态向前走</div></div></div><div class="step"><div class="n">6</div><div><div class="lab">结论</div><div class="txt">每步都只走合法边，走到 EOS 时，整串必然符合 schema，不用事后解析碰运气。</div><div class="ro">形状由构造保证</div></div></div></div>
+</section>
+
+<section class="card c3">
+  <div class="eyebrow">03 文法变掩码</div>
+  <h2>Schema 编成文法，文法编成状态机</h2>
+  <p>掩码从哪来？先把 JSON Schema 编成文法：键、类型、必填、枚举，都能写成正则表达式或上下文无关文法（CFG）；再把文法编成状态机——有限状态机管正则，下推自动机管嵌套的 CFG。状态只有一个意思：现在等什么，下一步允许哪些 token。</p>
+  <p>这里有个 token 级别的坑：模型一次吐一个 token，而 token 与字符不对齐——{&quot;na 可能是一个 token，&quot;} 也可能是一个。转移必须在 token 级别算：一个 token 只有整段都合文法才算合法。Outlines 的解法是预处理：给每个状态建一张词表索引，合法 token 一查就有，平均 O(1)。</p>
+  <ul>
+    <li>状态只有一个意思：现在等什么，下一步允许哪些 token。</li>
+    <li>token 与字符不对齐：转移必须在 token 级别算，整段合文法才算合法。</li>
+    <li>后端类比：正则引擎预编译——编译一次，匹配多次。</li>
+  </ul>
+  <div class="anim"><h3>动画：状态机怎么走完一段 JSON</h3><div class="cap">机制示意，不是真实模型行为：一个 token 可能跨越语法边界，转移要在 token 级别算。</div><div class="step"><div class="n">1</div><div><div class="lab">编文法</div><div class="txt">把 {&quot;name&quot;: string, &quot;age&quot;: integer} 编成状态机：每个状态记着“现在等什么”。</div><div class="ro">Schema → 状态机</div></div></div><div class="step"><div class="n">2</div><div><div class="lab">开括号</div><div class="txt">读到 { ，状态变成“等一个 key”，引号合法、数字不合法。</div><div class="ro">等 key</div></div></div><div class="step"><div class="n">3</div><div><div class="lab">读 key</div><div class="txt">读到 &quot;name&quot;，状态变成“等冒号”，再等一个字符串值。</div><div class="ro">等冒号</div></div></div><div class="step"><div class="n">4</div><div><div class="lab">值是整数</div><div class="txt">读到 &quot;age&quot;: 后，状态变成“等整数”：引号被挡，数字 token 通过。</div><div class="ro">等数字</div></div></div><div class="step"><div class="n">5</div><div><div class="lab">闭合</div><div class="txt">整数读完，状态变成“等逗号或右括号”，缺字段不许闭合。</div><div class="ro">等 } 或逗号</div></div></div><div class="step"><div class="n">6</div><div><div class="lab">结论</div><div class="txt">只有走到接受态、读到 EOS，输出才算合法；中途停下也算失败。</div><div class="ro">走到 EOS 才算完</div></div></div></div>
+</section>
+
+<section class="card c4">
+  <div class="eyebrow">04 为什么快</div>
+  <h2>XGrammar：把掩码的计算挪到前面</h2>
+  <p>就算查表是 O(1)，每步现算掩码仍有开销：状态要推进、栈要维护，CPU 算掩码时 GPU 在等。约束的开销不在掩码本身，在“每步都现算”。XGrammar 的思路是把计算挪到前面：能提前算好的，绝不在运行时算。</p>
+  <p>它发现多数 token 的合法性只看栈顶、不看整条历史——这类“上下文无关”token 可以预检并缓存掩码；只剩少数“上下文相关”token 要运行时判。再加持久栈加速回退、让掩码计算与 GPU 前向重叠。论文实测：上下文无关文法上比现有方案最高快 100 倍，Llama-3.1-8B 端到端近零开销。</p>
+  <ul>
+    <li>快的本质是少算：能预先算好的掩码，绝不在运行时算。</li>
+    <li>掩码按状态缓存：同一状态第二次来，直接取现成的位图。</li>
+    <li>后端类比：CPU 算掩码与 GPU 做前向并行，像流水线重叠。</li>
+  </ul>
+  <div class="visual"><h3>XGrammar 的流水线：掩码在 GPU 算完前就备好</h3><div class="cap">约束的开销不在掩码本身，在每步现算掩码；预检加缓存加并行，把它压到近零。</div><ol class="vflow"><li>词表分两类：可预检与运行时判</li><div class="varrow">↓</div><li>可预检的掩码一次算好进缓存</li><div class="varrow">↓</div><li>运行时只判少数上下文相关 token</li><div class="varrow">↓</div><li>持久栈让回退与分支变快</li><div class="varrow">↓</div><li>掩码计算与 GPU 前向并行</li><div class="varrow">↓</div><li>下一步掩码在采样前就绪</li></ol></div>
+</section>
+
+<section class="card c5">
+  <div class="eyebrow">05 三档保证</div>
+  <h2>JSON mode、strict 与它们的边界</h2>
+  <p>三档保证各管各的。JSON mode（2023 年末）只保证输出是合法 JSON：不报错、不带围栏，但键名、类型、必填字段一概不管。Structured Outputs 与 strict（OpenAI 2024 年 8 月）保证输出符合你给的 JSON Schema：键、类型、必填、枚举都对；工具调用的 strict 同理，参数形状与函数签名一致。</p>
+  <p>但保证都有边界。模型可以拒绝回答——拒绝不合 schema，OpenAI 单独给了一个 refusal 字段，调用方要单独分支。输出也可能被截断：max_tokens 一到，合法前缀也算失败。首个请求遇到新 schema 要先编译文法，会多一次延迟；各家支持的 JSON Schema 子集还不一样，anyOf、深嵌套换一家可能就不支持。</p>
+  <ul>
+    <li>JSON mode 保“能解析”，strict 保“形状对”，都不保“内容真”。</li>
+    <li>拒绝与截断是独立分支：不要把它们当成解析失败重试。</li>
+    <li>后端类比：数据库 NOT NULL 保字段不空，不保这行数据业务上对。</li>
+  </ul>
+</section>
+
+<section class="card c6">
+  <div class="eyebrow">06 形状不是内容</div>
+  <h2>形状对了，内容还可能错</h2>
+  <p>掩码只改分布的支撑集：删掉非法 token，把剩下的概率重归一化，不改合法 token 之间的相对顺序。模型最喜欢的答案被挡住时，它会退而求其次——在“形状正确”的答案里挑一个最像的。输入与 schema 完全无关时，模型宁可编一个合形状的假答案，也不肯空手而归。</p>
+  <p>所以形状保证之后，校验闭环一件都不能少：值域、枚举、业务规则、引用存在性，都要在确定性代码里再验一遍；验不过就回填错误、让模型重答，或直接降级走人工。OpenAI 自己的指南也写明：Structured Outputs 仍可能出错。第 3 天的教训一样适用：流畅和合规，都不是真的证据。</p>
+  <ul>
+    <li>约束可能改变模型行为：为凑形状编造，比直接答错更难发现。</li>
+    <li>校验要长在写侧：schema 是第一道门，不是最后一道。</li>
+    <li>后端类比：XSD 校验过得了 XML，校验不了这张发票金额对不对。</li>
+  </ul>
+</section>
+
+<section class="card c7">
+  <div class="eyebrow">07 落地清单</div>
+  <h2>什么时候上约束，什么时候别上</h2>
+  <p>先判断值不值得上约束：工具参数、结构化抽取、循环中间产物——解析失败会触发重试、污染上下文的，都值得；一次性闲聊、开放式写作，不值得。schema 写小写稳：必填字段列清楚、枚举代替自由文本、少用 anyOf 与深嵌套，根节点用 object；先在目标平台上测一遍子集，别在生产里才发现不支持。</p>
+  <p>上线前把失败分支写全：refusal 走单独分支、截断按失败计、校验失败回填重试（上限 3 次，第 8 天的规矩）；新 schema 第一次调用会慢，预热一次再接流量。记住分工：约束解码管形状、校验闭环管内容、人工确认管后果，三层各司其职。</p>
+  <ul>
+    <li>形状、内容、后果分三层管，别指望一层包办。</li>
+    <li>schema 是接口契约：改 schema 就是改接口，要版本化、要回归。</li>
+    <li>成本要算：首请求编译延迟加每次调用的掩码开销，量级很小但不是零。</li>
+  </ul>
+</section>
+
+<section class="card takeaways">
+  <div class="eyebrow">要点回顾</div>
+  <h2>这课记住什么</h2>
+  <ul>
+    <li>模型只会算下一个 token 的概率：“请返回 JSON”只是请求，形状保证要做进采样里。</li>
+    <li>约束解码的机制是 logit 掩码：每步把会断句的 token 概率清零，模型只能在合法 token 里挑。</li>
+    <li>JSON Schema 先编成文法（正则/CFG），再编成状态机：状态记着“现在等什么”，转移在 token 级别算。</li>
+    <li>Outlines 的办法是预处理：给每个状态建词表索引，查合法 token 平均 O(1)。</li>
+    <li>XGrammar 再分一类：上下文无关 token 预检并缓存掩码，运行时只判少数 token，CFG 上最高快 100 倍。</li>
+    <li>三档保证：prompt 约定靠运气，JSON mode 只保合法 JSON，strict 才保 schema 形状。</li>
+    <li>掩码保形状不保内容：模型可能为凑形状编造，值域与业务规则仍要在代码里校验。</li>
+    <li>拒绝与截断是独立分支；新 schema 首请求要编译，schema 是接口契约，改了要版本化。</li>
+  </ul>
+</section>
+
+<section class="card quiz">
+  <div class="eyebrow">自测</div>
+  <h2>Agent 用 strict 模式调工具，模型返回的参数通过了 schema 校验。这能说明什么？</h2>
+  <div class="opt">A. 参数值一定正确，可以直接执行</div>
+  <div class="opt right">B. 形状符合函数签名，但值仍可能错，执行前还要做业务校验 ✓</div>
+  <div class="opt">C. 模型不会再拒绝或截断</div>
+  <div class="opt">D. 不用再管重试与超时，调用一定成功</div>
+  <div class="exp"><b>解析：</b>strict 只保证形状：键、类型、必填字段都对。值对不对、业务上合不合理，掩码看不见——那是写侧校验的事。拒绝与截断仍可能发生，要单独分支处理。</div>
+</section>
+
+<section class="card sources">
+  <div class="eyebrow">证据</div>
+  <h2>论文与文章</h2>
+  <ul>
+    <li><a href="https://arxiv.org/abs/2307.09702">Efficient Guided Generation for Large Language Models (Outlines)</a>（Brandon T. Willard, Rémi Louf，arXiv 2023）<br>支持：把引导生成表述为有限状态机转移：每步按当前状态构造掩码 m，与 logits 相乘（m ⊙ α）后再采样；正则表达式与上下文无关文法都可约束；建词表索引后平均 O(1)；输出按构造保证合规。<br><span class="b">边界：2023 年 7 月的预印本；后续实现（Outlines 库、vLLM、SGLang 内置版本）在工程细节上有演进，以各实现文档为准。</span></li>
+    <li><a href="https://arxiv.org/abs/2411.15100">XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models</a>（Yixin Dong, Charlie F. Ruan, Yaxing Cai, Ruihang Lai, Ziyi Xu, Yilong Zhao, Tianqi Chen，arXiv / MLSys 2025 2024）<br>支持：把词表分成上下文无关 token（预检、缓存掩码）与上下文相关 token（运行时判）；持久栈加速回退；掩码计算与 GPU 前向重叠；CFG 上最高 100 倍加速，Llama-3.1-8B 端到端近零开销。<br><span class="b">边界：速度数字来自论文在 H100、Llama-3.1 模型上的基准；换模型、换硬件、换文法，结果会变。</span></li>
+    <li><a href="https://community.openai.com/t/introducing-structured-outputs/896022">Introducing Structured Outputs</a>（OpenAI，OpenAI Developer Community 2024）<br>支持：2024 年 8 月 6 日上线：response_format 传 json_schema 加 strict: true，或函数定义加 strict: true，输出保证符合所给 JSON Schema；复杂 schema 评估上 gpt-4o-2024-08-06 得 100%，只靠提示词的旧 GPT-4 不到 40%；新 schema 首个请求有额外延迟；拒绝时返回单独的 refusal 字段。<br><span class="b">边界：厂商公告的评估数字来自 OpenAI 自己的复杂 schema 测试；JSON Schema 支持范围是子集，各家实现有差异。</span></li>
+  </ul>
+</section>
+</main>
+<footer>归档自学习应用 · 第 26 天 · 2026-11-26</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var inLessons = /\/lessons\//.test(location.pathname);
+  var jsonUrl = inLessons ? '../lessons.json' : 'lessons.json';
+  var prefix = inLessons ? '' : 'lessons/';
+  home.href = inLessons ? '../index.html' : 'index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>
