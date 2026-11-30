@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NVIDIA 论文：长上下文不一定必要，频繁压缩能省下数倍成本</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>NVIDIA 论文：长上下文不一定必要，频繁压缩能省下数倍成本</h1>
+  <p class="thesis">11 月 3 日，NVIDIA 团队在 arXiv 发表《You don&#x27;t need long context》：在长程与长输入任务上，频繁把对话历史压缩成简短状态，模型几乎不丢准确率；而把上下文从 256K 压到 16K，可让解码速度提升 3.6–7 倍。</p>
+  <div class="meta">2026-11-03 · arXiv</div>
+</header>
+
+<main>
+<section class="card brief" id="brief-23">
+  <div class="eyebrow">2026-11-03<span class="tag">新论文</span></div>
+  <h2>NVIDIA 论文：长上下文不一定必要，频繁压缩能省下数倍成本</h2>
+  <div class="src">来源：<a href="https://arxiv.org/html/2611.05306">arXiv · You don’t need long context</a></div>
+  <p>11 月 3 日，NVIDIA 团队在 arXiv 发表《You don&#x27;t need long context》：在长程与长输入任务上，频繁把对话历史压缩成简短状态，模型几乎不丢准确率；而把上下文从 256K 压到 16K，可让解码速度提升 3.6–7 倍。</p>
+  <p><b>这是什么：</b>这篇论文问一个根问题：长上下文真的必要吗？作者区分两种长上下文来源：长程任务（多步行动、历史不断累积）与长输入任务（输入本身就很大）；在 6 个长程基准与 7 个长输入基准上，用 Claude Opus 4.5 与 GPT 5.6 Sol（另有开源模型附录）测试三种上下文管理方式。结论是：标准论证（输入长、历史长）不足以证明长上下文必要。作者是 NVIDIA 的 Peter Belcak 等人，论文发表于 arXiv。</p>
+  <p><b>为什么重要：</b>它值得学，因为长上下文竞赛的代价是每 token 的生成成本随上下文深度线性增长：注意力要扫的 KV 越来越多，后面的 token 比前面的贵、慢、占显存；但业界仍在把窗口越做越大。论文把问题从“窗口做多大”换成“状态怎么管”：如果便宜的压缩能保住准确率，省下的就是真金白银的推理成本与延迟。代价与边界：压缩是有损的，作者自己给出反例（抛硬币序列）；结论也不排除某些任务确实需要长上下文，且论文尚未经过独立复现。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>长上下文为什么贵：生成一个 token 的成本随它在上下文中的深度线性增长，因为注意力要处理越来越长的 KV 缓存。实测三款开源编码模型（GLM 5.2、Kimi K2.6、Qwen 3 Coder Next，H100 上 vLLM 部署）：把上下文从 256K 压到 16K，单位时间解出的 token 数分别提升 3.6 倍、5.6 倍与 7 倍；本地 DGX Spark 上，后面的 token 生成延迟约翻倍、显存占用也更大。</li>
+    <li>三种上下文管理方式：全历史累积 FHA 是基线——每个动作与环境观测都追加进同一对话，全程不删不换；对话末压缩 EoCC 是到阈值就压缩；单动作压缩 SAC 是每步只留语义状态。实验用“总上下文上限／压缩阈值”两档参数控制，例如 48K/36K、16K/12K。</li>
+    <li>EoCC 的执行循环：模型按 ReAct 循环正常行动，直到对话长度越过预设的压缩阈值；随后在当前对话内指令模型产出一份有界、与任务相关的状态压缩；再开一个新对话，里面只放原始任务与这份压缩状态，用同一系统提示继续执行；越过阈值就再压缩一次。预留的总上下文上限要给压缩这一步留出空间，压缩没按时完成则终止对话。</li>
+    <li>好的压缩写什么：作者发现把压缩当“执行历史的梗概”效果不好；最保准确率的压缩不是叙事，而是给后续执行准备的简报，包含三样：原始任务的逐字或近逐字副本、智能体当前在干什么／打算干什么／下一步计划、所有相关的产物（artifacts）。同一结构用于所有工作流类型。</li>
+    <li>长输入改走选择性读取：长输入不一次性塞进对话，而是以文件形式存在智能体的工作目录里，任务消息只说明有哪些文档可用；智能体用标准 Bash 工具（sed、awk、head）按需读取，把长输入任务转化成长程任务，压缩只作后备。结果：长输入基准上，Opus 4.5 相对全量输入基线变化 -0.4 至 +40.0 个百分点、GPT 5.6 Sol 为 +1.0 至 +30.9 个百分点，成本节省 6.5–54.6 倍与 4.4–233.3 倍。</li>
+    <li>SAC 与语义状态空间模型：SAC 每轮只做一个环境动作——新对话拿到任务与当前语义状态、执行一个动作、观察结果、更新语义状态，然后丢弃该对话、下一动作开新对话；中位峰值 live 上下文只有 7–9K token，最大值从 130–200K 降到 15–37K，准确率基本保持。作者据此提出 SSSM（语义状态空间模型）：经后训练的模型，输入是一段自然语言描述的对话状态，推理下一步、行动、登记结果、更新状态描述，让另一个推理实例能接着做下去——状态是可解释的自然语言，而不是黑盒神经状态；这只是提议，未实际训练验证。边界：压缩是有损的，固定压缩预算下，抛硬币结果这类逐条记录迟早会被丢掉，之后再查第 i 次结果必然失败。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-25.html">← 更新的一篇：新论文 Route Anything：一个路由器调度所有模态的模型，效率平均提升 8.82 倍</a>
+  <a href="brief-17.html">更早的一篇：Google DeepMind 给 Antigravity 装上化学信息学技能：药物发现工作流一小时走完 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>百度开源 ERNIE-5.5-Flash-Base：280B 参数的预训练终点权重</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>百度开源 ERNIE-5.5-Flash-Base：280B 参数的预训练终点权重</h1>
+  <p class="thesis">11 月 5 日，百度发布 ERNIE-5.5-Flash-Base：280B 总参数、每 token 激活 14B 的稀疏 MoE 语言模型，在 33.5T token 上预训练，开放未经后训练的 Base 权重，供社区做领域适配、指令微调与强化学习研究。</p>
+  <div class="meta">2026-11-05 · 百度</div>
+</header>
+
+<main>
+<section class="card brief" id="brief-20">
+  <div class="eyebrow">2026-11-05<span class="tag">新模型</span></div>
+  <h2>百度开源 ERNIE-5.5-Flash-Base：280B 参数的预训练终点权重</h2>
+  <div class="src">来源：<a href="https://ernie.baidu.com/zh/release/ernie-5-5-flash-base/">百度 · ERNIE 5.5 Flash Base · 文心大模型</a></div>
+  <p>11 月 5 日，百度发布 ERNIE-5.5-Flash-Base：280B 总参数、每 token 激活 14B 的稀疏 MoE 语言模型，在 33.5T token 上预训练，开放未经后训练的 Base 权重，供社区做领域适配、指令微调与强化学习研究。</p>
+  <p><b>这是什么：</b>ERNIE-5.5-Flash-Base 是百度的稀疏 MoE（混合专家）语言模型：总参数 280B，每 token 激活 14B；在 33.5T token 上从零预训练，采用 Muon 优化器与 FP8 混合精度；训练上下文最长 128K，微调与推理支持 1M token 上下文。43 层 Transformer，hidden size 4096，64 个注意力头。权重以 FP8 与 BF16 两种 safetensors 在 Hugging Face 发布，SGLang 与 vLLM 均可通过 completions API 提供服务；许可为百度自定的 ERNIE 5.5 Flash Base Model License Agreement v1.0，使用前应先读许可文本。注意：这是预训练终点的 Base 权重，未经中训练与后训练，不会直接当助手用；经过后训练的 ERNIE 5.5 Flash 将随后推出。</p>
+  <p><b>为什么重要：</b>它值得学，因为 Base 模型的价值不在“开箱即用”，而在它是“起点”：预训练终点权重让不同团队在同一 checkpoint 上对照训练方法，而不必各自重复 33.5T token 的预训练。设计难题是把效率做进架构每一层——注意力、残差连接、MoE 层与输出头逐个权衡能力与开销，因为后续训练的反复采样、Agent 的多步交互与长上下文处理会持续累积计算与 KV cache 成本。代价同样明确：Base 模型本身不具备指令遵循能力；官方评测表里的分数均为官方自测对照，未经独立复现。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>混合稀疏注意力：43 层里每七层只保留一层做 token 级全上下文访问（MLA，多头潜在注意力），其余层用重度压缩注意力 HCA：每 128 个 token 压成一条缓存条目，只对压缩条目加最近一小段未压缩窗口做稠密注意力；HCA 层只需全上下文层 KV cache 的一小部分，却保留全局视野。头维度按层定：HCA 层在 128 倍压缩后的序列上计算量小，用 512 维宽头；MLA 层逐 token 访问，用 256 维窄头。</li>
+    <li>全上下文层的稀疏注意力：只有 MLA 层逐个访问远距离历史 token，长上下文下的注意力计算会集中在这里，因此改用稀疏注意力 DSA：轻量 indexer 先为每个 query 给历史位置打分，核心注意力只在得分最高的 top-k 位置上算，每个 query 的核心注意力开销不再随上下文长度增长；官方称采用 DSA 后预训练 loss 与稠密注意力持平、训练速度显著提升。KV cache 预算集中给少数 MLA 层，而非分给大量 4 倍压缩的 CSA 层，同等预算下预训练对照 HCA+MLA 优于 HCA+CSA。</li>
+    <li>Multi-Router Latent MoE：传统 MoE 只用一个路由器打分、一次硬 top-k 选专家，但打分与专家实际效用只是弱相关，落选专家拿不到梯度、选错会自我强化；ERNIE 让多个独立初始化的 sigmoid 路由器一起打分，一个专家只要被某个路由器强烈看好或被几个同时看好就能入选，选错后更容易纠正。激活专家数、FLOPs 与通信量与单路由器相同。除第一层外每层 512 个路由专家选 10 个、外加 1 个共享专家；token 先从 4096 维投影到 2048 维隐空间，专家在隐空间内计算再经共享上投影映射回原空间，通信与计算约减半。</li>
+    <li>低秩门控注意力与跨头混合：所有注意力层都在注意力输出上施加一个可学习的输出门；门不用该层隐状态计算，改用每层本来就会生成的低秩 query latent（维度只有隐状态的四分之一），门投影的权重参数量减少 75%，消融实验中效果还有提升。注意力之后再加一个带恒等跳连的轻量跨头低秩混合（Virtual Head Attention），增强跨头信息融合；推理时融合进注意力算子，开销几乎可忽略。</li>
+    <li>mHC 残差与 MultiMax 输出头：残差连接改用流形约束超连接 mHC，每层通过受约束的混合矩阵读写 4 条并行残差流，以几乎可忽略的额外计算拓宽层间残差带宽。输出头用 MultiMax：可学习的分段温度在 softmax 之前逐元素调制 logits，压制不合理 token 的长尾、同时保留合理候选的多样性；在分块、Triton 融合的交叉熵 kernel 内完成，训练开销可忽略、不增加显存。</li>
+    <li>ECHO 与分词器：传统多 token 预测（MTP）在主干外挂专用模块预测未来 token，多步损失主要监督这些外挂模块；ECHO 直接复用主干自身的最后一层做未来预测，不再需要独立的 MTP Transformer 层，多步损失直接作用于生成下一个 token 的参数，促使主干提前规划序列后续展开；以单步 ECHO 预训练，该层作为投机解码草稿模型时涌现外推特性，同样只训练一步，多步起草质量大幅优于辅助 MTP。分词器是全新 BPE，词表约 200K，数字从右到左、最多三位一组切分（如 1,234,567 → 1/234/567），让不同长度数字的数位对齐，有利于算术与数字密集文本。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-21.html">← 更新的一篇：OpenAI 发布 GPT-6 Cyber：专做授权漏洞研究的网络安全模型</a>
+  <a href="brief-19.html">更早的一篇：Anthropic 给 Claude 接上银行账户：只读的个人理财功能进入美国 Beta →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

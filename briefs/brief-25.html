@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新论文 Route Anything：一个路由器调度所有模态的模型，效率平均提升 8.82 倍</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>新论文 Route Anything：一个路由器调度所有模态的模型，效率平均提升 8.82 倍</h1>
+  <p class="thesis">11 月 3 日，新加坡国立大学等团队在 arXiv 发表 Route Anything：在 25 个基准、374,401 次打分运行上研究跨模态模型路由，逐输入选最优候选比固定用最强模型高 5.4 分，而按质量—成本路由的效率平均提升 8.82 倍。</p>
+  <div class="meta">2026-11-03 · arXiv</div>
+</header>
+
+<main>
+<section class="card brief c7" id="brief-25">
+  <div class="eyebrow">2026-11-03<span class="tag">新论文</span></div>
+  <h2>新论文 Route Anything：一个路由器调度所有模态的模型，效率平均提升 8.82 倍</h2>
+  <div class="src">来源：<a href="https://arxiv.org/html/2611.05275">arXiv · Route Anything: A Study of Model and Policy Routing for General-Purpose AI Systems</a></div>
+  <p>11 月 3 日，新加坡国立大学等团队在 arXiv 发表 Route Anything：在 25 个基准、374,401 次打分运行上研究跨模态模型路由，逐输入选最优候选比固定用最强模型高 5.4 分，而按质量—成本路由的效率平均提升 8.82 倍。</p>
+  <p><b>这是什么：</b>Route Anything 是新加坡国立大学、InfRec、加州大学伯克利分校与香港科技大学团队提出的统一路由研究框架，回答一个问题：通用 AI 系统如何为每个输入动态选出最合适的模型、工具或策略，同时平衡质量与计算成本。作者先建了一个全模态轨迹矩阵：25 个基准、452 种候选配置、374,401 次打分运行，覆盖文本问答、图文问答、图像、视频与语音生成、编码与职场智能体、机器人操作；候选包括 Claude Opus 5.5、GPT-6.1 Sol、DeepSeek V4.1 Flash 等语言模型，以及各类生成器与机器人策略。框架还给出统一的路由理论，并训练了几种路由器（结果路由器、类型路由器、胜者标签路由器，均以 Qwen3.5-4B 微调）做对照。</p>
+  <p><b>为什么重要：</b>它值得学，因为它把“越大越好”的默认答案换成了编排问题：单个模型要精通一切，与把一群专长模型按输入调度起来，是两条不同的路。逐输入选最优的理论上限比固定用最强模型高 5.4 分，但学出来的路由器只拿到 0.3 分——大部分潜在收益藏在任务类型内部，类型标签只能解释约 8%。真正的收益在成本侧：候选之间质量接近、价格差得远时，路由器可以几乎不丢质量地把效率抬高数倍。代价与边界同样是论文的结论：在拟合数据上算出的质量下限并不可信，必须在独立输入上做统计认证；而且路由器的单次决策本身也要花算力，论文测得 4B 路由器在单张 H20 上每次决策 0.13 秒，与图像生成 27–158 秒、视频 211–314 秒相比才算小。 </p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>全模态轨迹矩阵：每个候选在同一批输入上都跑一遍，各用自己基准的打分标准评分并归一化到 0–1。25 个基准分 7 组：文本问答、图文问答、图像生成、视频生成、语音生成、编码与职场智能体、机器人操作；452 种候选配置、374,401 次打分运行。输入按来源分组切成 70/10/20 的训练、开发与测试集，同一来源的输入不跨切分；机器人 2,000 个测试场景来自训练从没见过的 10 个任务。</li>
+    <li>统一路由理论与信息阶梯：路由器在某个状态 s 下的收益，是期望价值减去价格 λ 乘期望成本，即 Jλ(g)=E[Vg]−λE[Dg]；最优策略是在每个状态选“期望价值减 λ 乘期望成本”最大的候选。能达到的高度取决于路由器看到什么：只看基准名、按任务类型、看完整输入、逐输入选最优（oracle），信息越细上限越高；但最后一档差距来自结果本身的随机性，任何可观测状态都预测不了。</li>
+    <li>学结果，不学胜者：结果路由器为每个候选单独回归它的期望得分（sigmoid 头、对归一化结果做交叉熵），选预测分最高的候选；胜者标签路由器只学“谁赢了”，会丢信息。机器人任务上，胜者标签路由器成功率 42.8%，结果路由器 71.6%：94% 的胜者标签由延迟平局决定，24,556 个成功结果被标成错误类别，分类器学会了选最快而非最对的策略。</li>
+    <li>类型路由器与能力树：类型路由器先把输入分到能力类型——157 个叶节点的能力树，覆盖输入模态、任务与能力——再查训练数据拟合的表，取该类型历史最优的候选，分不出的输入回落到固定最强候选。单个路由器在 16 个基准上比固定最强候选高 0.3 分，视频生成上高 2.1 分；但 83–86% 的输入仍被分给固定候选，因为同一基准内几乎总是一个候选赢绝大多数类型，类型之间只占潜在收益的约 8%。</li>
+    <li>看场景的机器人路由：机器人路由器读指令、三张 240×320 相机画面与机器人状态，为 7 个视觉—语言—动作策略各预测一个成功概率。干净场景多派给 PatchWAM，随机化场景多派给 ME-Dex，成功率 71.55%，高于固定最强策略的 70.45%，策略时间少 24%（每场景 11.05 秒对 14.51 秒）。</li>
+    <li>便宜路线与可认证的质量下限：先定参考策略（总调最强模型）与质量容忍度 ε，再按价格 λ 选路。代码任务上零损失路线的效率达参考的 25.5 倍，文本问答 7.1 倍，四组测试平均 8.82 倍；图像生成上，容忍 0.5 分损失可把成本砍 26%。但拟合数据上满足的下限在测试上未必成立——200 次切分里仅 12.5% 守住；须在独立输入上用 p 值按价格路径顺序检验，第一个通不过就停，认证版中位效率 19.4 倍、200 次全部守住。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-15.html">← 更新的一篇：腾讯发布混元 Hy4：首次看懂图像、能操作电脑的旗舰模型</a>
+  <a href="brief-23.html">更早的一篇：NVIDIA 论文：长上下文不一定必要，频繁压缩能省下数倍成本 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

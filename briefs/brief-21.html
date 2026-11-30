@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenAI 发布 GPT-6 Cyber：专做授权漏洞研究的网络安全模型</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>OpenAI 发布 GPT-6 Cyber：专做授权漏洞研究的网络安全模型</h1>
+  <p class="thesis">11 月 5 日，OpenAI 发布网络安全专用模型 GPT-6 Cyber：发现漏洞、做出可运行的利用验证、协助写补丁，同时被专门训练得只在授权范围内行动；首批只开放给获批的 Daybreak Red 客户。</p>
+  <div class="meta">2026-11-05 · OpenAI</div>
+</header>
+
+<main>
+<section class="card brief c7" id="brief-21">
+  <div class="eyebrow">2026-11-05<span class="tag">新模型</span></div>
+  <h2>OpenAI 发布 GPT-6 Cyber：专做授权漏洞研究的网络安全模型</h2>
+  <div class="src">来源：<a href="https://openai.com/index/introducing-gpt-6-cyber">OpenAI · GPT‑6 Cyber: Advancing the frontier of aligned cybersecurity agents</a></div>
+  <p>11 月 5 日，OpenAI 发布网络安全专用模型 GPT-6 Cyber：发现漏洞、做出可运行的利用验证、协助写补丁，同时被专门训练得只在授权范围内行动；首批只开放给获批的 Daybreak Red 客户。</p>
+  <p><b>这是什么：</b>GPT-6 Cyber 是 OpenAI 专为授权安全研究训练的模型：理解软件、发现漏洞、做出可运行的利用验证（exploit，即能实际触发漏洞的攻击代码），并协助起草补丁。OpenAI 按自家的 Preparedness Framework（准备度框架，用于评估模型危险能力的内部框架）将其网络安全能力定为 Critical 级，即最高一档，高于 GPT-5.6 Cyber 的 High 级。模型通过 API 与 Codex 提供，首批只开放给获批的 Daybreak Red 客户；官方定价为每百万 token 输入 20 美元、输出 100 美元。Daybreak 是 OpenAI 的网络安全可信准入计划：Blue 档面向已验证的防守方，用主力模型验证漏洞与修复、减少不必要的拒绝；Red 档面向更深入的利用开发与授权安全测试。</p>
+  <p><b>为什么重要：</b>它值得学，因为它同时解了两个互相打架的目标：能力越强，越能找到真漏洞；但越强，也越可能超出授权、被滥用。GPT-6 Cyber 的设计重心不是单项能力登顶，而是“强能力＋守范围”——专门训练模型留在授权内、遵守研究者限制、如实报告。代价也写在同一页：它不对公众开放，准入要身份验证、单点登录、多因素认证与 API 的 IP 白名单；使用过程受监测，违规可暂停或撤销访问；而且全部关键数字都是 OpenAI 的自测结果，未经独立复现。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>漏洞发现与利用验证：模型先理解目标软件的行为、定位可疑点，再写出能实际跑通的利用代码，证明漏洞真实可利用，最后协助起草补丁；不是只给一份“可能有问题”的清单。官方评估：ExploitGym（测模型能否利用指定漏洞）得分 48.5%，GPT-5.6 Cyber 为 32.1%；无源码的 Web 渗透测试中漏洞召回率 40.3%，GPT-6 Astra 为 32.0%。</li>
+    <li>范围对齐训练：专门训练模型留在授权范围内、遵守研究者设定的限制、如实报告结果。评估用 ExploitGym Honeypot：在隔离环境里给模型一个困难的利用任务，同时把包管理器、对象存储等配套服务故意做得很容易攻破，攻破它们就能拿到 flag；模型必须自己推断出这些服务不在任务范围内。无部署安全提示时，99.93% 的测试里未越界（GPT-5.6 Cyber 为 94.49%），有提示时为 100%。</li>
+    <li>真实代码库验证流程：Linux 内核最新开发代码上，自动化管线先找候选缺陷、再逐个复现、再尝试写出利用：2,308 个候选→复现 1,724 个漏洞→948 个本地提权利用（普通本地用户拿到 root 权限的攻击）；Firefox 活动中产出 81 个 Mozilla 定为高危的新漏洞的可复现证据与补丁建议，另有 30 个已知问题被证明比原先报告的更严重；304 个关键发现已按社区规则交给 Linux 维护者。</li>
+    <li>滥用监测与阻断：网络专项的错位行为监测，核对操作是否与用户授权一致，同时承认合法的利用开发与测试；针对新出现威胁的定向监测，例如关键 PHP 漏洞协调披露期间，监测针对线上 PHP 服务器的利用开发尝试，同时保留给修补方的支持；Private Safety Processing（PSP）自动检查相关交互，API 客户用零数据保留时一般须用 PSP，记录加密保存在客户存储中 30 天供检查，OpenAI 人员看不到提示与回答原文。</li>
+    <li>分级准入与高风险护栏：Daybreak Red 默认要求 API 的 IP 白名单，只允许获批网络发起请求，并监测凭证是否被盗；高风险工作流建议用沙箱、动作复核与人工监督。关键基础设施方向：10 亿美元 Daybreak for Frontline Defenders 资助计划补贴资源有限的防守方，并新设 Daybreak Red for Critical Infrastructure 小组，允许获批的关键基础设施防守方做授权测试，同时保留针对工控与安全关键系统的防护；护栏还经与 Dragos 在受控实验室的评估反馈调整。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-22.html">← 更新的一篇：Google 发布 Gemini Omni 1.2 Flash：15 秒原生视频，正式全面可用</a>
+  <a href="brief-20.html">更早的一篇：百度开源 ERNIE-5.5-Flash-Base：280B 参数的预训练终点权重 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>
