@@ -1,5 +1,82 @@
 [
   {
+    "day": 29,
+    "file": "day-29-knowledge-distillation.html",
+    "title": "知识蒸馏：大模型教小模型，教的是判断不是答案",
+    "date": "2026-11-29",
+    "minutes": 18
+  },
+  {
+    "day": 28,
+    "file": "day-28-grpo-rl-fine-tuning.html",
+    "title": "GRPO 与强化学习微调：推理能力是奖励练出来的，不是示范教出来的",
+    "date": "2026-11-28",
+    "minutes": 18
+  },
+  {
+    "day": 27,
+    "file": "day-27-lora-low-rank-adaptation.html",
+    "title": "LoRA 低秩微调：只动万分之一的参数，就能把模型调成专才",
+    "date": "2026-11-27",
+    "minutes": 18
+  },
+  {
+    "day": 26,
+    "file": "day-26-structured-outputs-constrained-decoding.html",
+    "title": "结构化输出与约束解码：让模型只能说出合法 JSON",
+    "date": "2026-11-26",
+    "minutes": 18
+  },
+  {
+    "day": 25,
+    "file": "day-25-agent2agent-protocol.html",
+    "title": "A2A 协议：让不同公司的 Agent 互相发现、互相派活",
+    "date": "2026-11-25",
+    "minutes": 18
+  },
+  {
+    "day": 24,
+    "file": "day-24-model-context-protocol.html",
+    "title": "MCP：把 N×M 个定制接头，换成一个标准插口",
+    "date": "2026-11-24",
+    "minutes": 18
+  },
+  {
+    "day": 23,
+    "file": "day-23-production-incident-cases.html",
+    "title": "生产事故案例：删库的不是模型，是四层同时失守的系统",
+    "date": "2026-11-23",
+    "minutes": 18
+  },
+  {
+    "day": 22,
+    "file": "day-22-self-correction-and-reflection.html",
+    "title": "自我修正与反思：没有新信息，检查只是再猜一次",
+    "date": "2026-11-22",
+    "minutes": 18
+  },
+  {
+    "day": 21,
+    "file": "day-21-planning-and-task-decomposition.html",
+    "title": "规划与任务分解：先画路线图，再一步一步走",
+    "date": "2026-11-21",
+    "minutes": 18
+  },
+  {
+    "day": 20,
+    "file": "day-20-cost-optimization.html",
+    "title": "成本优化：账单是乘出来的，不是标出来的",
+    "date": "2026-11-20",
+    "minutes": 18
+  },
+  {
+    "day": 19,
+    "file": "day-19-multi-agent-collaboration.html",
+    "title": "多 Agent 协作：拆开是并行，合起来是协议",
+    "date": "2026-11-19",
+    "minutes": 18
+  },
+  {
     "day": 18,
     "file": "day-18-tool-design.html",
     "title": "工具设计：模型不看你的代码，只看你的文档",

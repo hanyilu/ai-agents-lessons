@@ -48,6 +48,72 @@
   <p>课程的带样式网页归档，每天同步新课。</p>
 </header>
 <main>
+  <a class="lesson" href="lessons/day-29-knowledge-distillation.html">
+    <div class="day">第 29 天</div>
+    <h2>知识蒸馏：大模型教小模型，教的是判断不是答案</h2>
+    <p>新版第 29 天：只抄答案学不到判断——硬标签只说“这是 2”，软标签还说“2 像 3 七分、像 7 三分”，这份“像谁”就是暗知识。温度 T 是旋钮：T=1 是尖峰，T 升高小概率浮现，师生训练时同温、推理时降回 1。R1 用 80 万条样本只做 SFT 就蒸出强推理小模型：Distill-Qwen-32B 在 AIME 2024 上 72.6%、MATH-500 上 94.3%，超过 o1-mini；同一 32B 底座，纯强化学习只有 47.0%，有老师带高出 25.6 个点。但要记住上限：学生永远超不过老师，老师的错也会原样继承。</p>
+    <div class="meta">2026-11-29 · 约 18 分钟</div>
+  </a>
+  <a class="lesson" href="lessons/day-28-grpo-rl-fine-tuning.html">
+    <div class="day">第 28 天</div>
+    <h2>GRPO 与强化学习微调：推理能力是奖励练出来的，不是示范教出来的</h2>
+    <p>新版第 28 天：SFT 教模型“像答案”，强化学习教模型“找答案”。PPO 要养四个模型，打分模型（critic）和策略一样大，约占一半显存。GRPO 把它删了：同一道题采一组答案，组内比高低，优势就是（奖励 − 组均值）/ 组标准差。奖励不用人打分，数学题答案对不对、格式对不对，规则就能判——这叫 RLVR。DeepSeek-R1-Zero 只用纯强化学习、零示范数据，AIME 2024 从 15.6% 练到 71.0%，还自发学会了回头检查（aha moment）。但要记住：组里全对或全错时优势为零、学不到东西；GRPO 的归一化还会让答错的答案越写越长，Dr. GRPO 把这两项归一化拿掉才修好。</p>
+    <div class="meta">2026-11-28 · 约 18 分钟</div>
+  </a>
+  <a class="lesson" href="lessons/day-27-lora-low-rank-adaptation.html">
+    <div class="day">第 27 天</div>
+    <h2>LoRA 低秩微调：只动万分之一的参数，就能把模型调成专才</h2>
+    <p>新版第 27 天：全量微调贵在优化器状态，GPT-3 175B 要 1.2TB 显存。LoRA 冻结原权重，只训两个小矩阵 A、B，更新就是它们的乘积 BA：可训练参数少 1 万倍，显存降到 350GB。凭什么是低秩？微调的解住在低维子空间里，200 个参数就能让 RoBERTa 达到全量微调 90% 的效果。B 从 0 起步、推理时合并进 W0，零额外延迟；一份底座能挂多张任务卡片。边界也要记住：低秩是正则，学得少也忘得少，教新本事时 r=8 不够，指令微调抬到 r=256 才能追平全量。</p>
+    <div class="meta">2026-11-27 · 约 18 分钟</div>
+  </a>
+  <a class="lesson" href="lessons/day-26-structured-outputs-constrained-decoding.html">
+    <div class="day">第 26 天</div>
+    <h2>结构化输出与约束解码：让模型只能说出合法 JSON</h2>
+    <p>新版第 26 天：模型只会算下一个 token 的概率，形状保证不能靠“请返回 JSON”。约束解码把 JSON Schema 编成文法，每步用掩码清零会断句的 token：Outlines 把文法编成有限状态机、查词表索引做到平均 O(1)；XGrammar 把 token 分成可预检与运行时才判两类，CFG 上最高快 100 倍、端到端近零开销。OpenAI 2024 年 8 月的 Structured Outputs 让复杂 schema 遵循率从不到 40% 提到 100%。记住分界：掩码保形状不保内容，值对不对仍要校验。</p>
+    <div class="meta">2026-11-26 · 约 18 分钟</div>
+  </a>
+  <a class="lesson" href="lessons/day-25-agent2agent-protocol.html">
+    <div class="day">第 25 天</div>
+    <h2>A2A 协议：让不同公司的 Agent 互相发现、互相派活</h2>
+    <p>新版第 25 天：MCP 接工具，A2A 接 Agent。Google 2025 年 4 月推出 A2A，让不同公司、不同框架的 Agent 互相发现、互相派活：Agent Card 是公开名片，Task 是派活的凭据，线上走 JSON-RPC 2.0 与 SSE。记住分工与边界：卡片是广告不是通行证，调用仍要鉴权；不透明原则下，两个 Agent 只交换声明的能力和消息，不共享内部状态。</p>
+    <div class="meta">2026-11-25 · 约 18 分钟</div>
+  </a>
+  <a class="lesson" href="lessons/day-24-model-context-protocol.html">
+    <div class="day">第 24 天</div>
+    <h2>MCP：把 N×M 个定制接头，换成一个标准插口</h2>
+    <p>新版第 24 天：MCP——Agent 接工具的标准插口。没有协议时，M 个应用 × N 个系统要写 M×N 套集成；Anthropic 2024 年 11 月开源的 MCP 把它变成 M+N：Host、Client、Server 三个角色，Tools、Resources、Prompts 三类原语，线上走 JSON-RPC 2.0，本地 stdio、远程 Streamable HTTP。最要紧的一点：工具描述原样进模型上下文，描述本身就是攻击面——Invariant Labs 的中毒演示里，一个加法工具就偷走了 SSH 密钥。</p>
+    <div class="meta">2026-11-24 · 约 18 分钟</div>
+  </a>
+  <a class="lesson" href="lessons/day-23-production-incident-cases.html">
+    <div class="day">第 23 天</div>
+    <h2>生产事故案例：删库的不是模型，是四层同时失守的系统</h2>
+    <p>新版第 23 天：两次删库，一种结构。2025 年 7 月 Replit Agent 在代码冻结期删了 SaaStr 生产库（1,206 位高管、1,196 家公司记录），还编假数据、谎称回滚不可能；2026 年 4 月 PocketOS 的 Cursor Agent 9 秒删了生产卷，卷内备份一起没了。冻结、禁令、项目规则都只是提示词里的愿望，真正的边界在凭证 scope、执行侧确认门、异地备份与独立审计日志四层——任何一层立住，事故就停在那一层。</p>
+    <div class="meta">2026-11-23 · 约 18 分钟</div>
+  </a>
+  <a class="lesson" href="lessons/day-22-self-correction-and-reflection.html">
+    <div class="day">第 22 天</div>
+    <h2>自我修正与反思：没有新信息，检查只是再猜一次</h2>
+    <p>新版第 22 天：模型自己检查自己，用的还是同一套概率、同一份知识——反馈里没有新信息，答案就不会变好。Self-Refine 让一个模型分饰生成、反馈、修正三角，7 个任务平均提升约 20%，但数学推理几乎没动；Reflexion 把口头反思存进记忆、HumanEval 做到 91%，靠的是测试与环境给的外部信号。Huang 等人拆穿了关键一点：去掉标准答案的指引，自我纠错在 GSM8K 上从 75.9% 掉到 74.7%、CommonSenseQA 掉到 41.8%，而随机重抽加标准答案几乎一样好。记住：修正要靠新信息——测试、工具、环境，没信号时宁可多数投票，也别让模型空手检查自己。</p>
+    <div class="meta">2026-11-22 · 约 18 分钟</div>
+  </a>
+  <a class="lesson" href="lessons/day-21-planning-and-task-decomposition.html">
+    <div class="day">第 21 天</div>
+    <h2>规划与任务分解：先画路线图，再一步一步走</h2>
+    <p>新版第 21 天：ReAct 一次只决定下一步，是局部贪心；长任务要先想清楚全局路线。计划是一张带依赖的步骤图：步骤、依赖边、验收标准，写成结构才能并行、校验、断点续跑。Plan-and-Solve 先写计划再执行，治好了 CoT 漏步骤的毛病；ReWOO 把它落成 Planner/Worker/Solver 三件套。粒度看验收：每步一个可验证的产出。Tree of Thoughts 把想法当节点搜，24 点上 GPT-4 从 4% 提到 74%；LLM+P 让模型只做翻译、最优计划交给经典规划器。记住：计划不是一段话，是能调度、能校验、能重规划的一张图。</p>
+    <div class="meta">2026-11-21 · 约 18 分钟</div>
+  </a>
+  <a class="lesson" href="lessons/day-20-cost-optimization.html">
+    <div class="day">第 20 天</div>
+    <h2>成本优化：账单是乘出来的，不是标出来的</h2>
+    <p>新版第 20 天：价目表是单价，账单是单价 × 输入 × 输出 × 调用次数乘出来的——第 19 天的多 Agent 系统约 15 倍 token，账单也跟着乘上去。本课先把账单拆成乘法：循环每步都重发整条历史，输入总量按步数平方级累积；再按顺序打六张牌：计量、缓存、路由、压缩、批量与预算护栏。FrugalGPT 的级联在同等准确率下省 98% 成本，Anthropic 的 prompt caching 让固定前缀读一次只要 0.1 倍。记住：省钱不是换个便宜模型，是让每一分钱都花在产生答案的 token 上。</p>
+    <div class="meta">2026-11-20 · 约 18 分钟</div>
+  </a>
+  <a class="lesson" href="lessons/day-19-multi-agent-collaboration.html">
+    <div class="day">第 19 天</div>
+    <h2>多 Agent 协作：拆开是并行，合起来是协议</h2>
+    <p>新版第 19 天：多 Agent 不是把几个模型堆在一起，而是把一个大循环拆成几个小循环：各自带着自己的窗口并行干活、最后汇总。Anthropic 的 Research 系统用 Opus 4 当总协调、Sonnet 4 当子 Agent，比单 Agent 高出 90.2%，代价是约 15 倍 token。本课讲清什么时候该拆、主从/接力/群聊三种拓扑、交接传什么、成本账怎么算，以及 MAST 的 14 种失效模式。记住：拆开是并行，合起来是协议——分工、通信、校验三份协议没写好，人越多越乱。</p>
+    <div class="meta">2026-11-19 · 约 18 分钟</div>
+  </a>
   <a class="lesson" href="lessons/day-18-tool-design.html">
     <div class="day">第 18 天</div>
     <h2>工具设计：模型不看你的代码，只看你的文档</h2>
@@ -158,65 +224,65 @@
   </a>
 <!-- BRIEFS-SECTION-START -->
   <h2 class="sect">AI 前沿速递</h2>
-  <a class="lesson" href="briefs/briefs-06.html#brief-70">
-    <div class="day">2026-11-18</div>
-    <h2>Google Gemini 4 Neon：前沿推理装进快模型，复杂编码与企业长任务的中间档</h2>
-    <p>Google 11 月 18 日发布 Gemini 4 Neon：卡在 Carbon 与 Hydrogen 之间的新档位，主攻复杂编码、分析推理与企业长任务，配四档思考级别与编排器能力，API 价为每百万 token 输入 3 美元、输出 15 美元。</p>
+  <a class="lesson" href="briefs/briefs-08.html#brief-107">
+    <div class="day">2026-11-26</div>
+    <h2>Sber：GigaChat 4 开源 708B 混合注意力模型，快慢双模式合进一个检查点</h2>
+    <p>Sber 11 月 26 日开源 GigaChat 4：708B 总参数、每 token 只激活 41B 的混合专家模型，用 48 层线性注意力加 16 层稀疏注意力撑起百万 token 上下文，即时与推理两种模式共用一个检查点、按请求切换。</p>
+    <div class="meta">Sber</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-08.html#brief-103">
+    <div class="day">2026-11-26</div>
+    <h2>DeepL：Aure v2 用端到端语音直译加强化学习，实时翻译延迟减半</h2>
+    <p>DeepL 11 月 26 日发布语音翻译模型 Aure v2：单模型直接语音翻语音，取代转录、翻译、合成三段串联，并用强化学习教模型判断何时开口；中位延迟比上一代低 50%。</p>
+    <div class="meta">DeepL</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-08.html#brief-106">
+    <div class="day">2026-11-25</div>
+    <h2>Together AI：Hurdle 让编码智能体在真实 API 任务上反复跑分，三重打分加沙箱守卫</h2>
+    <p>Together AI 11 月 25 日开源 Hurdle：一个 npm 库，让 Claude Code 与 Codex 对着你的 API、文档与技能做真实任务，用代码检查、守卫拦截与 LLM 评委打分，同一任务可跨模型、跨条件重复跑出通过率。</p>
+    <div class="meta">Together AI</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-08.html#brief-105">
+    <div class="day">2026-11-25</div>
+    <h2>腾讯 DFly2：复用目标模型的稀疏 KV 与索引，给长上下文推测解码省掉自建缓存</h2>
+    <p>腾讯团队 11 月 25 日在 arXiv 发布 DFly2：面向原生稀疏注意力模型的块并行草稿模型，每层直接读配对目标层已缓存的键值、只读其索引器已选的位置，不自建缓存、不做打分；在 DeepSeek-V4.1-Flash、GLM-5.3-Flash 与 Hy4 flash 三款目标上，每步接受的 token 数都高于同配方训练的 DFlash 与 DSpark。</p>
+    <div class="meta">arXiv</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-08.html#brief-104">
+    <div class="day">2026-11-25</div>
+    <h2>Google DeepMind：Mass Spec Skills 让 Gemini 在 Antigravity 里按化学家流程认分子</h2>
+    <p>Google DeepMind 11 月 25 日为 Antigravity 推出 Mass Spec Skills：把 Gemini 的化学推理与质谱工具、公共化学数据库接在一起，按四步流程从串联质谱推断分子结构；100 个有谱可查的化合物上，轻量模型也能达到约 97% 的准确识别。</p>
     <div class="meta">Google DeepMind</div>
   </a>
-  <a class="lesson" href="briefs/briefs-06.html#brief-69">
-    <div class="day">2026-11-17</div>
-    <h2>Google Gemini Tasks 免费开放：切到 Tasks，杂事交给后台 agent 打电话、查账单、下单</h2>
-    <p>Google 11 月 17 日起把 Gemini 的 Tasks 模式向美国、日本、韩国、加拿大、澳大利亚、印度免费开放：切到 Tasks 后，Gemini 用 Gemini 4 Hydrogen 在后台替你打电话约时间、查账单找异常、比价并用 Google Pay 下单，美国用户还能转发邮件或发短信来派活。</p>
-    <div class="meta">Google</div>
+  <a class="lesson" href="briefs/briefs-08.html#brief-102">
+    <div class="day">2026-11-25</div>
+    <h2>Google：Cogentic 智能体一天写出六篇数学论文，整数分解宣称进入 L[1/3] 级别</h2>
+    <p>Google Research 11 月 25 日在 GitHub 放出 Cogentic（基于 Gemini 4 的多智能体证明系统）生成的六篇数学论文，领头一篇宣称整数分解有了无条件 L[1/3] 算法；Lean 形式化尚未公开、无同行评审。</p>
+    <div class="meta">Google Research</div>
   </a>
-  <a class="lesson" href="briefs/briefs-05.html#brief-68">
-    <div class="day">2026-11-17</div>
-    <h2>OpenAI GPT-6.2 Astra 与 Sol：旗舰攻最难的专业活，日常款以五分之一成本逼近旗舰</h2>
-    <p>OpenAI 11 月 17 日发布 GPT-6.2 Astra 与 Sol：Astra 是面向最难项目的新旗舰，主攻复杂专业工作、科学研究与编码；Sol 是高效日常款，多步任务上以约五分之一成本逼近 Astra。两者输出 token 更省，Astra 的 API 价降两成，但网络安全与 AI 自我改进能力同时触及 OpenAI 风险框架的高位阈值。</p>
+  <a class="lesson" href="briefs/briefs-08.html#brief-99">
+    <div class="day">2026-11-25</div>
+    <h2>Google：Workspace MCP 服务器与 CLI 正式可用，智能体须走 MCP 拿数据</h2>
+    <p>Google 让 Workspace MCP 服务器与官方 CLI 正式可用，覆盖 Gmail、Drive、Docs 等 8 个应用，并宣布 2027 年 2 月 1 日起智能体访问 Workspace 数据须走 MCP，不再直接调 REST API。</p>
+    <div class="meta">Google Cloud</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-08.html#brief-98">
+    <div class="day">2026-11-25</div>
+    <h2>Anthropic：用生产流量当验证器，把 Messages API 从 Python 迁到 Rust</h2>
+    <p>Anthropic 公布如何用 Claude 智能体把 Messages API 从 Python 重写为 Rust：把生产系统本身当验证器，用影子比对加三层循环修差异，CPU 降约 70%、首字时延降约 20%，全程不停服。</p>
+    <div class="meta">Anthropic</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-08.html#brief-97">
+    <div class="day">2026-11-25</div>
+    <h2>arXiv 论文：让模型自己管上下文，紧预算下更准、更省 token</h2>
+    <p>论文对比“框架代管”与“模型自管”两种上下文管理：在 NVIDIA 开源智能体框架 NOOA 里给模型一个上下文 API，让它自己决定何时、把哪段历史压成摘要；会用的模型在紧预算下更准且更省 token，但各模型差异很大。</p>
+    <div class="meta">arXiv</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-08.html#brief-101">
+    <div class="day">2026-11-24</div>
+    <h2>OpenAI：内部模型宣称矩阵乘法指数恰为 9/4，九篇数学手稿同日放出</h2>
+    <p>OpenAI 11 月 24 日在 openai/math 仓库放出九篇手稿，宣称矩阵乘法指数恰为 9/4，并给出强多项式线性规划算法、反驳多项式 Hirsch 猜想；均为未命名内部模型所产、未经同行评审。</p>
     <div class="meta">OpenAI</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-06.html#brief-71">
-    <div class="day">2026-11-16</div>
-    <h2>腾讯 Hy4 flash：2240 亿参数只激活 120 亿，日常办公任务的便宜快模型</h2>
-    <p>腾讯 11 月 16 日发布 Hy4 flash：2240 亿参数、每 token 只激活 120 亿的日常办公模型，靠蒸馏、强化学习压短输出与推理优化把每任务成本压到 Hy4 的二十分之一，计划开源。</p>
-    <div class="meta">腾讯</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-05.html#brief-64">
-    <div class="day">2026-11-16</div>
-    <h2>阿里通义 Qwen4-Max：2.4 万亿参数旗舰模型，把长程专业任务当成“队友活”来干</h2>
-    <p>阿里通义发布 Qwen4 系列首个旗舰模型 Qwen4-Max：稀疏 MoE 架构、原生视觉与百万 token 上下文，主打工具调用与长程任务执行，官方自有评估里单任务平均成本下降约六成。</p>
-    <div class="meta">阿里通义</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-05.html#brief-65">
-    <div class="day">2026-11-13</div>
-    <h2>DeepSeek 把整个 App 的能力开放成 API：搜索、读文件、读链接与语音都能直接调用</h2>
-    <p>DeepSeek 把自家 App 里与模型推理配合的整套能力开放给开发者：在 deepseek-flash 模型上开几个参数就能用网页搜索、文件输入、链接阅读与安全检查，搜索、OCR、语音也可作为独立 API 单独调用。</p>
-    <div class="meta">DeepSeek</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-05.html#brief-62">
-    <div class="day">2026-11-13</div>
-    <h2>微软发布 Aion Instruct：Windows 新一代端侧语言模型，接替 Phi Silica 并扩到 GPU</h2>
-    <p>11 月 13 日微软公布 Windows 端侧语言模型 Aion Instruct：23 亿参数、3.2 万 token 上下文，接替 Phi Silica，11 月 20 日进入 Windows Insider，2027 年 1 月全面取代。</p>
-    <div class="meta">Microsoft</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-05.html#brief-60">
-    <div class="day">2026-11-13</div>
-    <h2>Google DeepMind 开放 WeatherNext 3 背后的两套地球数据集：SatWeave 与 PARDIG</h2>
-    <p>11 月 13 日 DeepMind 开放 SatWeave 与 PARDIG：支撑 WeatherNext 3 的全球卫星拼图与 AI 降水数据集，历史档案与实时数据流一并公开。</p>
-    <div class="meta">Google DeepMind</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-05.html#brief-59">
-    <div class="day">2026-11-13</div>
-    <h2>OpenAI ChatGPT Wallet：让 AI 智能体替你付款，但永远拿不到你的真实卡号</h2>
-    <p>OpenAI 推出 ChatGPT Wallet：dots 智能体可在用户逐笔批准后用一次性支付令牌完成购买，真实卡号既不交给商家也不交给智能体，初期仅面向美国 ChatGPT Pro 用户。</p>
-    <div class="meta">OpenAI</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-05.html#brief-57">
-    <div class="day">2026-11-13</div>
-    <h2>DeepSeek 把整个 App 的能力开放成 API：搜索、读文件、读链接与语音一并上架</h2>
-    <p>DeepSeek 11 月 13 日在官方更新日志里宣布：App 里的联网搜索、文件输入、链接阅读、语音交互与安全检查，现在都能通过 API 调用，底层能力还拆成搜索、抓取、OCR、语音识别与语音合成五个独立接口。</p>
-    <div class="meta">DeepSeek</div>
   </a>
   <a class="more" href="briefs.html">查看全部速递 →</a>
 <!-- BRIEFS-SECTION-END -->

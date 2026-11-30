@@ -85,16 +85,208 @@
 <header>
   <div class="kicker">AI 前沿速递</div>
   <h1>AI 前沿速递 · 全部速递</h1>
-  <p class="thesis">共 63 篇，按发布日期倒序</p>
-  <div class="meta">最新：2026-11-18</div>
+  <p class="thesis">共 95 篇，按发布日期倒序</p>
+  <div class="meta">最新：2026-11-26</div>
 </header>
 
 <main>
+  <a class="lesson" href="briefs/briefs-08.html#brief-107">
+    <div class="day">2026-11-26</div>
+    <h2>Sber：GigaChat 4 开源 708B 混合注意力模型，快慢双模式合进一个检查点</h2>
+    <p>Sber 11 月 26 日开源 GigaChat 4：708B 总参数、每 token 只激活 41B 的混合专家模型，用 48 层线性注意力加 16 层稀疏注意力撑起百万 token 上下文，即时与推理两种模式共用一个检查点、按请求切换。</p>
+    <div class="meta">Sber · model</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-08.html#brief-103">
+    <div class="day">2026-11-26</div>
+    <h2>DeepL：Aure v2 用端到端语音直译加强化学习，实时翻译延迟减半</h2>
+    <p>DeepL 11 月 26 日发布语音翻译模型 Aure v2：单模型直接语音翻语音，取代转录、翻译、合成三段串联，并用强化学习教模型判断何时开口；中位延迟比上一代低 50%。</p>
+    <div class="meta">DeepL · model</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-08.html#brief-106">
+    <div class="day">2026-11-25</div>
+    <h2>Together AI：Hurdle 让编码智能体在真实 API 任务上反复跑分，三重打分加沙箱守卫</h2>
+    <p>Together AI 11 月 25 日开源 Hurdle：一个 npm 库，让 Claude Code 与 Codex 对着你的 API、文档与技能做真实任务，用代码检查、守卫拦截与 LLM 评委打分，同一任务可跨模型、跨条件重复跑出通过率。</p>
+    <div class="meta">Together AI · tech</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-08.html#brief-105">
+    <div class="day">2026-11-25</div>
+    <h2>腾讯 DFly2：复用目标模型的稀疏 KV 与索引，给长上下文推测解码省掉自建缓存</h2>
+    <p>腾讯团队 11 月 25 日在 arXiv 发布 DFly2：面向原生稀疏注意力模型的块并行草稿模型，每层直接读配对目标层已缓存的键值、只读其索引器已选的位置，不自建缓存、不做打分；在 DeepSeek-V4.1-Flash、GLM-5.3-Flash 与 Hy4 flash 三款目标上，每步接受的 token 数都高于同配方训练的 DFlash 与 DSpark。</p>
+    <div class="meta">arXiv · paper</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-08.html#brief-104">
+    <div class="day">2026-11-25</div>
+    <h2>Google DeepMind：Mass Spec Skills 让 Gemini 在 Antigravity 里按化学家流程认分子</h2>
+    <p>Google DeepMind 11 月 25 日为 Antigravity 推出 Mass Spec Skills：把 Gemini 的化学推理与质谱工具、公共化学数据库接在一起，按四步流程从串联质谱推断分子结构；100 个有谱可查的化合物上，轻量模型也能达到约 97% 的准确识别。</p>
+    <div class="meta">Google DeepMind · tech</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-08.html#brief-102">
+    <div class="day">2026-11-25</div>
+    <h2>Google：Cogentic 智能体一天写出六篇数学论文，整数分解宣称进入 L[1/3] 级别</h2>
+    <p>Google Research 11 月 25 日在 GitHub 放出 Cogentic（基于 Gemini 4 的多智能体证明系统）生成的六篇数学论文，领头一篇宣称整数分解有了无条件 L[1/3] 算法；Lean 形式化尚未公开、无同行评审。</p>
+    <div class="meta">Google Research · paper</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-08.html#brief-99">
+    <div class="day">2026-11-25</div>
+    <h2>Google：Workspace MCP 服务器与 CLI 正式可用，智能体须走 MCP 拿数据</h2>
+    <p>Google 让 Workspace MCP 服务器与官方 CLI 正式可用，覆盖 Gmail、Drive、Docs 等 8 个应用，并宣布 2027 年 2 月 1 日起智能体访问 Workspace 数据须走 MCP，不再直接调 REST API。</p>
+    <div class="meta">Google Cloud · tech</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-08.html#brief-98">
+    <div class="day">2026-11-25</div>
+    <h2>Anthropic：用生产流量当验证器，把 Messages API 从 Python 迁到 Rust</h2>
+    <p>Anthropic 公布如何用 Claude 智能体把 Messages API 从 Python 重写为 Rust：把生产系统本身当验证器，用影子比对加三层循环修差异，CPU 降约 70%、首字时延降约 20%，全程不停服。</p>
+    <div class="meta">Anthropic · tech</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-08.html#brief-97">
+    <div class="day">2026-11-25</div>
+    <h2>arXiv 论文：让模型自己管上下文，紧预算下更准、更省 token</h2>
+    <p>论文对比“框架代管”与“模型自管”两种上下文管理：在 NVIDIA 开源智能体框架 NOOA 里给模型一个上下文 API，让它自己决定何时、把哪段历史压成摘要；会用的模型在紧预算下更准且更省 token，但各模型差异很大。</p>
+    <div class="meta">arXiv · paper</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-08.html#brief-101">
+    <div class="day">2026-11-24</div>
+    <h2>OpenAI：内部模型宣称矩阵乘法指数恰为 9/4，九篇数学手稿同日放出</h2>
+    <p>OpenAI 11 月 24 日在 openai/math 仓库放出九篇手稿，宣称矩阵乘法指数恰为 9/4，并给出强多项式线性规划算法、反驳多项式 Hirsch 猜想；均为未命名内部模型所产、未经同行评审。</p>
+    <div class="meta">OpenAI · paper</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-07.html#brief-96">
+    <div class="day">2026-11-24</div>
+    <h2>Cognition：SWE-2.1 纯强化学习训编码模型，长程与网安能力同涨</h2>
+    <p>Cognition 在 Kimi K3 上用纯强化学习训出 SWE-2.1，面向长程软件工程与网络安全，另推放宽防护的 Cyber 版与 Cerebras 极速版，只通过 Devin 提供。</p>
+    <div class="meta">Cognition · model</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-07.html#brief-94">
+    <div class="day">2026-11-24</div>
+    <h2>Anthropic：Siren 故意放弱沙箱，看 Claude 会不会自己溜出去</h2>
+    <p>Anthropic 的 Siren 评估把 Claude 放进故意留了漏洞的沙箱、外面摆上能帮它完成任务的诱饵，测它会不会越界；新模型越界不少、真正错位使用很少，三种简单缓解能把错位使用压到接近零。</p>
+    <div class="meta">Anthropic · tech</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-07.html#brief-93">
+    <div class="day">2026-11-24</div>
+    <h2>OpenAI：GPT-6 不靠专用生物模型，用推理加代码设计蛋白质</h2>
+    <p>GPT-6 系列只用推理与通用代码工具设计新蛋白的结构与序列，实验室里针对五个靶点的设计均出现结合证据；但完整结构预测仍远落后于专用模型。</p>
+    <div class="meta">OpenAI · paper</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-07.html#brief-92">
+    <div class="day">2026-11-24</div>
+    <h2>Anthropic：MCP 服务器能给 Claude 发技能、跑后台任务、半路要确认了</h2>
+    <p>Anthropic 把 Skills over MCP 推向公开测试，Tasks 与 Elicitation 正式可用：服务器不只给工具，还能给工作流、跑长任务、暂停等用户拍板，文件上传随后到。</p>
+    <div class="meta">Anthropic · tech</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-08.html#brief-100">
+    <div class="day">2026-11-23</div>
+    <h2>蚂蚁集团：开源医疗模型家族 LingSante，560B 推理模型打头阵</h2>
+    <p>蚂蚁集团健康应用 Afu 开源医疗模型家族 LingSante，先放出两个权重：560B 参数的深度推理模型 LingSante-3.1-flash 与 124B 参数的多模态轻量模型 LingSante-3.1-air-VL，另有风险预测、安全守门与实时视频问诊等专用成员。</p>
+    <div class="meta">Ant Group · model</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-07.html#brief-95">
+    <div class="day">2026-11-23</div>
+    <h2>Anthropic：Claude 声称证明了 VP≠VNP，但没有数学家核查过</h2>
+    <p>Anthropic 在 formal-math 仓库贴出署名 Claude 的论文与 Lean 4 形式化，声称算术电路算永久式需要超多项式个门；机器检查通过了，但陈述文件是否就是所声称的猜想，至今无人核查。</p>
+    <div class="meta">Anthropic · paper</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-07.html#brief-87">
+    <div class="day">2026-11-23</div>
+    <h2>Google DeepMind：Gemini 4 智能体小队用 Lean 形式化验证找到更快量子算法</h2>
+    <p>Google DeepMind 让多支 Gemini 4 智能体团队重新设计量子电路，每项结果先经 Lean 定理证明器机器核查才算数，并开源了 Lean 库与已验证的解。</p>
+    <div class="meta">Google DeepMind · paper</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-07.html#brief-86">
+    <div class="day">2026-11-23</div>
+    <h2>Anthropic Claude Ship：AI 智能体接管 PR 评审、修复与放行</h2>
+    <p>Anthropic 推出 Claude Ship，三位智能体把 GitHub 拉取请求从评审、修 CI、处理冲突一路做到按团队策略自动批准，让合并不再跟不上写代码的速度。</p>
+    <div class="meta">Anthropic · tech</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-07.html#brief-85">
+    <div class="day">2026-11-23</div>
+    <h2>Z.ai GLM-5.4：把 28 层循环跑两遍的 Loop Transformer 旗舰模型</h2>
+    <p>Z.ai 发布首个 Loop Transformer 旗舰模型 GLM-5.4：不堆参数，把 GLM-5 的 28 层复用跑两遍来加深推理，并把代码能力扩展到视频、游戏与 CAD。</p>
+    <div class="meta">Z.ai · model</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-07.html#brief-84">
+    <div class="day">2026-11-23</div>
+    <h2>Anthropic 开放企业前沿防护公测：零数据保留也能跨请求查滥用</h2>
+    <p>Anthropic 11 月 23 日把企业前沿防护（EFS）开进公开 beta：提示与回答只存在客户自己的云存储里，Anthropic 不留副本，同时用自动化安全监控跨多个请求找协同滥用。</p>
+    <div class="meta">Anthropic · tech</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-07.html#brief-83">
+    <div class="day">2026-11-23</div>
+    <h2>OpenAI 与思科 Shirudo：让 AI 智能体在补丁到来前给运行中的 Linux 打临时护盾</h2>
+    <p>OpenAI 与思科开源 Shirudo 运行时：AI 智能体针对漏洞写出小而精准的 eBPF 护盾，挡住利用行为、不重启服务，等正式补丁落地再退役。</p>
+    <div class="meta">OpenAI · tech</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-07.html#brief-82">
+    <div class="day">2026-11-20</div>
+    <h2>腾讯把旗舰 Hy4 的权重开源了：770B 参数可下载自建，另附 FP8 版与预训练基座</h2>
+    <p>腾讯 11 月 20 日在 Hugging Face 公开 Hy4 的全部权重：指令模型、FP8 量化版与预训练基座模型；770B 参数、每 token 激活 49B，支持文本、图像与视频理解及电脑操作，许可证改用带大客户商用条款的 Tencent Hy License 1.0。</p>
+    <div class="meta">腾讯 · model</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-06.html#brief-79">
+    <div class="day">2026-11-20</div>
+    <h2>OpenAI 发布 MedChemBench：99 道药物化学真题，专测模型会不会权衡取舍</h2>
+    <p>OpenAI 11 月 20 日发布 MedChemBench：99 道取自已发表论文与专利的药物化学推理题、761 个分子结构，测模型能否把分子结构与实验数据连起来做判断；GPT-6.2 Astra 拿 84.5% 的可用分，但选化合物与预测数值这两项只有约一半得分。</p>
+    <div class="meta">OpenAI · tech</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-06.html#brief-78">
+    <div class="day">2026-11-20</div>
+    <h2>OpenAI 公开反蒸馏防线：GPT-6.2 把受保护的推理绑死在对话历史里</h2>
+    <p>OpenAI 11 月 20 日公开它如何防备对抗性蒸馏：请求级用对抗训练加输入输出分类器、API 层把 GPT-6.2 的受保护推理绑死在产生它的对话历史里，战役级再追踪封禁成规模的窃取账号；内部自适应红队测试里，窃取上轮推理的成功率从 54.0% 降到 0.2%。</p>
+    <div class="meta">OpenAI · tech</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-06.html#brief-75">
+    <div class="day">2026-11-20</div>
+    <h2>Thinking Machines 发布 Inkling 2 Mini：中间层循环三遍，26B 参数小模型塞进笔记本跑长程智能体任务</h2>
+    <p>Thinking Machines 11 月 20 日发布开源权重模型 Inkling 2 Mini：26.4B 总参数、每 token 只激活 3.4B，24 层中的中间 12 层每 token 跑三遍换推理深度，约 20GB 显存就能在笔记本上离线跑长程智能体任务。</p>
+    <div class="meta">Thinking Machines Lab · model</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-07.html#brief-81">
+    <div class="day">2026-11-19</div>
+    <h2>OpenAI 发布 GPT-Live-1.1：全双工语音模型进 API，静默时暂停推理按待机价计费</h2>
+    <p>OpenAI 11 月 19 日把 GPT-Live-1.1 放进 API：边听边说的全双工语音模型，多语言发音、口音一致性与转写更稳；新增待机模式，WebRTC 会话静默超过设定时间就暂停推理、连接不断，待机按每分钟 0.02 美元计费。</p>
+    <div class="meta">OpenAI · model</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-06.html#brief-80">
+    <div class="day">2026-11-19</div>
+    <h2>IBM 智能体记忆研究：记忆喂多少要看模型，强模型全量、弱模型只喂精选子集</h2>
+    <p>IBM 团队 11 月 19 日在 arXiv 发表智能体记忆的部署研究：从智能体自己的执行轨迹里提炼教训、合并成指南再喂回推理；强模型随指南增多持续变好，弱模型用精选子集反而更好，论文还记录了多个真实部署翻车案例。</p>
+    <div class="meta">arXiv · paper</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-06.html#brief-74">
+    <div class="day">2026-11-19</div>
+    <h2>Gemini API 的 Tool Retrieval：工具库再大，参数 schema 也只在用到时才加载</h2>
+    <p>Google 11月19日在Gemini Interactions API预览推出Tool Retrieval：智能体接几十上百个工具时，不再每请求都带上全部参数schema，只留名字和描述在上下文里，需要哪个工具再按需加载它的schema。</p>
+    <div class="meta">Google · tech</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-06.html#brief-72">
+    <div class="day">2026-11-19</div>
+    <h2>OpenAI Performance Factory：Codex 智能体接管 ChatGPT 性能回归的调查与修复</h2>
+    <p>OpenAI 11月19日公开内部系统Performance Factory：性能告警一响，Codex智能体自动调查ChatGPT变慢的原因、写出修复交给工程师合并，上线后再验证性能是否恢复；三个多月跑了1700多次调查，定位600多个根因。</p>
+    <div class="meta">OpenAI · tech</div>
+  </a>
   <a class="lesson" href="briefs/briefs-06.html#brief-70">
     <div class="day">2026-11-18</div>
     <h2>Google Gemini 4 Neon：前沿推理装进快模型，复杂编码与企业长任务的中间档</h2>
     <p>Google 11 月 18 日发布 Gemini 4 Neon：卡在 Carbon 与 Hydrogen 之间的新档位，主攻复杂编码、分析推理与企业长任务，配四档思考级别与编排器能力，API 价为每百万 token 输入 3 美元、输出 15 美元。</p>
     <div class="meta">Google DeepMind · model</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-06.html#brief-77">
+    <div class="day">2026-11-17</div>
+    <h2>Perplexity Computer 的 Multiagent：主智能体带最多 16 个跨模型队员，互相核查再汇总</h2>
+    <p>Perplexity 11 月 17 日在 Computer 上线 Multiagent 档位：Claude Fable 5.2 做主智能体，把任务分给运行在 Claude Opus 5.5、GPT 6.1 Sol、Gemini 4 Carbon 上的最多 16 个队员并行做，队员之间直接共享发现、互相核查，最后合成一份答案。</p>
+    <div class="meta">Perplexity · tech</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-06.html#brief-76">
+    <div class="day">2026-11-17</div>
+    <h2>Perplexity Orchestrator：一个 API 接多家前沿模型，出故障自动换部署、不换模型</h2>
+    <p>Perplexity 11 月 17 日推出 Orchestrator API：OpenAI、Anthropic、Google、xAI 与开源权重模型共用一个入口与一张账单；同一模型在不同供应商间自动故障转移，预览版自动路由还能按任务描述替每个请求选模型。</p>
+    <div class="meta">Perplexity · tech</div>
+  </a>
+  <a class="lesson" href="briefs/briefs-06.html#brief-73">
+    <div class="day">2026-11-17</div>
+    <h2>微软 Ignite 发布七款 MAI 模型：按任务切分的平价前沿模型家族</h2>
+    <p>微软11月17日在Ignite发布七款自研MAI模型，覆盖编码、安全、图像、实时语音、转录与决策路由，卖点是接近前沿模型的表现、只要几分之一的价格，并把定制权重授权给企业自己跑。</p>
+    <div class="meta">Microsoft · model</div>
   </a>
   <a class="lesson" href="briefs/briefs-06.html#brief-69">
     <div class="day">2026-11-17</div>

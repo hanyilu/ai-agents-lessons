@@ -1,11 +1,299 @@
 [
   {
+    "id": 107,
+    "file": "briefs-08.html",
+    "anchor": "brief-107",
+    "title": "Sber：GigaChat 4 开源 708B 混合注意力模型，快慢双模式合进一个检查点",
+    "date": "2026-11-26",
+    "source": "Sber",
+    "kind": "model"
+  },
+  {
+    "id": 103,
+    "file": "briefs-08.html",
+    "anchor": "brief-103",
+    "title": "DeepL：Aure v2 用端到端语音直译加强化学习，实时翻译延迟减半",
+    "date": "2026-11-26",
+    "source": "DeepL",
+    "kind": "model"
+  },
+  {
+    "id": 106,
+    "file": "briefs-08.html",
+    "anchor": "brief-106",
+    "title": "Together AI：Hurdle 让编码智能体在真实 API 任务上反复跑分，三重打分加沙箱守卫",
+    "date": "2026-11-25",
+    "source": "Together AI",
+    "kind": "tech"
+  },
+  {
+    "id": 105,
+    "file": "briefs-08.html",
+    "anchor": "brief-105",
+    "title": "腾讯 DFly2：复用目标模型的稀疏 KV 与索引，给长上下文推测解码省掉自建缓存",
+    "date": "2026-11-25",
+    "source": "arXiv",
+    "kind": "paper"
+  },
+  {
+    "id": 104,
+    "file": "briefs-08.html",
+    "anchor": "brief-104",
+    "title": "Google DeepMind：Mass Spec Skills 让 Gemini 在 Antigravity 里按化学家流程认分子",
+    "date": "2026-11-25",
+    "source": "Google DeepMind",
+    "kind": "tech"
+  },
+  {
+    "id": 102,
+    "file": "briefs-08.html",
+    "anchor": "brief-102",
+    "title": "Google：Cogentic 智能体一天写出六篇数学论文，整数分解宣称进入 L[1/3] 级别",
+    "date": "2026-11-25",
+    "source": "Google Research",
+    "kind": "paper"
+  },
+  {
+    "id": 99,
+    "file": "briefs-08.html",
+    "anchor": "brief-99",
+    "title": "Google：Workspace MCP 服务器与 CLI 正式可用，智能体须走 MCP 拿数据",
+    "date": "2026-11-25",
+    "source": "Google Cloud",
+    "kind": "tech"
+  },
+  {
+    "id": 98,
+    "file": "briefs-08.html",
+    "anchor": "brief-98",
+    "title": "Anthropic：用生产流量当验证器，把 Messages API 从 Python 迁到 Rust",
+    "date": "2026-11-25",
+    "source": "Anthropic",
+    "kind": "tech"
+  },
+  {
+    "id": 97,
+    "file": "briefs-08.html",
+    "anchor": "brief-97",
+    "title": "arXiv 论文：让模型自己管上下文，紧预算下更准、更省 token",
+    "date": "2026-11-25",
+    "source": "arXiv",
+    "kind": "paper"
+  },
+  {
+    "id": 101,
+    "file": "briefs-08.html",
+    "anchor": "brief-101",
+    "title": "OpenAI：内部模型宣称矩阵乘法指数恰为 9/4，九篇数学手稿同日放出",
+    "date": "2026-11-24",
+    "source": "OpenAI",
+    "kind": "paper"
+  },
+  {
+    "id": 96,
+    "file": "briefs-07.html",
+    "anchor": "brief-96",
+    "title": "Cognition：SWE-2.1 纯强化学习训编码模型，长程与网安能力同涨",
+    "date": "2026-11-24",
+    "source": "Cognition",
+    "kind": "model"
+  },
+  {
+    "id": 94,
+    "file": "briefs-07.html",
+    "anchor": "brief-94",
+    "title": "Anthropic：Siren 故意放弱沙箱，看 Claude 会不会自己溜出去",
+    "date": "2026-11-24",
+    "source": "Anthropic",
+    "kind": "tech"
+  },
+  {
+    "id": 93,
+    "file": "briefs-07.html",
+    "anchor": "brief-93",
+    "title": "OpenAI：GPT-6 不靠专用生物模型，用推理加代码设计蛋白质",
+    "date": "2026-11-24",
+    "source": "OpenAI",
+    "kind": "paper"
+  },
+  {
+    "id": 92,
+    "file": "briefs-07.html",
+    "anchor": "brief-92",
+    "title": "Anthropic：MCP 服务器能给 Claude 发技能、跑后台任务、半路要确认了",
+    "date": "2026-11-24",
+    "source": "Anthropic",
+    "kind": "tech"
+  },
+  {
+    "id": 100,
+    "file": "briefs-08.html",
+    "anchor": "brief-100",
+    "title": "蚂蚁集团：开源医疗模型家族 LingSante，560B 推理模型打头阵",
+    "date": "2026-11-23",
+    "source": "Ant Group",
+    "kind": "model"
+  },
+  {
+    "id": 95,
+    "file": "briefs-07.html",
+    "anchor": "brief-95",
+    "title": "Anthropic：Claude 声称证明了 VP≠VNP，但没有数学家核查过",
+    "date": "2026-11-23",
+    "source": "Anthropic",
+    "kind": "paper"
+  },
+  {
+    "id": 87,
+    "file": "briefs-07.html",
+    "anchor": "brief-87",
+    "title": "Google DeepMind：Gemini 4 智能体小队用 Lean 形式化验证找到更快量子算法",
+    "date": "2026-11-23",
+    "source": "Google DeepMind",
+    "kind": "paper"
+  },
+  {
+    "id": 86,
+    "file": "briefs-07.html",
+    "anchor": "brief-86",
+    "title": "Anthropic Claude Ship：AI 智能体接管 PR 评审、修复与放行",
+    "date": "2026-11-23",
+    "source": "Anthropic",
+    "kind": "tech"
+  },
+  {
+    "id": 85,
+    "file": "briefs-07.html",
+    "anchor": "brief-85",
+    "title": "Z.ai GLM-5.4：把 28 层循环跑两遍的 Loop Transformer 旗舰模型",
+    "date": "2026-11-23",
+    "source": "Z.ai",
+    "kind": "model"
+  },
+  {
+    "id": 84,
+    "file": "briefs-07.html",
+    "anchor": "brief-84",
+    "title": "Anthropic 开放企业前沿防护公测：零数据保留也能跨请求查滥用",
+    "date": "2026-11-23",
+    "source": "Anthropic",
+    "kind": "tech"
+  },
+  {
+    "id": 83,
+    "file": "briefs-07.html",
+    "anchor": "brief-83",
+    "title": "OpenAI 与思科 Shirudo：让 AI 智能体在补丁到来前给运行中的 Linux 打临时护盾",
+    "date": "2026-11-23",
+    "source": "OpenAI",
+    "kind": "tech"
+  },
+  {
+    "id": 82,
+    "file": "briefs-07.html",
+    "anchor": "brief-82",
+    "title": "腾讯把旗舰 Hy4 的权重开源了：770B 参数可下载自建，另附 FP8 版与预训练基座",
+    "date": "2026-11-20",
+    "source": "腾讯",
+    "kind": "model"
+  },
+  {
+    "id": 79,
+    "file": "briefs-06.html",
+    "anchor": "brief-79",
+    "title": "OpenAI 发布 MedChemBench：99 道药物化学真题，专测模型会不会权衡取舍",
+    "date": "2026-11-20",
+    "source": "OpenAI",
+    "kind": "tech"
+  },
+  {
+    "id": 78,
+    "file": "briefs-06.html",
+    "anchor": "brief-78",
+    "title": "OpenAI 公开反蒸馏防线：GPT-6.2 把受保护的推理绑死在对话历史里",
+    "date": "2026-11-20",
+    "source": "OpenAI",
+    "kind": "tech"
+  },
+  {
+    "id": 75,
+    "file": "briefs-06.html",
+    "anchor": "brief-75",
+    "title": "Thinking Machines 发布 Inkling 2 Mini：中间层循环三遍，26B 参数小模型塞进笔记本跑长程智能体任务",
+    "date": "2026-11-20",
+    "source": "Thinking Machines Lab",
+    "kind": "model"
+  },
+  {
+    "id": 81,
+    "file": "briefs-07.html",
+    "anchor": "brief-81",
+    "title": "OpenAI 发布 GPT-Live-1.1：全双工语音模型进 API，静默时暂停推理按待机价计费",
+    "date": "2026-11-19",
+    "source": "OpenAI",
+    "kind": "model"
+  },
+  {
+    "id": 80,
+    "file": "briefs-06.html",
+    "anchor": "brief-80",
+    "title": "IBM 智能体记忆研究：记忆喂多少要看模型，强模型全量、弱模型只喂精选子集",
+    "date": "2026-11-19",
+    "source": "arXiv",
+    "kind": "paper"
+  },
+  {
+    "id": 74,
+    "file": "briefs-06.html",
+    "anchor": "brief-74",
+    "title": "Gemini API 的 Tool Retrieval：工具库再大，参数 schema 也只在用到时才加载",
+    "date": "2026-11-19",
+    "source": "Google",
+    "kind": "tech"
+  },
+  {
+    "id": 72,
+    "file": "briefs-06.html",
+    "anchor": "brief-72",
+    "title": "OpenAI Performance Factory：Codex 智能体接管 ChatGPT 性能回归的调查与修复",
+    "date": "2026-11-19",
+    "source": "OpenAI",
+    "kind": "tech"
+  },
+  {
     "id": 70,
     "file": "briefs-06.html",
     "anchor": "brief-70",
     "title": "Google Gemini 4 Neon：前沿推理装进快模型，复杂编码与企业长任务的中间档",
     "date": "2026-11-18",
     "source": "Google DeepMind",
+    "kind": "model"
+  },
+  {
+    "id": 77,
+    "file": "briefs-06.html",
+    "anchor": "brief-77",
+    "title": "Perplexity Computer 的 Multiagent：主智能体带最多 16 个跨模型队员，互相核查再汇总",
+    "date": "2026-11-17",
+    "source": "Perplexity",
+    "kind": "tech"
+  },
+  {
+    "id": 76,
+    "file": "briefs-06.html",
+    "anchor": "brief-76",
+    "title": "Perplexity Orchestrator：一个 API 接多家前沿模型，出故障自动换部署、不换模型",
+    "date": "2026-11-17",
+    "source": "Perplexity",
+    "kind": "tech"
+  },
+  {
+    "id": 73,
+    "file": "briefs-06.html",
+    "anchor": "brief-73",
+    "title": "微软 Ignite 发布七款 MAI 模型：按任务切分的平价前沿模型家族",
+    "date": "2026-11-17",
+    "source": "Microsoft",
     "kind": "model"
   },
   {
