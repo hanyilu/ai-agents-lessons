@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenAI 发布 GPT Image 2.6：双模型分工，新增标注编辑、SVG 与 GIF 输出</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>OpenAI 发布 GPT Image 2.6：双模型分工，新增标注编辑、SVG 与 GIF 输出</h1>
+  <p class="thesis">11 月 4 日，OpenAI 上线 GPT Image 2.6：Sunburst 主攻精细视觉、Flare 主攻快速迭代，并通过 Image API 新增复杂度控制、标注引导编辑、SVG 矢量与动画 GIF 输出。</p>
+  <div class="meta">2026-11-04 · OpenAI</div>
+</header>
+
+<main>
+<section class="card brief c4" id="brief-18">
+  <div class="eyebrow">2026-11-04<span class="tag">新模型</span></div>
+  <h2>OpenAI 发布 GPT Image 2.6：双模型分工，新增标注编辑、SVG 与 GIF 输出</h2>
+  <div class="src">来源：<a href="https://developers.openai.com/api/docs/guides/image-generation">OpenAI · Image generation | OpenAI API</a></div>
+  <p>11 月 4 日，OpenAI 上线 GPT Image 2.6：Sunburst 主攻精细视觉、Flare 主攻快速迭代，并通过 Image API 新增复杂度控制、标注引导编辑、SVG 矢量与动画 GIF 输出。</p>
+  <p><b>这是什么：</b>GPT Image 2.6 是 OpenAI 图像生成系列的新版本，通过 API 提供两个模型：Sunburst 面向细节视觉工作，Flare 面向快速迭代；两者都支持复杂度控制、标注引导编辑、SVG 输出与动画 GIF 输出（均走 Image API）。调用方式分两条线：只生成或编辑单张图用 Image API 的 generations 与 edits 端点；要做多轮对话式、可反复编辑的图像体验则用 Responses API 的图像生成工具，支持 previous_response_id 续聊与 action 在生成、编辑之间切换。输出上，尺寸、质量、格式与压缩都可调，质量档位包括 low、medium、high、xhigh、max 与 auto；这是一次面向开发者的图像模型更新，不是只有 ChatGPT 界面里的功能开关。</p>
+  <p><b>为什么重要：</b>它值得学，因为它把图像生成从“写一句提示、等一张图”推进到“可控制的制作流程”。一个模型同时满足快速出草稿与精确改细节本来就互相冲突，拆成 Flare 与 Sunburst 是用产品分工解模型取舍；纯文字提示又指不准改哪里，标注层是把“指哪里”从语言里抽出来、变成一层独立的空间输入；光栅图放大就糊、静图不会动，则分别由 SVG 矢量路径与 GIF 帧序列来解。代价也写在文档的限制里：高复杂度可能更慢、还可能改掉不该改的地方；SVG 与 GIF 都只能走生成接口、有各自的禁用功能；复杂提示仍可能处理长达两分钟，文字排版与跨图一致性也仍是已知短板。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>双模型分工：GPT Image 2.6 不是一个模型，而是两个 API 模型。Sunburst 是精细视觉工作的基础模型，Flare 是更小的快速迭代模型；调用时在 model 字段里直接选 gpt-image-2.6-sunburst 或 gpt-image-2.6-flare。选型的规则写在文档里：对细节、版式、编辑精度要求高就先试 Sunburst，对响应速度要求高就先试 Flare，再用同一组提示、参考图、尺寸与质量设置在自己的工作负载上对比。</li>
+    <li>复杂度控制 complexity：请求里用 complexity 控制模型在渲染前花多少力气做规划，档位是 low、medium、high，不填默认 high；quality 是另一维，控制渲染细节。低复杂度适合换背景、改招牌这类聚焦编辑，高复杂度有助于密集文字、复杂版式与物体间关系；代价是高复杂度可能增加延迟，还可能引入不需要的改动，所以文档要求按任务逐个对比，而不是默认拉满。</li>
+    <li>标注引导编辑 markup：编辑时除原图与文字提示外，再单独传一层透明 PNG 标注层。规则是：标注层只作用于第一张输入图，其余图只作参考；标注层与第一张图经方向校正后必须同宽同高，且必须含透明像素，不能把标注压进原图再上传；提示里既要写清改什么，也要写清保留什么，例如把红圈里的花瓶改色、其余厨房不变、成品里去掉红圈。标注层单张上限约 1677 万像素、50MB，且不能与 mask 或 prompt_rewriter 同用。</li>
+    <li>SVG 矢量输出：生成接口设 output_format 为 svg，适用图标、插画这类需要可编辑路径、形状与颜色的图形。执行顺序是先由图像模型生成一张参考图，再由另一个撰写模型据此产出 SVG，quality 控制的是那张参考图；返回的是 base64 解码后的 UTF-8 XML 静态矢量文档，不含脚本、外部资源与内嵌光栅图。限制同样明确：只能用于生成接口、n 必须为 1，不支持流式、局部图、压缩与 prompt_rewriter，编辑接口也不支持 SVG 输出，SVG 本身也不能作为编辑的光栅输入。</li>
+    <li>动画 GIF 输出：生成接口设 output_format 为 gif，并在提示里描述主体、运动与期望的循环。控制动画的字段是 frame_count（2–64 帧，默认 9）与 frame_duration_ms（每帧 20–2000 毫秒，按 10 毫秒取整，默认 200），size 描述每一帧的尺寸；帧数、帧尺寸与一次请求的动画数量必须装进模型的总像素预算，超了就减少帧数、帧尺寸或 n。返回的是完整动画，解码每条结果的 b64_json 并以 .gif 保存；GIF 同样不支持流式、局部图、自定义压缩与 prompt_rewriter，也只能用于生成接口。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-26.html">← 更新的一篇：Perplexity 推出 Teammates：常驻的 AI 工作伙伴</a>
+  <a href="brief-16.html">更早的一篇：Moonshot 开放 Kimi K3.1 Pro 权重：2.8T 参数的原生多模态智能体模型 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>
