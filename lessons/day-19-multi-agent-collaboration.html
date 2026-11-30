@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 19 天：多 Agent 协作：拆开是并行，合起来是协议</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI AGENTS 深入学习 · 第 19 天</div>
+  <h1>多 Agent 协作：拆开是并行，合起来是协议</h1>
+  <p class="thesis">单个 Agent 的瓶颈是串行与单窗口：任务一长，上下文挤、步骤串行、一步错步步错。多 Agent 是把一个大循环拆成几个小循环，各自带着自己的窗口并行干活、最后汇总——Anthropic 的 Research 系统用这招比单 Agent 高出 90.2%，代价是约 15 倍 token。但人多不是力量：拆开容易，合起来要靠协议——分工、通信、校验三份协议写得够不够像后端接口，决定了协作是加速还是添乱；伯克利的 MAST 研究发现近八成失效不在模型，而在设计、交接与验证。</p>
+  <div class="meta">2026-11-19 · 约 18 分钟</div>
+</header>
+
+<main>
+<section class="card">
+  <div class="eyebrow">01 问题</div>
+  <h2>一个 Agent 的天花板，是上下文和串行</h2>
+  <p>单个 Agent 一次调用只看得到一组 token：任务越长，上下文越挤，中间信息越容易被忽略；步骤只能一步接一步走，前一步错了，后面全跟着错。</p>
+  <p>多 Agent 是把一个大循环拆成几个小循环：多个 LLM 各自带着自己的上下文窗口并行干活，最后再汇总。Anthropic 的定义很直白：多个自主用工具的 Agent 一起工作。</p>
+  <ul>
+    <li>单 Agent 的瓶颈是串行与单窗口，不是模型不够聪明。</li>
+    <li>拆开的收益是并行与隔离：各查各的、互不干扰。</li>
+    <li>拆开的代价是协调：每多一次交接，就多一次失真与账单。</li>
+  </ul>
+</section>
+
+<section class="card c2">
+  <div class="eyebrow">02 何时拆</div>
+  <h2>先问能不能拆：并行度、上下文、工具数</h2>
+  <p>三个拆的信号：任务能拆成互不依赖的几路（比如同时查 500 家公司的董事会成员）；单窗口装不下所有信息；工具太多，一个 Agent 挑不准。</p>
+  <p>两个不拆的信号：各路之间强依赖、必须共享同一份上下文（多数写代码任务就是这样）；任务本身很简单，一个 Agent 几步就能做完。Anthropic 的原话：需要共享上下文或依赖多的领域，现在还不适合多 Agent。</p>
+  <ul>
+    <li>能并行、装不下、工具多 → 拆。</li>
+    <li>强依赖、要共享上下文、任务简单 → 别拆。</li>
+    <li>拆之前先算账：多 Agent 约 15 倍于一次对话的 token。</li>
+  </ul>
+</section>
+
+<section class="card c3">
+  <div class="eyebrow">03 三种拓扑</div>
+  <h2>主从、接力、群聊：三种组织方式</h2>
+  <p>主从式（orchestrator-worker）：一个总协调拆任务、派子 Agent 并行干、最后汇总。Anthropic 的 Research 系统就是这路：Opus 4 当总协调，Sonnet 4 当子 Agent，3–5 个并行跑，复杂查询的研究时间最多缩短 90%。</p>
+  <p>接力式（handoff）：上一个 Agent 把结果与上下文交给下一个，像流水线；群聊式（AutoGen）：Agent 之间直接对话，会话记录本身就是状态与控制流，适合需要反复商量的任务。</p>
+  <ul>
+    <li>主从适合可并行的调研与汇总。</li>
+    <li>接力适合步骤固定的流水线。</li>
+    <li>群聊适合开放讨论，但最难收敛。</li>
+  </ul>
+  <div class="anim"><h3>动画：单 Agent 串行 vs 多 Agent 并行</h3><div class="cap">机制示意，不是真实模型行为：子 Agent 数量与耗时为举例，说明并行与汇总的关系。</div><div class="step"><div class="n">1</div><div><div class="lab">单 Agent</div><div class="txt">单 Agent 只能串行：查完 A 再查 B，四个方向走完要四倍时间。</div><div class="ro">串行：一个一个查</div></div></div><div class="step"><div class="n">2</div><div><div class="lab">总协调</div><div class="txt">总协调先把问题拆成互不依赖的几路，再派子 Agent。</div><div class="ro">先拆，再派</div></div></div><div class="step"><div class="n">3</div><div><div class="lab">并行</div><div class="txt">3 个子 Agent 各带自己的窗口，同时查不同的方向。</div><div class="ro">3 个子 Agent 同时查</div></div></div><div class="step"><div class="n">4</div><div><div class="lab">回传</div><div class="txt">每个子 Agent 只把筛过的结论交回来，不是全文。</div><div class="ro">只回结论，不回全文</div></div></div><div class="step"><div class="n">5</div><div><div class="lab">汇总</div><div class="txt">总协调把几路结论合成最终答案，附上来源。</div><div class="ro">总协调合成最终答案</div></div></div></div>
+</section>
+
+<section class="card c4">
+  <div class="eyebrow">04 通信协议</div>
+  <h2>交接传什么，决定协作会不会失真</h2>
+  <p>模型之间没有共享内存，交接只能靠文本。总协调派任务时要写清四件：目标是什么、输出长什么样、用什么工具与来源、边界在哪。Anthropic 早期只给一句“研究一下芯片短缺”，结果三个子 Agent 查了同一件事。</p>
+  <p>子 Agent 回传的不是全文，是压缩后的结论——Anthropic 叫它“智能过滤器”：各自在自己的窗口里筛一遍，只把最重要的 token 交回总协调。传全文等于把单窗口的毛病又搬回来。</p>
+  <ul>
+    <li>派任务四件套：目标、格式、工具与来源、边界。</li>
+    <li>回传传结论不传全文：子 Agent 是过滤器。</li>
+    <li>每多一层转述，幻觉就多一次放大机会。</li>
+  </ul>
+</section>
+
+<section class="card c5">
+  <div class="eyebrow">05 成本账</div>
+  <h2>90.2% 的提升，是 15 倍 token 买来的</h2>
+  <p>Anthropic 内部评测：Opus 4 当总协调、Sonnet 4 当子 Agent 的多 Agent 系统，比单用 Opus 4 高出 90.2%。但账单也跟着涨：单 Agent 约 4 倍于一次对话的 token，多 Agent 约 15 倍。</p>
+  <p>更关键的是，提升主要来自“花了更多 token”，而不是模型变强了：在 BrowseComp 评测上，token 用量一个因素就解释了 80% 的成绩差异。所以多 Agent 的本质是“用并行把 token 花出去”，值不值看任务价值够不够高。</p>
+  <ul>
+    <li>并行省的是时间，不是钱：研究时间最多缩短 90%。</li>
+    <li>努力要分级：简单事实 1 个 Agent、3–10 次调用；复杂调研才上 10 个以上子 Agent。</li>
+    <li>任务价值不高，15 倍 token 就是浪费。</li>
+  </ul>
+  <div class="anim"><h3>动画：账单：15 倍 token 换 90.2%</h3><div class="cap">机制示意，不是真实模型行为：token 数为举例（按 Anthropic 公布的倍数关系示意），说明成本与收益的关系。</div><div class="step"><div class="n">1</div><div><div class="lab">一次对话</div><div class="txt">一次普通对话约 1000 token，是基准线。</div><div class="ro">约 1000 token</div></div></div><div class="step"><div class="n">2</div><div><div class="lab">单 Agent</div><div class="txt">单 Agent 循环调用工具，约 4 倍于一次对话。</div><div class="ro">约 4 倍</div></div></div><div class="step"><div class="n">3</div><div><div class="lab">多 Agent</div><div class="txt">多 Agent 并行跑多个循环，约 15 倍于一次对话。</div><div class="ro">约 15 倍</div></div></div><div class="step"><div class="n">4</div><div><div class="lab">收益</div><div class="txt">换来的是内部评测高出 90.2%——只在宽度优先的研究查询上。</div><div class="ro">+90.2%（内部评测）</div></div></div><div class="step"><div class="n">5</div><div><div class="lab">结论</div><div class="txt">并行省时间不省钱：任务价值够高，15 倍才花得值。</div><div class="ro">值不值，看任务价值</div></div></div></div>
+</section>
+
+<section class="card c6">
+  <div class="eyebrow">06 失效模式</div>
+  <h2>多 Agent 怎么死：MAST 的 14 种死法</h2>
+  <p>伯克利的 Cemri 等人分析了 7 个开源多 Agent 框架的 1642 条执行轨迹，归纳出 14 种失效模式、三大类：系统设计问题、Agent 间失调、任务验证缺失。单项最高的是“步骤重复”，占全部失效的 17.14%——Agent 在原地打转。</p>
+  <p>最值得后端记住的一点：近八成失效不是模型不够聪明，而是协议没写好、交接丢了信息、没人校验结果。传话游戏每过一手就失真一分；一个 Agent 的幻觉进了共享记忆，下游就当成事实接着用。</p>
+  <ul>
+    <li>三大类：设计问题、Agent 间失调、验证缺失。</li>
+    <li>最大单项是步骤重复（17.14%），其次是言行不一。</li>
+    <li>防线在交接点：每个交接都要有校验门。</li>
+  </ul>
+  <div class="visual"><h3>MAST：失效的三类分布</h3><div class="cap">三类失效加起来就是全部：设计问题最大头，验证缺失最小头但最致命——没人验，错就一路传下去。</div><ol class="vflow"><li>系统设计问题 44.2%</li><div class="varrow">↓</div><li>Agent 间失调 32.3%</li><div class="varrow">↓</div><li>任务验证缺失 23.5%</li><div class="varrow">↓</div><li>失效不在模型，在协议与校验</li></ol></div>
+</section>
+
+<section class="card c7">
+  <div class="eyebrow">07 落地</div>
+  <h2>落地：先单后多，协议先行</h2>
+  <p>决策顺序是先单后多：单 Agent 跑通、量出瓶颈，确认并行度真实存在再拆。拆之前先把三份协议写下来：分工协议（谁干什么）、通信协议（交接传什么）、校验协议（谁来验、验什么）。</p>
+  <p>上线护栏也要配齐：子 Agent 数量上限、步数上限、重复检测；敏感动作的确认门不能省。评估从 20 条真实查询的小样本开始——早期改动效果大，小样本就看得出差别。</p>
+  <pre>{
+  &quot;objective&quot;: &quot;找出 S&amp;P 500 信息技术板块所有公司的董事会成员&quot;,
+  &quot;output_format&quot;: &quot;每家公司一行：公司名 | 成员名单 | 来源链接&quot;,
+  &quot;tools&quot;: [&quot;web_search&quot;, &quot;fetch_page&quot;],
+  &quot;sources&quot;: &quot;优先公司官网与 SEC 备案&quot;,
+  &quot;boundaries&quot;: &quot;只查董事会成员，不要查高管；找不到写 NOT_FOUND，不要猜&quot;
+}</pre>
+  <ul>
+    <li>先单后多：复杂度只有可证明的收益才加。</li>
+    <li>三份协议：分工、通信、校验，缺一不可。</li>
+    <li>护栏：并发上限、步数上限、重复检测、敏感动作确认。</li>
+  </ul>
+</section>
+
+<section class="card takeaways">
+  <div class="eyebrow">要点回顾</div>
+  <h2>这课记住什么</h2>
+  <ul>
+    <li>单 Agent 的天花板是串行与单窗口，不是模型不够聪明；多 Agent 是拆循环、并行干、再汇总。</li>
+    <li>拆的前提是并行度真实存在：能拆成互不依赖的几路、单窗口装不下、工具太多；强依赖、要共享上下文、任务简单都别拆。</li>
+    <li>三种拓扑：主从适合可并行调研，接力适合固定流水线，群聊适合开放讨论但最难收敛。</li>
+    <li>交接靠文本：派任务写清目标、格式、工具与来源、边界；回传传结论不传全文，子 Agent 是智能过滤器。</li>
+    <li>90.2% 的提升是 15 倍 token 买来的：token 用量解释了 BrowseComp 80% 的成绩差异，多 Agent 本质是把 token 并行花出去。</li>
+    <li>努力要分级：简单事实 1 个 Agent、3–10 次调用；复杂调研才上 10 个以上子 Agent；早期派 50 个子 Agent 是反面例子。</li>
+    <li>MAST：7 个框架 1642 条轨迹归纳出 14 种失效模式、三大类；最大单项是步骤重复（17.14%）；近八成失效不在模型，在协议与校验。</li>
+    <li>落地先单后多：三份协议（分工、通信、校验）先行，配齐并发与步数上限、重复检测；评估从 20 条真实查询的小样本开始。</li>
+  </ul>
+</section>
+
+<section class="card quiz">
+  <div class="eyebrow">自测</div>
+  <h2>调研 Agent 要同时查 500 家公司的董事会成员，单 Agent 串行查太慢。按本课的做法，最该先做什么？</h2>
+  <div class="opt">A. 直接起 50 个子 Agent，每个查 10 家，越快越好</div>
+  <div class="opt right">B. 先确认这 500 路查询是否相互独立、能否并行，再定子 Agent 数量与交接格式 ✓</div>
+  <div class="opt">C. 把所有子 Agent 换成更大的模型</div>
+  <div class="opt">D. 让子 Agent 之间自由聊天、自己商量分工</div>
+  <div class="exp"><b>解析：</b>并行度是拆的前提：500 路查询相互独立才能并行；Anthropic 早期一次派 50 个子 Agent 查简单问题就是反面例子。数量与交接格式要按任务复杂度分级，换更大模型不是第一杠杆。</div>
+</section>
+
+<section class="card sources">
+  <div class="eyebrow">证据</div>
+  <h2>论文与文章</h2>
+  <ul>
+    <li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">How we built our multi-agent research system</a>（Anthropic，Anthropic Engineering Blog 2025）<br>支持：多 Agent 系统定义：多个自主用工具的 Agent 一起工作；Research 系统用 orchestrator-worker：Opus 4 当总协调、Sonnet 4 当子 Agent，比单用 Opus 4 高出 90.2%（内部研究评测）；单 Agent 约 4 倍、多 Agent 约 15 倍于一次对话的 token；token 用量解释 BrowseComp 80% 的成绩差异；3–5 个子 Agent 并行、研究时间最多缩短 90%；委派要写清目标、输出格式、工具与来源、边界；努力分级：简单事实 1 个 Agent 3–10 次调用，复杂调研 10 个以上子 Agent；需共享上下文或强依赖的领域不适合多 Agent。<br><span class="b">边界：内部评测，不是公开基准；90.2% 针对宽度优先的研究查询，不代表所有任务；token 倍数是 Anthropic 自家系统实测。</span></li>
+    <li><a href="https://arxiv.org/abs/2503.13657">Why Do Multi-Agent LLM Systems Fail?</a>（Mert Cemri 等，NeurIPS 2025 2025）<br>支持：MAST：分析 7 个开源多 Agent 框架的 1642 条执行轨迹，归纳出 14 种失效模式、三大类（系统设计问题、Agent 间失调、任务验证缺失），标注一致性 Cohen&#x27;s kappa 0.88；最大单项是步骤重复，占全部失效的 17.14%；三类占比约 44.2% / 32.3% / 23.5%。<br><span class="b">边界：研究框架跑基准任务的失效情况，不是生产系统；类别占比来自论文分析，不同版本数字略有出入。</span></li>
+    <li><a href="https://arxiv.org/abs/2308.08155">AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation</a>（Qingyun Wu 等，arXiv 2023）<br>支持：会话式多 Agent：Agent 之间直接对话完成任务，会话记录本身就是状态与控制流；Agent 可定制、可对话、人类可参与；群聊式协作的代表做法。<br><span class="b">边界：2023 年的技术报告；AutoGen 原项目现已进入维护期，后继为 Microsoft Agent Framework，学思路不照搬选型。</span></li>
+  </ul>
+</section>
+</main>
+<footer>归档自学习应用 · 第 19 天 · 2026-11-19</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var inLessons = /\/lessons\//.test(location.pathname);
+  var jsonUrl = inLessons ? '../lessons.json' : 'lessons.json';
+  var prefix = inLessons ? '' : 'lessons/';
+  home.href = inLessons ? '../index.html' : 'index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

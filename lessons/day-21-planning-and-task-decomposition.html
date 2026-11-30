@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 21 天：规划与任务分解：先画路线图，再一步一步走</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI AGENTS 深入学习 · 第 21 天</div>
+  <h1>规划与任务分解：先画路线图，再一步一步走</h1>
+  <p class="thesis">ReAct 解决的是走一步的问题，规划解决的是往哪走、走偏了怎么办。模型一次前向只算下一个 token，没有全局视野；规划就是先把目标拆成带依赖的步骤图（DAG），再按图执行、按反馈重规划。本课讲清计划的写法、先规划与边做边规划的取舍、粒度的准绳、Tree of Thoughts 的搜索、LLM+P 的符号校验，以及重规划的护栏。记住：计划不是写给模型看的一段话，是执行器能调度、能校验、能从断点续跑的一张图。</p>
+  <div class="meta">2026-11-21 · 约 18 分钟</div>
+</header>
+
+<main>
+<section class="card">
+  <div class="eyebrow">01 问题</div>
+  <h2>只会走一步，迟早会绕路</h2>
+  <p>ReAct 一次只决定下一步：模型看当前轨迹、选一个动作、等观测、再选下一个。它像只看脚下三米开车——能走，但长任务容易绕路、漏步、原地打转。</p>
+  <p>根子在生成方式：第 6 天讲过，模型一次前向只算下一个 token，没有全局视野。任务越长，局部最优叠起来的偏差越大——第 9 天的循环缺的正是“走之前先想清楚”。</p>
+  <ul>
+    <li>局部贪心：每步只看当前轨迹最优。</li>
+    <li>长任务的错误会沿着轨迹累积。</li>
+    <li>漏步最难查：模型不知道自己没想到的步骤。</li>
+  </ul>
+</section>
+
+<section class="card c2">
+  <div class="eyebrow">02 计划长什么样</div>
+  <h2>计划是一张带依赖的步骤图</h2>
+  <p>计划不是一段话，是结构：步骤列表、步骤之间的依赖边、每步的输入输出、完成标准。依赖构成一张有向无环图（DAG）：能并行的并行，必须等的先等。</p>
+  <p>写成结构才有工程价值：执行器按拓扑序调度、可并行、可断点续跑（第 17 天的检查点就是按步骤边界存的）、失败只重做受影响的子图。后端类比：Airflow、Temporal 的 DAG 任务图。</p>
+  <ul>
+    <li>步骤：做什么、用什么工具、产出是什么。</li>
+    <li>依赖边：谁先谁后，谁能并行。</li>
+    <li>验收标准：这步算完成，凭什么判断。</li>
+  </ul>
+</section>
+
+<section class="card c3">
+  <div class="eyebrow">03 先规划还是边做边规划</div>
+  <h2>先画整张图，还是走一步看一步</h2>
+  <p>Plan-and-Solve 的做法：先让模型写计划、把任务切成子任务，再按计划执行。零样本提示只改一句话——“先理解问题、定个计划，再按计划一步步解”——就治好了 CoT 漏步骤的毛病，十个数据集上都大幅超过零样本 CoT。</p>
+  <p>落到 Agent 叫 plan-and-execute：ReWOO 把它拆成三件套——Planner 一次写完整计划（用 #E1、#E2 这样的证据变量占位）、Worker 不调模型、只按计划取证据、Solver 最后合成答案。省掉每步都调模型的开销，无依赖的步骤还能并行。</p>
+  <ul>
+    <li>信息全、步骤可预见 → 先规划：并行、省 token、失败定位清。</li>
+    <li>信息要靠观测才有 → 边做边规划：ReAct 更灵活。</li>
+    <li>代价：计划错了要整段返工，所以要有重规划。</li>
+  </ul>
+  <div class="anim"><h3>动画：先画图，再执行</h3><div class="cap">机制示意，不是真实模型行为：调用次数为举例，说明两种模式的调用结构差异。</div><div class="step"><div class="n">1</div><div><div class="lab">目标</div><div class="txt">任务：给 200 人发个性化周报。</div><div class="ro">1 个目标</div></div></div><div class="step"><div class="n">2</div><div><div class="lab">写计划</div><div class="txt">Planner 一次写出 4 步：查数据、写稿、发邮件、汇总，依赖画好。</div><div class="ro">4 步 + 依赖</div></div></div><div class="step"><div class="n">3</div><div><div class="lab">并行取证</div><div class="txt">查数据和写模板没有依赖，Worker 同时跑，不用等。</div><div class="ro">2 步并行</div></div></div><div class="step"><div class="n">4</div><div><div class="lab">按序执行</div><div class="txt">发邮件等写稿完成，汇总等发完——按拓扑序走。</div><div class="ro">按依赖执行</div></div></div><div class="step"><div class="n">5</div><div><div class="lab">合成答案</div><div class="txt">Solver 把计划和证据拼成最终结果，只调两次模型。</div><div class="ro">模型调用 2 次</div></div></div><div class="step"><div class="n">6</div><div><div class="lab">对比</div><div class="txt">ReAct 每步都调一次模型：4 步就是 4 次，还要反复读整条轨迹。</div><div class="ro">ReAct：4 次调用</div></div></div></div>
+</section>
+
+<section class="card c4">
+  <div class="eyebrow">04 粒度</div>
+  <h2>拆多细才对：一看验收，二看代价</h2>
+  <p>拆得太粗，每步还是个大难题——模型会在一步里跳步、幻觉，等于没拆。拆得太细，步数爆炸：每步都要调模型、读历史，账单和误差一起涨（第 20 天的乘法）。</p>
+  <p>准绳是每步有一个可验证的产出：能说出“这步做完，世界应该变成什么样”，并且能用工具结果或断言检查。拆到这一步，再拆就是浪费；没到这一步，继续拆。</p>
+  <ul>
+    <li>一步一产出：产出可检查，才算拆到位。</li>
+    <li>依赖定并行：没有依赖的步可以一起跑。</li>
+    <li>粒度是成本：步数 × 单步 token，就是计划的账单。</li>
+  </ul>
+</section>
+
+<section class="card c5">
+  <div class="eyebrow">05 搜索</div>
+  <h2>别一条道走到黑：先搜一搜再定</h2>
+  <p>单链推理是贪心：第一步选错，后面全错，还回不了头。Tree of Thoughts 把“想一步”换成“想几步、评一评、再选”：每个想法是树上的一个节点，生成多个候选、自己打分、用 BFS 或 DFS 搜，死路就回溯。</p>
+  <p>24 点游戏最能说明问题：给 4、9、10、13 四个数凑 24，GPT-4 用单链 CoT 只解出 4%，ToT 搜到 74%。代价也实在：搜得越宽，token 与调用数涨得越快——搜索是拿计算换正确率（第 6 天的推理时计算）。</p>
+  <ul>
+    <li>候选要多样：只生成一条等于没搜。</li>
+    <li>评分要可信：自己给自己打分也会错。</li>
+    <li>搜完要剪枝：留最有希望的几条，别全展开。</li>
+  </ul>
+  <div class="anim"><h3>动画：24 点：一条道走到黑 vs 搜一搜再定</h3><div class="cap">机制示意，不是真实模型行为：24 点算式为举例，成功率来自 ToT 论文的 Game of 24 实测。</div><div class="step"><div class="n">1</div><div><div class="lab">4 个数</div><div class="txt">目标：用 4、9、10、13 凑出 24，每个数用一次。</div><div class="ro">目标 24</div></div></div><div class="step"><div class="n">2</div><div><div class="lab">三条路</div><div class="txt">第一步想出三条候选：10−4=6、13−9=4、10+9=19。</div><div class="ro">3 个候选</div></div></div><div class="step"><div class="n">3</div><div><div class="lab">评一评</div><div class="txt">自己打分：6 和 4 还有希望，19 很难凑出 24，先放下。</div><div class="ro">保留 2 条</div></div></div><div class="step"><div class="n">4</div><div><div class="lab">走下去</div><div class="txt">沿 10−4=6 走：6×(13−9)=24，通了。</div><div class="ro">6×4=24</div></div></div><div class="step"><div class="n">5</div><div><div class="lab">死路回溯</div><div class="txt">如果这条走不通，回到分叉点换 13−9=4 那条，不用从头来。</div><div class="ro">回溯换路</div></div></div><div class="step"><div class="n">6</div><div><div class="lab">结论</div><div class="txt">单链一次选错就全错；搜一搜，错路可以退回来。</div><div class="ro">CoT 4% → ToT 74%</div></div></div></div>
+</section>
+
+<section class="card c6">
+  <div class="eyebrow">06 校验</div>
+  <h2>计划对不对，别只问模型：交给能算的东西验</h2>
+  <p>模型写出的计划看着合理，不代表可行：它可能漏了前置条件、排错了顺序。LLM+P 的做法是分工——模型只做翻译：把自然语言描述翻成 PDDL 问题文件，找最优计划交给经典规划器。</p>
+  <p>规划器在形式化的问题上做搜索，能给出正确甚至最优的计划，再由模型翻回自然语言。实测里 LLM+P 在多数问题上给出最优解，而纯 LLM 多数连可行的计划都给不出。边界也实在：领域文件要人先写好，示例 PDDL 不可少——Blocksworld 有示例成功率 90%，没示例是 0%。</p>
+  <ul>
+    <li>模型做翻译，不做搜索：各干各擅长的事。</li>
+    <li>形式化是前提：翻不准 PDDL，规划器也救不了。</li>
+    <li>可验证才可信：计划能被检查，比看着合理重要。</li>
+  </ul>
+  <div class="visual"><h3>LLM+P：模型翻译，规划器求解</h3><div class="cap">分工的关键：搜索交给能证明对错的规划器，模型只负责两种语言之间的翻译。</div><ol class="vflow"><li>自然语言描述任务</li><div class="varrow">↓</div><li>模型翻成 PDDL 问题文件</li><div class="varrow">↓</div><li>经典规划器搜最优计划</li><div class="varrow">↓</div><li>模型把计划翻回自然语言</li><div class="varrow">↓</div><li>计划可验证、可执行</li></ol></div>
+</section>
+
+<section class="card c7">
+  <div class="eyebrow">07 重规划</div>
+  <h2>走偏了怎么办：重规划是计划的一部分</h2>
+  <p>再好的计划也会撞上现实：工具报错、数据变了、目标本身改了。重规划不是推倒重来——先分类：工具错就换工具重试，计划错就只重做受影响的子图，目标错才重写计划。已完成的步骤保留结果（第 17 天的检查点就是干这个的）。</p>
+  <p>重规划也要有护栏：次数上限防死循环（第 9 天的刹车）、危险步骤先审后跑、每次重规划都写进轨迹方便复盘。常见坑：计划写进上下文占窗口、重规划循环烧钱、把旧计划当真理不看新观测。</p>
+  <ul>
+    <li>先分类再重做：工具错、计划错、目标错是三种不同的修法。</li>
+    <li>只重做受影响的子图，别从头来。</li>
+    <li>重规划也要上限：次数、预算、人工介入点。</li>
+  </ul>
+</section>
+
+<section class="card takeaways">
+  <div class="eyebrow">要点回顾</div>
+  <h2>这课记住什么</h2>
+  <ul>
+    <li>ReAct 只决定下一步，是局部贪心；长任务需要先想清楚全局路线——规划就是把目标拆成带依赖的步骤图。</li>
+    <li>计划是结构不是一段话：步骤、依赖边（DAG）、输入输出与验收标准；写成结构才能并行、校验、断点续跑。</li>
+    <li>Plan-and-Solve：先写计划再执行，治的是 CoT 漏步骤的毛病；零样本下大幅超过零样本 CoT。</li>
+    <li>plan-and-execute 落到 Agent 是 ReWOO 三件套：Planner 写计划、Worker 取证据、Solver 合成答案，模型调用次数固定。</li>
+    <li>粒度准绳：每步一个可验证的产出；太粗等于没拆，太细步数爆炸、账单与误差一起涨。</li>
+    <li>Tree of Thoughts：想法当节点，生成候选、自己打分、BFS/DFS 搜索、死路回溯；24 点上 GPT-4 从 4% 提到 74%。</li>
+    <li>LLM+P：模型只做翻译（自然语言→PDDL），最优计划交给经典规划器搜；纯 LLM 多数连可行计划都给不出。</li>
+    <li>重规划是计划的一部分：先分类（工具错/计划错/目标错）、只重做受影响的子图、次数与预算都要有上限。</li>
+  </ul>
+</section>
+
+<section class="card quiz">
+  <div class="eyebrow">自测</div>
+  <h2>Agent 要给 200 人发个性化周报：查数据、写稿、发邮件、汇总回执。按本课，写计划时最关键的一步是什么？</h2>
+  <div class="opt">A. 把每一步写成一段话，让模型执行时自由发挥</div>
+  <div class="opt right">B. 标出步骤依赖（发邮件等写稿、汇总等发完），并给每步一个可验证的产出 ✓</div>
+  <div class="opt">C. 计划越细越好，拆成 100 步最保险</div>
+  <div class="opt">D. 先让模型发一封试试，错了再改</div>
+  <div class="exp"><b>解析：</b>依赖决定顺序与并行，验收标准决定这步算不算完成——没有这两样，计划只是一段话，执行器没法调度、没法校验。拆太细会让步数与账单爆炸；先发一封是边做边试，不是规划。</div>
+</section>
+
+<section class="card sources">
+  <div class="eyebrow">证据</div>
+  <h2>论文与文章</h2>
+  <ul>
+    <li><a href="https://arxiv.org/abs/2305.04091">Plan-and-Solve Prompting: Improving Zero-Shot Chain-of-Thought Reasoning by Large Language Models</a>（Lei Wang, Wanyu Xu, Yihuai Lan, Zhiqiang Hu, Yunshi Lan, Roy Ka-Wei Lee, Ee-Peng Lim，ACL 2023 2023）<br>支持：先定计划、再按计划执行：把任务切成子任务分步解，治的是零样本 CoT 漏步骤的毛病；十个数据集上大幅超过零样本 CoT，数学推理上与 8 样本 CoT 相当。<br><span class="b">边界：实测在 GPT-3 与推理数据集（数学、常识、符号）上，不是 Agent 工具调用任务；PS+ 还加了提取变量与注意计算的指令。</span></li>
+    <li><a href="https://arxiv.org/abs/2305.10601">Tree of Thoughts: Deliberate Problem Solving with Large Language Models</a>（Shunyu Yao, Dian Yu, Jeffrey Zhao, Izhak Shafran, Thomas L. Griffiths, Yuan Cao, Karthik Narasimhan，NeurIPS 2023 2023）<br>支持：把推理当成树上的搜索：想法是节点，生成多个候选、自己打分、BFS/DFS 搜索、死路回溯；Game of 24 上 GPT-4 单链 CoT 只解 4%，ToT 解出 74%。<br><span class="b">边界：三个作者设计的任务，不是通用基准；搜索要多花计算（每题约 5.5k 生成 token）；自己给自己打分也会错。</span></li>
+    <li><a href="https://arxiv.org/abs/2304.11477">LLM+P: Empowering Large Language Models with Optimal Planning Proficiency</a>（Bo Liu, Yuqian Jiang, Xiaohan Zhang, Qiang Liu, Shiqi Zhang, Joydeep Biswas, Peter Stone，arXiv 2023）<br>支持：模型只做翻译：自然语言描述翻成 PDDL 问题文件，经典规划器搜出最优计划，再翻回自然语言；多数基准问题上给出最优解，纯 LLM 多数连可行计划都给不出。<br><span class="b">边界：领域 PDDL 文件要人先写好；示例问题/PDDL 上下文很关键，Blocksworld 有示例 90%、无示例 0%；七个机器人规划领域、GPT-4 温度 0 的实测。</span></li>
+  </ul>
+</section>
+</main>
+<footer>归档自学习应用 · 第 21 天 · 2026-11-21</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var inLessons = /\/lessons\//.test(location.pathname);
+  var jsonUrl = inLessons ? '../lessons.json' : 'lessons.json';
+  var prefix = inLessons ? '' : 'lessons/';
+  home.href = inLessons ? '../index.html' : 'index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

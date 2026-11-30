@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 22 天：自我修正与反思：没有新信息，检查只是再猜一次</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI AGENTS 深入学习 · 第 22 天</div>
+  <h1>自我修正与反思：没有新信息，检查只是再猜一次</h1>
+  <p class="thesis">模型检查自己不是“再想想就对了”。生成与检查用的是同一套概率、同一份知识，反馈里没有新信息，答案就不会变好——Huang 等人实测：去掉标准答案的指引，自我纠错在推理题上反而越改越错。真正让修正起作用的，是反馈里带进了模型原来没有的东西：测试结果、工具输出、环境信号。本课讲清 Self-Refine 与 Reflexion 的两套循环、内在自我纠错为什么失效、以及给 Agent 加检查功能的正确姿势。</p>
+  <div class="meta">2026-11-22 · 约 18 分钟</div>
+</header>
+
+<main>
+<section class="card">
+  <div class="eyebrow">01 悖论</div>
+  <h2>如果它能发现错，为什么第一遍不写对</h2>
+  <p>模型检查自己，听起来像人类的“再检查一遍”。但人检查时会翻书、重算、问别人——每一步都在带进新信息。模型检查自己，用的还是同一套权重、同一份知识，只是换了个提示词再算一遍概率。</p>
+  <p>这就引出本课的核心问题：如果模型真能发现自己的错误，为什么第一遍不直接写对？Huang 等人把这个问题写进了论文标题——答案是：在推理题上，它发现不了。</p>
+  <ul>
+    <li>生成与检查是同一套概率分布，不是两个独立的大脑。</li>
+    <li>检查不带新信息，等于换个条件再采样一次。</li>
+    <li>“自我纠错”这个词本身就容易误导：听着像能力，其实是流程。</li>
+  </ul>
+</section>
+
+<section class="card c2">
+  <div class="eyebrow">02 同题内修正</div>
+  <h2>Self-Refine：一个模型，分饰三角</h2>
+  <p>Self-Refine 的循环很简单：同一个模型先生成初稿，再给自己写反馈，最后按反馈改一遍，循环往复。不用额外训练、不用标注数据，一个模型包办生成、反馈、修正三个角色。</p>
+  <p>7 个任务上平均提升约 20%（GPT-3.5 与 GPT-4 实测）。但要看任务类型：风格改写、对话这类“好不好”有弹性的任务提升明显；数学推理这类“对不对”非黑即白的任务，几乎没提升。</p>
+  <ul>
+    <li>三步循环：生成 → 反馈 → 修正，可反复多轮。</li>
+    <li>无需训练数据与强化学习，一个模型全包。</li>
+    <li>提升集中在风格类任务，推理题上基本不动。</li>
+  </ul>
+</section>
+
+<section class="card c3">
+  <div class="eyebrow">03 跨题修正</div>
+  <h2>Reflexion：反思要写进记忆，下次才用得上</h2>
+  <p>Reflexion 把修正从“同一题内”拉到“跨题”：Agent 做完一轮任务，对着任务反馈——测试挂了、游戏失败——写一段口头反思，存进情景记忆；下一轮先读反思再动手。权重不动，变的是记忆里的经验。</p>
+  <p>HumanEval 上 91% pass@1，超过 GPT-4 基线的 80%；AlfWorld 决策任务 12 轮提升 22 个百分点。关键在反馈的来源：单元测试的报错、环境的成败——这些是模型原来不知道的外部信号。</p>
+  <ul>
+    <li>反思是文字，不是梯度；不改权重，只改记忆。</li>
+    <li>记忆跨 trial 积累，教训下次还能用。</li>
+    <li>反馈来自环境，不是模型凭空想出来的。</li>
+  </ul>
+</section>
+
+<section class="card c4">
+  <div class="eyebrow">04 拆穿</div>
+  <h2>去掉标准答案，提升就消失了</h2>
+  <p>此前的自我纠错实验有个隐藏设定：循环用标准答案决定“什么时候停”——答对了就停手，答错了才继续改。Huang 等人把这个设定拿掉，让模型自己决定改不改：GSM8K 上 GPT-3.5 从 75.9% 掉到 74.7%，CommonSenseQA 从 75.8% 暴跌到 41.8%。</p>
+  <p>更狠的对照是“随机基线”：不反思、只随机重抽答案，同样用标准答案决定停不停，CommonSenseQA 也能拿到 87.9%，接近自我纠错的 89.7%。GPT-4 上随机基线 91.0% 甚至超过自我纠错的 85.5%。提升的功劳属于“知道对错”，不属于反思。</p>
+  <ul>
+    <li>标准答案同时干了两件事：该停就停、错了才改。</li>
+    <li>拿掉它，提升就消失，甚至变负。</li>
+    <li>随机重抽 + 标准答案，几乎一样好——反思没立功。</li>
+  </ul>
+  <div class="anim"><h3>动画：谁在立功：标准答案，还是反思？</h3><div class="cap">机制示意，不是真实模型行为：数字来自 Huang 等人论文表 1、表 2、表 3（GPT-3.5，GSM8K / CommonSenseQA）。</div><div class="step"><div class="n">1</div><div><div class="lab">直接答</div><div class="txt">GPT-3.5 直接答 GSM8K，正确率 75.9%。</div><div class="ro">75.9%</div></div></div><div class="step"><div class="n">2</div><div><div class="lab">自我纠错</div><div class="txt">拿标准答案当停止条件：答对了就停，答错了才改，涨到 84.3%。</div><div class="ro">84.3%</div></div></div><div class="step"><div class="n">3</div><div><div class="lab">随机重抽</div><div class="txt">换成随机重抽答案、同样用标准答案决定停不停，也能到 87.9%。</div><div class="ro">87.9%</div></div></div><div class="step"><div class="n">4</div><div><div class="lab">去掉答案</div><div class="txt">现实里没有标准答案：模型自己决定改不改，两轮后掉到 74.7%，比不改还差。</div><div class="ro">74.7%</div></div></div><div class="step"><div class="n">5</div><div><div class="lab">结论</div><div class="txt">提升来自“知道对错”这个信息，不是来自“反思”这个动作。</div><div class="ro">功劳在标签</div></div></div></div>
+</section>
+
+<section class="card c5">
+  <div class="eyebrow">05 底层机制</div>
+  <h2>为什么越改越错：反馈里没有新信息</h2>
+  <p>底层上，自我纠错只是一种“事后提示”：在原答案后面再加一段“检查一下、改一改”的提示。第一版答案在给定提示与解码方式下已是它认为最优的输出；新提示没有带来新信息，只是把分布推向另一个方向——推对推错，全凭运气。</p>
+  <p>数据也印证了这一点：GSM8K 上模型 74.7% 的时间根本不改答案；改的那些里面，把对答案改错的比把错答案改对的还多。CommonSenseQA 更惨：每个选项看着都有道理，“再检查一下”会诱使模型换一个选项，正确率直接腰斩。</p>
+  <ul>
+    <li>检查提示 ≠ 新信息：只是换了个条件分布。</li>
+    <li>初始答案在给定条件下已是最优，再推就是偏离。</li>
+    <li>改动的方向没有可靠信号，对改错比错改对还多。</li>
+  </ul>
+</section>
+
+<section class="card c6">
+  <div class="eyebrow">06 管用的修正</div>
+  <h2>什么修正真的管用：信号清单</h2>
+  <p>修正起作用只有一种情况：反馈里带进了模型原来没有的信息。执行结果是最硬的信号：单元测试跑没跑过、编译器报没报错；工具结果次之：计算器算出的数、检索到的事实；环境反馈也算：任务成功还是失败。</p>
+  <p>没有外部信号时，别硬做“检查”：同样的算力花在自洽性投票上更划算——GSM8K 上 9 个回答多数投票 88.2%，多 Agent 辩论 9 个回答只有 83.0%。辩论的提升其实来自“多个回答里挑”，不是来自“互相纠错”。</p>
+  <ul>
+    <li>三类硬信号：执行结果、工具输出、环境反馈。</li>
+    <li>没信号时用多数投票代替检查，同等算力更划算。</li>
+    <li>辩论 ≈ 投票，贵且不更好：别为“辩论”这个形式付费。</li>
+  </ul>
+  <div class="anim"><h3>动画：修正要靠新信息：跑一次测试再改</h3><div class="cap">机制示意，不是真实模型行为：以写代码为例，测试失败是模型原来没有的信息。</div><div class="step"><div class="n">1</div><div><div class="lab">写代码</div><div class="txt">模型写出第一版代码。</div><div class="ro">初稿</div></div></div><div class="step"><div class="n">2</div><div><div class="lab">跑测试</div><div class="txt">不问模型“对不对”，直接跑单元测试。</div><div class="ro">运行测试</div></div></div><div class="step"><div class="n">3</div><div><div class="lab">测试失败</div><div class="txt">报错说 f(2) 应得 5、实得 3——这是模型原来没有的新信息。</div><div class="ro">2 个失败</div></div></div><div class="step"><div class="n">4</div><div><div class="lab">按报错改</div><div class="txt">修正只针对报错点，不是凭感觉重写。</div><div class="ro">针对性改</div></div></div><div class="step"><div class="n">5</div><div><div class="lab">再跑测试</div><div class="txt">测试通过才算改对；没通过就继续，但要设上限。</div><div class="ro">全部通过</div></div></div><div class="step"><div class="n">6</div><div><div class="lab">结论</div><div class="txt">每轮修正都必须有新信息进来，否则只是在重采样。</div><div class="ro">信号进，修正才有效</div></div></div></div>
+  <div class="visual"><h3>修正循环的两种命运</h3><div class="cap">修正循环里，真正推动进步的是验证这一步——它把外部信息带进循环；没有它，循环只是在原地重采样。</div><ol class="vflow"><li>生成初稿</li><div class="varrow">↓</div><li>内在检查：无新信息</li><div class="varrow">↓</div><li>越改越错，或原地不动</li><div class="varrow">↓</div><li>外部验证：测试 / 工具 / 环境</li><div class="varrow">↓</div><li>按新信息修正，再验证</li></ol></div>
+</section>
+
+<section class="card c7">
+  <div class="eyebrow">07 落地</div>
+  <h2>给 Agent 加检查，先问三个问题</h2>
+  <p>修正循环要长在后端，不是提示词里多加一句“检查一下”：每轮必须有新信息（测试输出、工具结果）才进下一轮；没有新信息，最多跑一轮、且不自动采纳改动；轮数与 token 预算都要有上限——GSM8K 上 5 次调用换来的是 -1.2 个百分点。</p>
+  <p>反思要存成教训，不是存原答案：Reflexion 的做法是把“上次为什么错”写进记忆，下次先读再做。常见坑：检查提示写得比初始提示还用心——那不如直接写好初始提示；把“模型说没问题”当成验证通过；用自我纠错给推理题兜底。</p>
+  <ul>
+    <li>新信息是进下一轮的门票：没有就停。</li>
+    <li>反思存教训，不存答案；教训下次还能用。</li>
+    <li>“模型说没问题”不是验证，执行结果才是。</li>
+  </ul>
+</section>
+
+<section class="card takeaways">
+  <div class="eyebrow">要点回顾</div>
+  <h2>这课记住什么</h2>
+  <ul>
+    <li>模型检查自己，用的还是同一套概率、同一份知识——反馈里没有新信息，答案就不会变好。</li>
+    <li>Self-Refine：同一模型分饰生成、反馈、修正三角，7 个任务平均提升约 20%，但数学推理几乎没动。</li>
+    <li>Reflexion：口头反思存进情景记忆、跨 trial 复用，HumanEval 91% 超过 GPT-4 的 80%——靠的是环境给的外部信号。</li>
+    <li>Huang 等人的拆穿：去掉标准答案的指引，内在自我纠错在推理题上全面下降，GSM8K 75.9%→74.7%，CommonSenseQA 75.8%→41.8%。</li>
+    <li>随机重抽 + 标准答案几乎一样好（87.9% vs 89.7%），GPT-4 上随机基线甚至反超——功劳在标签，不在反思。</li>
+    <li>底层机制：自我纠错是事后提示，不带新信息；GSM8K 上 74.7% 的时间模型根本不改，改的里面对改错比错改对还多。</li>
+    <li>真正管用的修正都靠外部信号：测试、工具、环境；没信号时，多数投票（88.2%）比多 Agent 辩论（83.0%）更划算。</li>
+    <li>落地三条：每轮必须有新信息才继续；反思存教训不存答案；“模型说没问题”不是验证。</li>
+  </ul>
+</section>
+
+<section class="card quiz">
+  <div class="eyebrow">自测</div>
+  <h2>Agent 写了一段 SQL，模型自己“检查”了三遍都说没问题。按本课，最可靠的下一步是什么？</h2>
+  <div class="opt">A. 再让模型检查两遍，多数通过就上线</div>
+  <div class="opt right">B. 把 SQL 发到测试库跑一遍，看结果对不对 ✓</div>
+  <div class="opt">C. 换个更大的模型再检查一遍</div>
+  <div class="opt">D. 让三个模型互相辩论，投票决定</div>
+  <div class="exp"><b>解析：</b>模型自己检查自己没有新信息，越改越可能错；跑一次测试才是外部信号——执行结果对不对，模型说了不算，数据库说了算。多数投票与辩论在同等回答数下不如直接验证。</div>
+</section>
+
+<section class="card sources">
+  <div class="eyebrow">证据</div>
+  <h2>论文与文章</h2>
+  <ul>
+    <li><a href="https://arxiv.org/abs/2303.17651">Self-Refine: Iterative Refinement with Self-Feedback</a>（Aman Madaan, Niket Tandon, et al.，NeurIPS 2023 2023）<br>支持：同一模型分饰生成、反馈、修正三角，7 个任务上平均提升约 20%（GPT-3.5/GPT-4）；无需额外训练数据与强化学习。<br><span class="b">边界：提升集中在风格改写、对话等任务；数学推理上几乎无提升，论文自己也承认了这一点。</span></li>
+    <li><a href="https://arxiv.org/abs/2303.11366">Reflexion: Language Agents with Verbal Reinforcement Learning</a>（Noah Shinn, Federico Cassano, et al.，NeurIPS 2023 2023）<br>支持：口头反思存入情景记忆、跨 trial 复用；HumanEval 91% pass@1 超过 GPT-4 基线 80%，AlfWorld 12 轮提升 22 个百分点。<br><span class="b">边界：反馈来自环境（单元测试、任务成败），不是内在反思；论文评估里用了标准答案做停止条件。</span></li>
+    <li><a href="https://arxiv.org/abs/2310.01798">Large Language Models Cannot Self-Correct Reasoning Yet</a>（Jie Huang, Xinyun Chen, et al.，ICLR 2024 2023）<br>支持：去掉标准答案指引后，内在自我纠错在推理题上全面下降（GSM8K 75.9%→74.7%，CommonSenseQA 75.8%→41.8%）；随机重抽 + 标准答案几乎一样好；多 Agent 辩论在同等回答数下不如自洽性多数投票（9 回答：83.0% vs 88.2%）。<br><span class="b">边界：结论针对推理任务；风格、安全类任务上自我纠错仍有效，论文明确说了不是一无是处。</span></li>
+  </ul>
+</section>
+</main>
+<footer>归档自学习应用 · 第 22 天 · 2026-11-22</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var inLessons = /\/lessons\//.test(location.pathname);
+  var jsonUrl = inLessons ? '../lessons.json' : 'lessons.json';
+  var prefix = inLessons ? '' : 'lessons/';
+  home.href = inLessons ? '../index.html' : 'index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>
