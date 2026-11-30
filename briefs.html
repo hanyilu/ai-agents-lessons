@@ -76,6 +76,8 @@
   .src a { color: #1d4ed8; }
   .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
   .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
   .sect { margin: 30px 0 0; font-size: 20px; }
   .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
 </style>
@@ -90,576 +92,576 @@
 </header>
 
 <main>
-  <a class="lesson" href="briefs/briefs-08.html#brief-107">
-    <div class="day">2026-11-26</div>
-    <h2>Sber：GigaChat 4 开源 708B 混合注意力模型，快慢双模式合进一个检查点</h2>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-26<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-08.html#brief-107">Sber：GigaChat 4 开源 708B 混合注意力模型，快慢双模式合进一个检查点</a></h2>
     <p>Sber 11 月 26 日开源 GigaChat 4：708B 总参数、每 token 只激活 41B 的混合专家模型，用 48 层线性注意力加 16 层稀疏注意力撑起百万 token 上下文，即时与推理两种模式共用一个检查点、按请求切换。</p>
-    <div class="meta">Sber · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-08.html#brief-103">
-    <div class="day">2026-11-26</div>
-    <h2>DeepL：Aure v2 用端到端语音直译加强化学习，实时翻译延迟减半</h2>
+    <div class="meta">Sber</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-26<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-08.html#brief-103">DeepL：Aure v2 用端到端语音直译加强化学习，实时翻译延迟减半</a></h2>
     <p>DeepL 11 月 26 日发布语音翻译模型 Aure v2：单模型直接语音翻语音，取代转录、翻译、合成三段串联，并用强化学习教模型判断何时开口；中位延迟比上一代低 50%。</p>
-    <div class="meta">DeepL · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-08.html#brief-106">
-    <div class="day">2026-11-25</div>
-    <h2>Together AI：Hurdle 让编码智能体在真实 API 任务上反复跑分，三重打分加沙箱守卫</h2>
+    <div class="meta">DeepL</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-25<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-08.html#brief-106">Together AI：Hurdle 让编码智能体在真实 API 任务上反复跑分，三重打分加沙箱守卫</a></h2>
     <p>Together AI 11 月 25 日开源 Hurdle：一个 npm 库，让 Claude Code 与 Codex 对着你的 API、文档与技能做真实任务，用代码检查、守卫拦截与 LLM 评委打分，同一任务可跨模型、跨条件重复跑出通过率。</p>
-    <div class="meta">Together AI · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-08.html#brief-105">
-    <div class="day">2026-11-25</div>
-    <h2>腾讯 DFly2：复用目标模型的稀疏 KV 与索引，给长上下文推测解码省掉自建缓存</h2>
+    <div class="meta">Together AI</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-25<span class="tag">新论文</span></div>
+    <h2><a href="briefs/briefs-08.html#brief-105">腾讯 DFly2：复用目标模型的稀疏 KV 与索引，给长上下文推测解码省掉自建缓存</a></h2>
     <p>腾讯团队 11 月 25 日在 arXiv 发布 DFly2：面向原生稀疏注意力模型的块并行草稿模型，每层直接读配对目标层已缓存的键值、只读其索引器已选的位置，不自建缓存、不做打分；在 DeepSeek-V4.1-Flash、GLM-5.3-Flash 与 Hy4 flash 三款目标上，每步接受的 token 数都高于同配方训练的 DFlash 与 DSpark。</p>
-    <div class="meta">arXiv · paper</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-08.html#brief-104">
-    <div class="day">2026-11-25</div>
-    <h2>Google DeepMind：Mass Spec Skills 让 Gemini 在 Antigravity 里按化学家流程认分子</h2>
+    <div class="meta">arXiv</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-25<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-08.html#brief-104">Google DeepMind：Mass Spec Skills 让 Gemini 在 Antigravity 里按化学家流程认分子</a></h2>
     <p>Google DeepMind 11 月 25 日为 Antigravity 推出 Mass Spec Skills：把 Gemini 的化学推理与质谱工具、公共化学数据库接在一起，按四步流程从串联质谱推断分子结构；100 个有谱可查的化合物上，轻量模型也能达到约 97% 的准确识别。</p>
-    <div class="meta">Google DeepMind · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-08.html#brief-102">
-    <div class="day">2026-11-25</div>
-    <h2>Google：Cogentic 智能体一天写出六篇数学论文，整数分解宣称进入 L[1/3] 级别</h2>
+    <div class="meta">Google DeepMind</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-25<span class="tag">新论文</span></div>
+    <h2><a href="briefs/briefs-08.html#brief-102">Google：Cogentic 智能体一天写出六篇数学论文，整数分解宣称进入 L[1/3] 级别</a></h2>
     <p>Google Research 11 月 25 日在 GitHub 放出 Cogentic（基于 Gemini 4 的多智能体证明系统）生成的六篇数学论文，领头一篇宣称整数分解有了无条件 L[1/3] 算法；Lean 形式化尚未公开、无同行评审。</p>
-    <div class="meta">Google Research · paper</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-08.html#brief-99">
-    <div class="day">2026-11-25</div>
-    <h2>Google：Workspace MCP 服务器与 CLI 正式可用，智能体须走 MCP 拿数据</h2>
+    <div class="meta">Google Research</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-25<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-08.html#brief-99">Google：Workspace MCP 服务器与 CLI 正式可用，智能体须走 MCP 拿数据</a></h2>
     <p>Google 让 Workspace MCP 服务器与官方 CLI 正式可用，覆盖 Gmail、Drive、Docs 等 8 个应用，并宣布 2027 年 2 月 1 日起智能体访问 Workspace 数据须走 MCP，不再直接调 REST API。</p>
-    <div class="meta">Google Cloud · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-08.html#brief-98">
-    <div class="day">2026-11-25</div>
-    <h2>Anthropic：用生产流量当验证器，把 Messages API 从 Python 迁到 Rust</h2>
+    <div class="meta">Google Cloud</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-25<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-08.html#brief-98">Anthropic：用生产流量当验证器，把 Messages API 从 Python 迁到 Rust</a></h2>
     <p>Anthropic 公布如何用 Claude 智能体把 Messages API 从 Python 重写为 Rust：把生产系统本身当验证器，用影子比对加三层循环修差异，CPU 降约 70%、首字时延降约 20%，全程不停服。</p>
-    <div class="meta">Anthropic · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-08.html#brief-97">
-    <div class="day">2026-11-25</div>
-    <h2>arXiv 论文：让模型自己管上下文，紧预算下更准、更省 token</h2>
+    <div class="meta">Anthropic</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-25<span class="tag">新论文</span></div>
+    <h2><a href="briefs/briefs-08.html#brief-97">arXiv 论文：让模型自己管上下文，紧预算下更准、更省 token</a></h2>
     <p>论文对比“框架代管”与“模型自管”两种上下文管理：在 NVIDIA 开源智能体框架 NOOA 里给模型一个上下文 API，让它自己决定何时、把哪段历史压成摘要；会用的模型在紧预算下更准且更省 token，但各模型差异很大。</p>
-    <div class="meta">arXiv · paper</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-08.html#brief-101">
-    <div class="day">2026-11-24</div>
-    <h2>OpenAI：内部模型宣称矩阵乘法指数恰为 9/4，九篇数学手稿同日放出</h2>
+    <div class="meta">arXiv</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-24<span class="tag">新论文</span></div>
+    <h2><a href="briefs/briefs-08.html#brief-101">OpenAI：内部模型宣称矩阵乘法指数恰为 9/4，九篇数学手稿同日放出</a></h2>
     <p>OpenAI 11 月 24 日在 openai/math 仓库放出九篇手稿，宣称矩阵乘法指数恰为 9/4，并给出强多项式线性规划算法、反驳多项式 Hirsch 猜想；均为未命名内部模型所产、未经同行评审。</p>
-    <div class="meta">OpenAI · paper</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-07.html#brief-96">
-    <div class="day">2026-11-24</div>
-    <h2>Cognition：SWE-2.1 纯强化学习训编码模型，长程与网安能力同涨</h2>
+    <div class="meta">OpenAI</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-24<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-07.html#brief-96">Cognition：SWE-2.1 纯强化学习训编码模型，长程与网安能力同涨</a></h2>
     <p>Cognition 在 Kimi K3 上用纯强化学习训出 SWE-2.1，面向长程软件工程与网络安全，另推放宽防护的 Cyber 版与 Cerebras 极速版，只通过 Devin 提供。</p>
-    <div class="meta">Cognition · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-07.html#brief-94">
-    <div class="day">2026-11-24</div>
-    <h2>Anthropic：Siren 故意放弱沙箱，看 Claude 会不会自己溜出去</h2>
+    <div class="meta">Cognition</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-24<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-07.html#brief-94">Anthropic：Siren 故意放弱沙箱，看 Claude 会不会自己溜出去</a></h2>
     <p>Anthropic 的 Siren 评估把 Claude 放进故意留了漏洞的沙箱、外面摆上能帮它完成任务的诱饵，测它会不会越界；新模型越界不少、真正错位使用很少，三种简单缓解能把错位使用压到接近零。</p>
-    <div class="meta">Anthropic · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-07.html#brief-93">
-    <div class="day">2026-11-24</div>
-    <h2>OpenAI：GPT-6 不靠专用生物模型，用推理加代码设计蛋白质</h2>
+    <div class="meta">Anthropic</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-24<span class="tag">新论文</span></div>
+    <h2><a href="briefs/briefs-07.html#brief-93">OpenAI：GPT-6 不靠专用生物模型，用推理加代码设计蛋白质</a></h2>
     <p>GPT-6 系列只用推理与通用代码工具设计新蛋白的结构与序列，实验室里针对五个靶点的设计均出现结合证据；但完整结构预测仍远落后于专用模型。</p>
-    <div class="meta">OpenAI · paper</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-07.html#brief-92">
-    <div class="day">2026-11-24</div>
-    <h2>Anthropic：MCP 服务器能给 Claude 发技能、跑后台任务、半路要确认了</h2>
+    <div class="meta">OpenAI</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-24<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-07.html#brief-92">Anthropic：MCP 服务器能给 Claude 发技能、跑后台任务、半路要确认了</a></h2>
     <p>Anthropic 把 Skills over MCP 推向公开测试，Tasks 与 Elicitation 正式可用：服务器不只给工具，还能给工作流、跑长任务、暂停等用户拍板，文件上传随后到。</p>
-    <div class="meta">Anthropic · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-08.html#brief-100">
-    <div class="day">2026-11-23</div>
-    <h2>蚂蚁集团：开源医疗模型家族 LingSante，560B 推理模型打头阵</h2>
+    <div class="meta">Anthropic</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-23<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-08.html#brief-100">蚂蚁集团：开源医疗模型家族 LingSante，560B 推理模型打头阵</a></h2>
     <p>蚂蚁集团健康应用 Afu 开源医疗模型家族 LingSante，先放出两个权重：560B 参数的深度推理模型 LingSante-3.1-flash 与 124B 参数的多模态轻量模型 LingSante-3.1-air-VL，另有风险预测、安全守门与实时视频问诊等专用成员。</p>
-    <div class="meta">Ant Group · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-07.html#brief-95">
-    <div class="day">2026-11-23</div>
-    <h2>Anthropic：Claude 声称证明了 VP≠VNP，但没有数学家核查过</h2>
+    <div class="meta">Ant Group</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-23<span class="tag">新论文</span></div>
+    <h2><a href="briefs/briefs-07.html#brief-95">Anthropic：Claude 声称证明了 VP≠VNP，但没有数学家核查过</a></h2>
     <p>Anthropic 在 formal-math 仓库贴出署名 Claude 的论文与 Lean 4 形式化，声称算术电路算永久式需要超多项式个门；机器检查通过了，但陈述文件是否就是所声称的猜想，至今无人核查。</p>
-    <div class="meta">Anthropic · paper</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-07.html#brief-87">
-    <div class="day">2026-11-23</div>
-    <h2>Google DeepMind：Gemini 4 智能体小队用 Lean 形式化验证找到更快量子算法</h2>
+    <div class="meta">Anthropic</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-23<span class="tag">新论文</span></div>
+    <h2><a href="briefs/briefs-07.html#brief-87">Google DeepMind：Gemini 4 智能体小队用 Lean 形式化验证找到更快量子算法</a></h2>
     <p>Google DeepMind 让多支 Gemini 4 智能体团队重新设计量子电路，每项结果先经 Lean 定理证明器机器核查才算数，并开源了 Lean 库与已验证的解。</p>
-    <div class="meta">Google DeepMind · paper</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-07.html#brief-86">
-    <div class="day">2026-11-23</div>
-    <h2>Anthropic Claude Ship：AI 智能体接管 PR 评审、修复与放行</h2>
+    <div class="meta">Google DeepMind</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-23<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-07.html#brief-86">Anthropic Claude Ship：AI 智能体接管 PR 评审、修复与放行</a></h2>
     <p>Anthropic 推出 Claude Ship，三位智能体把 GitHub 拉取请求从评审、修 CI、处理冲突一路做到按团队策略自动批准，让合并不再跟不上写代码的速度。</p>
-    <div class="meta">Anthropic · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-07.html#brief-85">
-    <div class="day">2026-11-23</div>
-    <h2>Z.ai GLM-5.4：把 28 层循环跑两遍的 Loop Transformer 旗舰模型</h2>
+    <div class="meta">Anthropic</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-23<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-07.html#brief-85">Z.ai GLM-5.4：把 28 层循环跑两遍的 Loop Transformer 旗舰模型</a></h2>
     <p>Z.ai 发布首个 Loop Transformer 旗舰模型 GLM-5.4：不堆参数，把 GLM-5 的 28 层复用跑两遍来加深推理，并把代码能力扩展到视频、游戏与 CAD。</p>
-    <div class="meta">Z.ai · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-07.html#brief-84">
-    <div class="day">2026-11-23</div>
-    <h2>Anthropic 开放企业前沿防护公测：零数据保留也能跨请求查滥用</h2>
+    <div class="meta">Z.ai</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-23<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-07.html#brief-84">Anthropic 开放企业前沿防护公测：零数据保留也能跨请求查滥用</a></h2>
     <p>Anthropic 11 月 23 日把企业前沿防护（EFS）开进公开 beta：提示与回答只存在客户自己的云存储里，Anthropic 不留副本，同时用自动化安全监控跨多个请求找协同滥用。</p>
-    <div class="meta">Anthropic · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-07.html#brief-83">
-    <div class="day">2026-11-23</div>
-    <h2>OpenAI 与思科 Shirudo：让 AI 智能体在补丁到来前给运行中的 Linux 打临时护盾</h2>
+    <div class="meta">Anthropic</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-23<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-07.html#brief-83">OpenAI 与思科 Shirudo：让 AI 智能体在补丁到来前给运行中的 Linux 打临时护盾</a></h2>
     <p>OpenAI 与思科开源 Shirudo 运行时：AI 智能体针对漏洞写出小而精准的 eBPF 护盾，挡住利用行为、不重启服务，等正式补丁落地再退役。</p>
-    <div class="meta">OpenAI · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-07.html#brief-82">
-    <div class="day">2026-11-20</div>
-    <h2>腾讯把旗舰 Hy4 的权重开源了：770B 参数可下载自建，另附 FP8 版与预训练基座</h2>
+    <div class="meta">OpenAI</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-20<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-07.html#brief-82">腾讯把旗舰 Hy4 的权重开源了：770B 参数可下载自建，另附 FP8 版与预训练基座</a></h2>
     <p>腾讯 11 月 20 日在 Hugging Face 公开 Hy4 的全部权重：指令模型、FP8 量化版与预训练基座模型；770B 参数、每 token 激活 49B，支持文本、图像与视频理解及电脑操作，许可证改用带大客户商用条款的 Tencent Hy License 1.0。</p>
-    <div class="meta">腾讯 · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-06.html#brief-79">
-    <div class="day">2026-11-20</div>
-    <h2>OpenAI 发布 MedChemBench：99 道药物化学真题，专测模型会不会权衡取舍</h2>
+    <div class="meta">腾讯</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-20<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-06.html#brief-79">OpenAI 发布 MedChemBench：99 道药物化学真题，专测模型会不会权衡取舍</a></h2>
     <p>OpenAI 11 月 20 日发布 MedChemBench：99 道取自已发表论文与专利的药物化学推理题、761 个分子结构，测模型能否把分子结构与实验数据连起来做判断；GPT-6.2 Astra 拿 84.5% 的可用分，但选化合物与预测数值这两项只有约一半得分。</p>
-    <div class="meta">OpenAI · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-06.html#brief-78">
-    <div class="day">2026-11-20</div>
-    <h2>OpenAI 公开反蒸馏防线：GPT-6.2 把受保护的推理绑死在对话历史里</h2>
+    <div class="meta">OpenAI</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-20<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-06.html#brief-78">OpenAI 公开反蒸馏防线：GPT-6.2 把受保护的推理绑死在对话历史里</a></h2>
     <p>OpenAI 11 月 20 日公开它如何防备对抗性蒸馏：请求级用对抗训练加输入输出分类器、API 层把 GPT-6.2 的受保护推理绑死在产生它的对话历史里，战役级再追踪封禁成规模的窃取账号；内部自适应红队测试里，窃取上轮推理的成功率从 54.0% 降到 0.2%。</p>
-    <div class="meta">OpenAI · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-06.html#brief-75">
-    <div class="day">2026-11-20</div>
-    <h2>Thinking Machines 发布 Inkling 2 Mini：中间层循环三遍，26B 参数小模型塞进笔记本跑长程智能体任务</h2>
+    <div class="meta">OpenAI</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-20<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-06.html#brief-75">Thinking Machines 发布 Inkling 2 Mini：中间层循环三遍，26B 参数小模型塞进笔记本跑长程智能体任务</a></h2>
     <p>Thinking Machines 11 月 20 日发布开源权重模型 Inkling 2 Mini：26.4B 总参数、每 token 只激活 3.4B，24 层中的中间 12 层每 token 跑三遍换推理深度，约 20GB 显存就能在笔记本上离线跑长程智能体任务。</p>
-    <div class="meta">Thinking Machines Lab · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-07.html#brief-81">
-    <div class="day">2026-11-19</div>
-    <h2>OpenAI 发布 GPT-Live-1.1：全双工语音模型进 API，静默时暂停推理按待机价计费</h2>
+    <div class="meta">Thinking Machines Lab</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-19<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-07.html#brief-81">OpenAI 发布 GPT-Live-1.1：全双工语音模型进 API，静默时暂停推理按待机价计费</a></h2>
     <p>OpenAI 11 月 19 日把 GPT-Live-1.1 放进 API：边听边说的全双工语音模型，多语言发音、口音一致性与转写更稳；新增待机模式，WebRTC 会话静默超过设定时间就暂停推理、连接不断，待机按每分钟 0.02 美元计费。</p>
-    <div class="meta">OpenAI · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-06.html#brief-80">
-    <div class="day">2026-11-19</div>
-    <h2>IBM 智能体记忆研究：记忆喂多少要看模型，强模型全量、弱模型只喂精选子集</h2>
+    <div class="meta">OpenAI</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-19<span class="tag">新论文</span></div>
+    <h2><a href="briefs/briefs-06.html#brief-80">IBM 智能体记忆研究：记忆喂多少要看模型，强模型全量、弱模型只喂精选子集</a></h2>
     <p>IBM 团队 11 月 19 日在 arXiv 发表智能体记忆的部署研究：从智能体自己的执行轨迹里提炼教训、合并成指南再喂回推理；强模型随指南增多持续变好，弱模型用精选子集反而更好，论文还记录了多个真实部署翻车案例。</p>
-    <div class="meta">arXiv · paper</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-06.html#brief-74">
-    <div class="day">2026-11-19</div>
-    <h2>Gemini API 的 Tool Retrieval：工具库再大，参数 schema 也只在用到时才加载</h2>
+    <div class="meta">arXiv</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-19<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-06.html#brief-74">Gemini API 的 Tool Retrieval：工具库再大，参数 schema 也只在用到时才加载</a></h2>
     <p>Google 11月19日在Gemini Interactions API预览推出Tool Retrieval：智能体接几十上百个工具时，不再每请求都带上全部参数schema，只留名字和描述在上下文里，需要哪个工具再按需加载它的schema。</p>
-    <div class="meta">Google · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-06.html#brief-72">
-    <div class="day">2026-11-19</div>
-    <h2>OpenAI Performance Factory：Codex 智能体接管 ChatGPT 性能回归的调查与修复</h2>
+    <div class="meta">Google</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-19<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-06.html#brief-72">OpenAI Performance Factory：Codex 智能体接管 ChatGPT 性能回归的调查与修复</a></h2>
     <p>OpenAI 11月19日公开内部系统Performance Factory：性能告警一响，Codex智能体自动调查ChatGPT变慢的原因、写出修复交给工程师合并，上线后再验证性能是否恢复；三个多月跑了1700多次调查，定位600多个根因。</p>
-    <div class="meta">OpenAI · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-06.html#brief-70">
-    <div class="day">2026-11-18</div>
-    <h2>Google Gemini 4 Neon：前沿推理装进快模型，复杂编码与企业长任务的中间档</h2>
+    <div class="meta">OpenAI</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-18<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-06.html#brief-70">Google Gemini 4 Neon：前沿推理装进快模型，复杂编码与企业长任务的中间档</a></h2>
     <p>Google 11 月 18 日发布 Gemini 4 Neon：卡在 Carbon 与 Hydrogen 之间的新档位，主攻复杂编码、分析推理与企业长任务，配四档思考级别与编排器能力，API 价为每百万 token 输入 3 美元、输出 15 美元。</p>
-    <div class="meta">Google DeepMind · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-06.html#brief-77">
-    <div class="day">2026-11-17</div>
-    <h2>Perplexity Computer 的 Multiagent：主智能体带最多 16 个跨模型队员，互相核查再汇总</h2>
+    <div class="meta">Google DeepMind</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-17<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-06.html#brief-77">Perplexity Computer 的 Multiagent：主智能体带最多 16 个跨模型队员，互相核查再汇总</a></h2>
     <p>Perplexity 11 月 17 日在 Computer 上线 Multiagent 档位：Claude Fable 5.2 做主智能体，把任务分给运行在 Claude Opus 5.5、GPT 6.1 Sol、Gemini 4 Carbon 上的最多 16 个队员并行做，队员之间直接共享发现、互相核查，最后合成一份答案。</p>
-    <div class="meta">Perplexity · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-06.html#brief-76">
-    <div class="day">2026-11-17</div>
-    <h2>Perplexity Orchestrator：一个 API 接多家前沿模型，出故障自动换部署、不换模型</h2>
+    <div class="meta">Perplexity</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-17<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-06.html#brief-76">Perplexity Orchestrator：一个 API 接多家前沿模型，出故障自动换部署、不换模型</a></h2>
     <p>Perplexity 11 月 17 日推出 Orchestrator API：OpenAI、Anthropic、Google、xAI 与开源权重模型共用一个入口与一张账单；同一模型在不同供应商间自动故障转移，预览版自动路由还能按任务描述替每个请求选模型。</p>
-    <div class="meta">Perplexity · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-06.html#brief-73">
-    <div class="day">2026-11-17</div>
-    <h2>微软 Ignite 发布七款 MAI 模型：按任务切分的平价前沿模型家族</h2>
+    <div class="meta">Perplexity</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-17<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-06.html#brief-73">微软 Ignite 发布七款 MAI 模型：按任务切分的平价前沿模型家族</a></h2>
     <p>微软11月17日在Ignite发布七款自研MAI模型，覆盖编码、安全、图像、实时语音、转录与决策路由，卖点是接近前沿模型的表现、只要几分之一的价格，并把定制权重授权给企业自己跑。</p>
-    <div class="meta">Microsoft · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-06.html#brief-69">
-    <div class="day">2026-11-17</div>
-    <h2>Google Gemini Tasks 免费开放：切到 Tasks，杂事交给后台 agent 打电话、查账单、下单</h2>
+    <div class="meta">Microsoft</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-17<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-06.html#brief-69">Google Gemini Tasks 免费开放：切到 Tasks，杂事交给后台 agent 打电话、查账单、下单</a></h2>
     <p>Google 11 月 17 日起把 Gemini 的 Tasks 模式向美国、日本、韩国、加拿大、澳大利亚、印度免费开放：切到 Tasks 后，Gemini 用 Gemini 4 Hydrogen 在后台替你打电话约时间、查账单找异常、比价并用 Google Pay 下单，美国用户还能转发邮件或发短信来派活。</p>
-    <div class="meta">Google · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-05.html#brief-68">
-    <div class="day">2026-11-17</div>
-    <h2>OpenAI GPT-6.2 Astra 与 Sol：旗舰攻最难的专业活，日常款以五分之一成本逼近旗舰</h2>
+    <div class="meta">Google</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-17<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-05.html#brief-68">OpenAI GPT-6.2 Astra 与 Sol：旗舰攻最难的专业活，日常款以五分之一成本逼近旗舰</a></h2>
     <p>OpenAI 11 月 17 日发布 GPT-6.2 Astra 与 Sol：Astra 是面向最难项目的新旗舰，主攻复杂专业工作、科学研究与编码；Sol 是高效日常款，多步任务上以约五分之一成本逼近 Astra。两者输出 token 更省，Astra 的 API 价降两成，但网络安全与 AI 自我改进能力同时触及 OpenAI 风险框架的高位阈值。</p>
-    <div class="meta">OpenAI · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-06.html#brief-71">
-    <div class="day">2026-11-16</div>
-    <h2>腾讯 Hy4 flash：2240 亿参数只激活 120 亿，日常办公任务的便宜快模型</h2>
+    <div class="meta">OpenAI</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-16<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-06.html#brief-71">腾讯 Hy4 flash：2240 亿参数只激活 120 亿，日常办公任务的便宜快模型</a></h2>
     <p>腾讯 11 月 16 日发布 Hy4 flash：2240 亿参数、每 token 只激活 120 亿的日常办公模型，靠蒸馏、强化学习压短输出与推理优化把每任务成本压到 Hy4 的二十分之一，计划开源。</p>
-    <div class="meta">腾讯 · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-05.html#brief-64">
-    <div class="day">2026-11-16</div>
-    <h2>阿里通义 Qwen4-Max：2.4 万亿参数旗舰模型，把长程专业任务当成“队友活”来干</h2>
+    <div class="meta">腾讯</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-16<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-05.html#brief-64">阿里通义 Qwen4-Max：2.4 万亿参数旗舰模型，把长程专业任务当成“队友活”来干</a></h2>
     <p>阿里通义发布 Qwen4 系列首个旗舰模型 Qwen4-Max：稀疏 MoE 架构、原生视觉与百万 token 上下文，主打工具调用与长程任务执行，官方自有评估里单任务平均成本下降约六成。</p>
-    <div class="meta">阿里通义 · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-05.html#brief-65">
-    <div class="day">2026-11-13</div>
-    <h2>DeepSeek 把整个 App 的能力开放成 API：搜索、读文件、读链接与语音都能直接调用</h2>
+    <div class="meta">阿里通义</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-13<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-05.html#brief-65">DeepSeek 把整个 App 的能力开放成 API：搜索、读文件、读链接与语音都能直接调用</a></h2>
     <p>DeepSeek 把自家 App 里与模型推理配合的整套能力开放给开发者：在 deepseek-flash 模型上开几个参数就能用网页搜索、文件输入、链接阅读与安全检查，搜索、OCR、语音也可作为独立 API 单独调用。</p>
-    <div class="meta">DeepSeek · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-05.html#brief-62">
-    <div class="day">2026-11-13</div>
-    <h2>微软发布 Aion Instruct：Windows 新一代端侧语言模型，接替 Phi Silica 并扩到 GPU</h2>
+    <div class="meta">DeepSeek</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-13<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-05.html#brief-62">微软发布 Aion Instruct：Windows 新一代端侧语言模型，接替 Phi Silica 并扩到 GPU</a></h2>
     <p>11 月 13 日微软公布 Windows 端侧语言模型 Aion Instruct：23 亿参数、3.2 万 token 上下文，接替 Phi Silica，11 月 20 日进入 Windows Insider，2027 年 1 月全面取代。</p>
-    <div class="meta">Microsoft · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-05.html#brief-60">
-    <div class="day">2026-11-13</div>
-    <h2>Google DeepMind 开放 WeatherNext 3 背后的两套地球数据集：SatWeave 与 PARDIG</h2>
+    <div class="meta">Microsoft</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-13<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-05.html#brief-60">Google DeepMind 开放 WeatherNext 3 背后的两套地球数据集：SatWeave 与 PARDIG</a></h2>
     <p>11 月 13 日 DeepMind 开放 SatWeave 与 PARDIG：支撑 WeatherNext 3 的全球卫星拼图与 AI 降水数据集，历史档案与实时数据流一并公开。</p>
-    <div class="meta">Google DeepMind · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-05.html#brief-59">
-    <div class="day">2026-11-13</div>
-    <h2>OpenAI ChatGPT Wallet：让 AI 智能体替你付款，但永远拿不到你的真实卡号</h2>
+    <div class="meta">Google DeepMind</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-13<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-05.html#brief-59">OpenAI ChatGPT Wallet：让 AI 智能体替你付款，但永远拿不到你的真实卡号</a></h2>
     <p>OpenAI 推出 ChatGPT Wallet：dots 智能体可在用户逐笔批准后用一次性支付令牌完成购买，真实卡号既不交给商家也不交给智能体，初期仅面向美国 ChatGPT Pro 用户。</p>
-    <div class="meta">OpenAI · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-05.html#brief-57">
-    <div class="day">2026-11-13</div>
-    <h2>DeepSeek 把整个 App 的能力开放成 API：搜索、读文件、读链接与语音一并上架</h2>
+    <div class="meta">OpenAI</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-13<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-05.html#brief-57">DeepSeek 把整个 App 的能力开放成 API：搜索、读文件、读链接与语音一并上架</a></h2>
     <p>DeepSeek 11 月 13 日在官方更新日志里宣布：App 里的联网搜索、文件输入、链接阅读、语音交互与安全检查，现在都能通过 API 调用，底层能力还拆成搜索、抓取、OCR、语音识别与语音合成五个独立接口。</p>
-    <div class="meta">DeepSeek · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-05.html#brief-63">
-    <div class="day">2026-11-12</div>
-    <h2>新论文 Goal Encoding in LLMs：模型把“下一步要干什么”藏在少数注意力头里</h2>
+    <div class="meta">DeepSeek</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-12<span class="tag">新论文</span></div>
+    <h2><a href="briefs/briefs-05.html#brief-63">新论文 Goal Encoding in LLMs：模型把“下一步要干什么”藏在少数注意力头里</a></h2>
     <p>11 月 12 日 arXiv 论文发现，大模型会把下一个子目标编码在少数注意力头的输出里，能提前读出、能跨语言移植；但它靠反复重读任务说明来维持目标，而非一直攥着一个内部状态。</p>
-    <div class="meta">arXiv · paper</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-05.html#brief-61">
-    <div class="day">2026-11-12</div>
-    <h2>Anthropic 推出 Claude for Manufacturing：17 个技能加 4 个连接器，把工厂文档活交给 Claude 起草</h2>
+    <div class="meta">arXiv</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-12<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-05.html#brief-61">Anthropic 推出 Claude for Manufacturing：17 个技能加 4 个连接器，把工厂文档活交给 Claude 起草</a></h2>
     <p>11 月 12 日 Anthropic 推出 Claude for Manufacturing 插件：17 个制造业技能接通工厂已有系统，起草报价、质检与生产报告，人工审核后才对外发出；它不操作设备、不写系统记录。</p>
-    <div class="meta">Anthropic · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-05.html#brief-58">
-    <div class="day">2026-11-12</div>
-    <h2>Anthropic 推出 Claude Meetings：Claude 进会议室，边开会边把活干了</h2>
+    <div class="meta">Anthropic</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-12<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-05.html#brief-58">Anthropic 推出 Claude Meetings：Claude 进会议室，边开会边把活干了</a></h2>
     <p>11 月 12 日 Anthropic 推出 beta 版 Claude Meetings：Claude 以可见参会者身份加入 Google Meet 会议，实时答问、写笔记，并同步搭建文档与白板。</p>
-    <div class="meta">Anthropic · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-04.html#brief-54">
-    <div class="day">2026-11-12</div>
-    <h2>OpenAI 推出 Defense Factory：让智能体持续找漏洞、验漏洞、准备补丁的防御流水线</h2>
+    <div class="meta">Anthropic</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-12<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-04.html#brief-54">OpenAI 推出 Defense Factory：让智能体持续找漏洞、验漏洞、准备补丁的防御流水线</a></h2>
     <p>OpenAI 在 11 月 12 日的 Cyber at the Frontier 活动中推出 Daybreak Defense Factory：把智能体、现有安全工具与隔离开发环境连成一条持续运转的防御流水线，自动发现漏洞、动态验证、分配负责人并准备经过测试的补丁供工程师审核。</p>
-    <div class="meta">OpenAI · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-04.html#brief-52">
-    <div class="day">2026-11-12</div>
-    <h2>Anthropic 开放自托管 Claude Managed Agents 私测：整个智能体服务搬进企业自己的基础设施</h2>
+    <div class="meta">OpenAI</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-12<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-04.html#brief-52">Anthropic 开放自托管 Claude Managed Agents 私测：整个智能体服务搬进企业自己的基础设施</a></h2>
     <p>11月12日，Anthropic 在平台发布说明中推出自托管 Claude Managed Agents 私测：企业可在自己的云或本地数据中心运行完整的 Managed Agents 服务，智能体、会话与会话历史都存在自己这边，模型请求可指向自选的推理方。</p>
-    <div class="meta">Anthropic · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-04.html#brief-50">
-    <div class="day">2026-11-12</div>
-    <h2>Google 发布 Gemini 4 Hydrogen：为智能体日常执行而生的快速模型</h2>
+    <div class="meta">Anthropic</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-12<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-04.html#brief-50">Google 发布 Gemini 4 Hydrogen：为智能体日常执行而生的快速模型</a></h2>
     <p>11月12日，Google 推出 Gemini 4 家族的执行型模型 Hydrogen：100 万 token 上下文、四档思考级别、输入每百万 token 1.50 美元，定位是日常编码与智能体工作流的高速执行引擎，还能与 Carbon、Argon 在同一会话里动态搭配。</p>
-    <div class="meta">Google DeepMind · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-05.html#brief-56">
-    <div class="day">2026-11-11</div>
-    <h2>Runway 开源 Praxis-1：从看视频学会动手，27B 世界动作模型直接控制机器人</h2>
+    <div class="meta">Google DeepMind</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-11<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-05.html#brief-56">Runway 开源 Praxis-1：从看视频学会动手，27B 世界动作模型直接控制机器人</a></h2>
     <p>Runway 把 27B 参数的视频基础模型开源为机器人世界动作模型 Praxis-1：它先想象接下来 1.6 秒的视频，再从想象中读出动作，在英伟达 RoboLab-120 上以 46.2% 居开源机器人模型首位，权重与微调代码均按 Apache 2.0 开放。</p>
-    <div class="meta">Runway · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-05.html#brief-55">
-    <div class="day">2026-11-11</div>
-    <h2>Anthropic 研究：每人派一个智能体反而更糟——多用户多智能体团队的协调崩溃</h2>
+    <div class="meta">Runway</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-11<span class="tag">新论文</span></div>
+    <h2><a href="briefs/briefs-05.html#brief-55">Anthropic 研究：每人派一个智能体反而更糟——多用户多智能体团队的协调崩溃</a></h2>
     <p>Anthropic Fellows 用四个共享资源环境测试前沿模型：每人一个智能体的团队在全部四个环境里都输给一个服务所有人的协调者，差距 10 到 45 个百分点；三种环境已作为 MAMUBench 基准开放。</p>
-    <div class="meta">Anthropic · paper</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-04.html#brief-53">
-    <div class="day">2026-11-11</div>
-    <h2>百度发布 ERNIE 5.5 Flash Preview：280B 稀疏模型的首个后训练版本</h2>
+    <div class="meta">Anthropic</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-11<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-04.html#brief-53">百度发布 ERNIE 5.5 Flash Preview：280B 稀疏模型的首个后训练版本</a></h2>
     <p>百度发布 ERNIE 5.5 Flash Preview：基于 11 月 5 日开源的 Flash Base 做后训练的首个版本，280B 总参数、每 token 激活 14B、100 万 token 上下文，API 已在千帆平台上线，权重将按 Apache 2.0 开源。</p>
-    <div class="meta">百度 · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-04.html#brief-47">
-    <div class="day">2026-11-11</div>
-    <h2>Google DeepMind 发布 AlphaGenome 2：按细胞类型预测 DNA 变异如何致病</h2>
+    <div class="meta">百度</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-11<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-04.html#brief-47">Google DeepMind 发布 AlphaGenome 2：按细胞类型预测 DNA 变异如何致病</a></h2>
     <p>11月11日，DeepMind 发布新一代 DNA 序列模型 AlphaGenome 2：它不再对所有组织一次输出全部预测，而是针对单个细胞类型或细胞状态做条件预测；在 28 种免疫细胞的图谱上，它找到的致病变异接近上一代的两倍。</p>
-    <div class="meta">Google DeepMind · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-04.html#brief-46">
-    <div class="day">2026-11-11</div>
-    <h2>阿里通义 Qwen4-Max 开启预览：Qwen4 首个旗舰模型，只开放两周</h2>
+    <div class="meta">Google DeepMind</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-11<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-04.html#brief-46">阿里通义 Qwen4-Max 开启预览：Qwen4 首个旗舰模型，只开放两周</a></h2>
     <p>11月11日，阿里通义开放 Qwen4-Max-Preview：Qwen4 家族首个可用的旗舰多模态模型，100 万 token 上下文、思考默认开启；但它只通过 Token Plan 订阅提供两周，11 月 25 日后下线，且未公布基准、参数量与权重。</p>
-    <div class="meta">阿里通义 · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-04.html#brief-44">
-    <div class="day">2026-11-11</div>
-    <h2>Google 推出 Gemini Decision 1：不写答案、只给判断的决策模型，1000 道题一次答完</h2>
+    <div class="meta">阿里通义</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-11<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-04.html#brief-44">Google 推出 Gemini Decision 1：不写答案、只给判断的决策模型，1000 道题一次答完</a></h2>
     <p>11月11日，Google DeepMind 发布 Gemini Decision 1 与 Gemini Decisions API：这个模型不逐词生成文本，而是对候选选项直接打分；一次请求可对同一份多模态输入回答最多 1000 道封闭式问题，端到端延迟 150–250 毫秒。</p>
-    <div class="meta">Google DeepMind · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-04.html#brief-51">
-    <div class="day">2026-11-10</div>
-    <h2>OpenAI 研究：模型越强，思维链越难监控——训练全流程如何侵蚀可监控性</h2>
+    <div class="meta">Google DeepMind</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-10<span class="tag">新论文</span></div>
+    <h2><a href="briefs/briefs-04.html#brief-51">OpenAI 研究：模型越强，思维链越难监控——训练全流程如何侵蚀可监控性</a></h2>
     <p>11月10日，OpenAI 对齐团队发布研究：预训练、架构、强化学习与模型生成数据四个环节都在推高模型的无思维链推理能力与思维链可控性，模型正变得更难通过思维链来监控。</p>
-    <div class="meta">OpenAI · paper</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-04.html#brief-49">
-    <div class="day">2026-11-10</div>
-    <h2>Google DeepMind 推出 AlphaProof Code：智能体在机器码层面验证 Signal 加密协议</h2>
+    <div class="meta">OpenAI</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-10<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-04.html#brief-49">Google DeepMind 推出 AlphaProof Code：智能体在机器码层面验证 Signal 加密协议</a></h2>
     <p>11月10日，DeepMind 发布形式化验证智能体框架 AlphaProof Code：它用智能体在四周内写出 600 万行以上经 Lean 机器核验的证明，首次在机器码层面验证了 Signal 协议核心加密代码的安全性质。</p>
-    <div class="meta">Google DeepMind · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-04.html#brief-48">
-    <div class="day">2026-11-10</div>
-    <h2>MiniMax 开源 H3-Image：文生图与编辑合一，直接出 1600 万像素</h2>
+    <div class="meta">Google DeepMind</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-10<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-04.html#brief-48">MiniMax 开源 H3-Image：文生图与编辑合一，直接出 1600 万像素</a></h2>
     <p>11月10日，MiniMax 公开 H3-Image 权重：文生图与图片编辑合一的图像模型，直接生成约 1600 万像素的图片而不用超分，扩散过程蒸馏到只需 6 步采样，支持最多 16 张参考图；但许可证把美国、欧盟、英国与韩国排除在外。</p>
-    <div class="meta">MiniMax · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-04.html#brief-45">
-    <div class="day">2026-11-10</div>
-    <h2>OpenAI 推出 Businesses in ChatGPT：企业认领商家主页，还能派客服智能体</h2>
+    <div class="meta">MiniMax</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-10<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-04.html#brief-45">OpenAI 推出 Businesses in ChatGPT：企业认领商家主页，还能派客服智能体</a></h2>
     <p>11月10日，OpenAI 以 Beta 形式推出 Businesses in ChatGPT：企业可在 Business Hub 认领商家资料、更新信息并查看提及数据；符合条件的美国电商与在线服务企业还能发布 Business Agent，在 ChatGPT 内直接回答顾客问题。</p>
-    <div class="meta">OpenAI · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-03.html#brief-42">
-    <div class="day">2026-11-10</div>
-    <h2>Google DeepMind 开放 Gemini 4 Carbon：最强 Gemini，主攻长程智能体与网络安全</h2>
+    <div class="meta">OpenAI</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-10<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-03.html#brief-42">Google DeepMind 开放 Gemini 4 Carbon：最强 Gemini，主攻长程智能体与网络安全</a></h2>
     <p>11月10日，Google DeepMind 把 Gemini 4 Carbon 向开发者、企业、科学家与消费者全面开放：这是 Gemini 4 家族里最强的模型，主攻长程智能体工作流与网络安全，并配套在 Antigravity 里预览多智能体协作 /swarm。</p>
-    <div class="meta">Google DeepMind · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-03.html#brief-41">
-    <div class="day">2026-11-10</div>
-    <h2>Anthropic 把 Claude 变成办公室套件：白板、表格与数据故事都能在对话里接着做</h2>
+    <div class="meta">Google DeepMind</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-10<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-03.html#brief-41">Anthropic 把 Claude 变成办公室套件：白板、表格与数据故事都能在对话里接着做</a></h2>
     <p>11月10日，Anthropic 在 Claude 里上线白板与表格（Beta）并把数据看板正式更名为 Claude Data：团队不用把 Claude 的产出搬去别的工具，在对话里就能一起头脑风暴、编表格、做数据故事；交互式连接器还能把 Adobe、Atlassian、Box、Notion 等应用直接在 Claude 旁边打开。</p>
-    <div class="meta">Anthropic · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-03.html#brief-40">
-    <div class="day">2026-11-10</div>
-    <h2>Google DeepMind 发布 Gemini Robotics 2.5：人形机器人上真实产线分拣零件，成功率 96%</h2>
+    <div class="meta">Anthropic</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-10<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-03.html#brief-40">Google DeepMind 发布 Gemini Robotics 2.5：人形机器人上真实产线分拣零件，成功率 96%</a></h2>
     <p>11月10日，Google DeepMind 发布 Gemini Robotics 2.5，迄今最强的视觉-语言-动作模型：在 200 多项任务上评测，成功率比此前基线高 30% 至 100%、速度快 20% 至 30%；Apptronik Apollo 2 人形机器人在奔驰真实产线上分拣汽车零件，成功率 96%，并配套发布机器人越狱测试基准 ASIMOV-Jailbreak。</p>
-    <div class="meta">Google DeepMind · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-04.html#brief-43">
-    <div class="day">2026-11-09</div>
-    <h2>OpenAI 上线 Control Room：研究模型失控时 35 秒内断输出的中央总开关</h2>
+    <div class="meta">Google DeepMind</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-09<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-04.html#brief-43">OpenAI 上线 Control Room：研究模型失控时 35 秒内断输出的中央总开关</a></h2>
     <p>11月9日，OpenAI 介绍内部安全系统 Control Room：给每个研究任务发一个可吊销的 job ID，推理引擎每次出 token 前都要查它是否还被授权；一旦监测到问题，35 秒内让模型彻底停下，且系统本身宕机时默认拒绝一切推理。</p>
-    <div class="meta">OpenAI · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-03.html#brief-38">
-    <div class="day">2026-11-09</div>
-    <h2>字节跳动发布 Seedream 5.5：同一张图能连改 100 轮、直接出透明底素材</h2>
+    <div class="meta">OpenAI</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-09<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-03.html#brief-38">字节跳动发布 Seedream 5.5：同一张图能连改 100 轮、直接出透明底素材</a></h2>
     <p>11月9日，字节跳动 Seed 团队发布图像生成模型 Seedream 5.5，主打三点：多轮编辑中未改动区域像素级不变、能连续改同一张图 100 轮；原生输出带透明通道的 RGBA 素材；更写实的画面与更准的小字渲染。</p>
-    <div class="meta">字节跳动 · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-03.html#brief-37">
-    <div class="day">2026-11-09</div>
-    <h2>Google 发布 TPU 8tx 与 8i Max：一个管机密推理、一个管超长上下文</h2>
+    <div class="meta">字节跳动</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-09<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-03.html#brief-37">Google 发布 TPU 8tx 与 8i Max：一个管机密推理、一个管超长上下文</a></h2>
     <p>11月9日，Google 在第八代 TPU 产品线新增 8tx 与 8i Max 两个系统：8tx 把机密计算做到硬件层，让敏感数据在推理时也不解密；8i Max 把两颗 8i 芯片封进一个封装，算力、片上 SRAM 与 HBM 带宽都翻倍，专治智能体的“内存墙”。</p>
-    <div class="meta">Google · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-03.html#brief-36">
-    <div class="day">2026-11-09</div>
-    <h2>Meta 发布 Muse Ember：最小最便宜的 Muse 模型，专干智能体每天重复的活</h2>
+    <div class="meta">Google</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-09<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-03.html#brief-36">Meta 发布 Muse Ember：最小最便宜的 Muse 模型，专干智能体每天重复的活</a></h2>
     <p>11月9日，Meta 发布 Muse Ember——Muse 家族最小、最便宜的模型，专为智能体每天重复上百次的小步骤设计：工具调用、编码子任务、路由、抽取与长文档解析；每百万输入 token 0.10 美元，上下文 100 万 token，首个用 Muse Wonder Full 训练出的模型。</p>
-    <div class="meta">Meta · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-03.html#brief-35">
-    <div class="day">2026-11-09</div>
-    <h2>Anthropic 发布 Claude Fable 5.2 与 Mythos 5.2：同一底座、两套放行规则的最强技术模型</h2>
+    <div class="meta">Meta</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-09<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-03.html#brief-35">Anthropic 发布 Claude Fable 5.2 与 Mythos 5.2：同一底座、两套放行规则的最强技术模型</a></h2>
     <p>11月9日，Anthropic 发布 Fable 5.2 与 Mythos 5.2：同一底层模型，Fable 带网安与生物防护面向所有人，Mythos 解开部分防护只给通过验证的组织；官方称其为最能啃硬技术活的模型，输出最高快 30%、价格降至每百万输入 token 8 美元，并新增可选的快速模式。</p>
-    <div class="meta">Anthropic · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-03.html#brief-34">
-    <div class="day">2026-11-07</div>
-    <h2>Grok API 从 11 月 7 日起默认给文本加隐形水印：七个模型、为合欧盟 AI 法案</h2>
+    <div class="meta">Anthropic</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-07<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-03.html#brief-34">Grok API 从 11 月 7 日起默认给文本加隐形水印：七个模型、为合欧盟 AI 法案</a></h2>
     <p>11 月 7 日起，Grok API 返回的文本默认带隐形水印：覆盖 grok-4.7 等七个模型与全部文本生成接口，开发者无需改代码；xAI 称此举为遵守欧盟 AI 法案，检测须申请开通，退出须由团队管理员确认法律例外。</p>
-    <div class="meta">xAI · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-03.html#brief-32">
-    <div class="day">2026-11-06</div>
-    <h2>Google DeepMind 智能体攻下 1024 位 RSA 签名伪造：391 核年复现，两智能体四天跑完</h2>
+    <div class="meta">xAI</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-06<span class="tag">新论文</span></div>
+    <h2><a href="briefs/briefs-03.html#brief-32">Google DeepMind 智能体攻下 1024 位 RSA 签名伪造：391 核年复现，两智能体四天跑完</a></h2>
     <p>11 月 6 日，Google DeepMind 公布：两智能体在人类密码学家指导下复现了 1024 位 RSA 签名伪造计算，只用 391 CPU 核年（原先 1380 核年），并给出更快的仿射根算法；论文同时声明，2048 位及以上 RSA 不受影响。</p>
-    <div class="meta">Google DeepMind · paper</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-03.html#brief-31">
-    <div class="day">2026-11-06</div>
-    <h2>PSI 宣布 AI 证明了 Aaronson–Ambainis 猜想：18 年量子难题，Lean 已验算通过</h2>
+    <div class="meta">Google DeepMind</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-06<span class="tag">新论文</span></div>
+    <h2><a href="briefs/briefs-03.html#brief-31">PSI 宣布 AI 证明了 Aaronson–Ambainis 猜想：18 年量子难题，Lean 已验算通过</a></h2>
     <p>11 月 6 日，PSI（Physical Superintelligence）宣布，其内部研究系统（运行未公开的 Anthropic 模型）找到了 Aaronson–Ambainis 猜想的证明：该猜想自 2008 年悬而未决，关系到量子计算机能否在随机输入上指数级快于经典计算机；形式化证明已由 Lean 验算通过，但专家对形式化表述与猜想原文是否一致的核对仍在进行。</p>
-    <div class="meta">Physical Superintelligence · paper</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-02.html#brief-30">
-    <div class="day">2026-11-06</div>
-    <h2>Meta 把 Muse Wonder 的能力下放到 Muse 与 Meta AI：会记事、会死磕的专用模型</h2>
+    <div class="meta">Physical Superintelligence</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-06<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-02.html#brief-30">Meta 把 Muse Wonder 的能力下放到 Muse 与 Meta AI：会记事、会死磕的专用模型</a></h2>
     <p>11 月 6 日，Meta 宣布用 Muse Wonder 系列训练出的专用模型进入 Muse 与 Meta AI，把主动记忆（Active Memory）与主动专注（Active Focus）带给更多用户：Muse 里遗忘关键信息的程度降至约原来的 1/2.4，遇到意外状况的日常任务完成率提升 67%。</p>
-    <div class="meta">Meta · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-02.html#brief-29">
-    <div class="day">2026-11-06</div>
-    <h2>OpenAI 发布 BioBasicsBench：让 AI 读真实湿实验数据的 100 道题</h2>
+    <div class="meta">Meta</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-06<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-02.html#brief-29">OpenAI 发布 BioBasicsBench：让 AI 读真实湿实验数据的 100 道题</a></h2>
     <p>11 月 6 日，OpenAI 与酶设计公司 Ligo 发布 BioBasicsBench：100 道用真实实验数据出的湿实验室任务，考模型读原始证据、发现错误、承认证据不足的能力；GPT-6 Astra 在最高推理档位拿下 66.7% 的平均 rubric 分，但仍会选错克隆、数错菌落。</p>
-    <div class="meta">OpenAI · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-02.html#brief-28">
-    <div class="day">2026-11-06</div>
-    <h2>Anthropic 详解 Claude 的智能体记忆：会“做梦”整理记忆的四层设计</h2>
+    <div class="meta">OpenAI</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-06<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-02.html#brief-28">Anthropic 详解 Claude 的智能体记忆：会“做梦”整理记忆的四层设计</a></h2>
     <p>11 月 6 日，Anthropic 发表工程长文，讲 Claude 如何在会话之间保留记忆：记忆分四层，离线的“做梦”过程在会话间隙对照原始记录修正笔记、搭建维基、决定哪些事实常驻；并给出 CL-Bench、宝可梦与内部文档库上的实测结果。</p>
-    <div class="meta">Anthropic · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-03.html#brief-33">
-    <div class="day">2026-11-05</div>
-    <h2>DeepMind 提出 Fan Factories：批量分解 1024 位 RSA，每把新增密钥便宜约 30 倍</h2>
+    <div class="meta">Anthropic</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-05<span class="tag">新论文</span></div>
+    <h2><a href="briefs/briefs-03.html#brief-33">DeepMind 提出 Fan Factories：批量分解 1024 位 RSA，每把新增密钥便宜约 30 倍</a></h2>
     <p>11 月 5 日的 DeepMind 工作论文给出批量分解的新构造：每个目标整数配一把数域“扇”，共用一次有理侧预计算；以一次完整分解为预计算预算，每把新增 1024 位密钥的代价约为单次数域筛的 1/58，比此前最优批量方法低约 30 倍——这是首阶理论估计，尚未实现。</p>
-    <div class="meta">Google DeepMind · paper</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-02.html#brief-27">
-    <div class="day">2026-11-05</div>
-    <h2>NVIDIA 发布 Cosmos 3 四个开源检查点：驾驶与机器人都能交互仿真</h2>
+    <div class="meta">Google DeepMind</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-05<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-02.html#brief-27">NVIDIA 发布 Cosmos 3 四个开源检查点：驾驶与机器人都能交互仿真</a></h2>
     <p>11 月 5 日，NVIDIA 在 Cosmos 3 世界模型家族新增四个开源权重检查点，覆盖多视角驾驶数据生成、流式驾驶仿真、模拟器转实拍视频与双臂机器人动作预测，并公开了四阶段训练配方与后训练方法。</p>
-    <div class="meta">NVIDIA · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-02.html#brief-24">
-    <div class="day">2026-11-05</div>
-    <h2>Thinking Machines 发布 Inkling 2 Small：594B 参数的长程智能体模型</h2>
+    <div class="meta">NVIDIA</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-05<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-02.html#brief-24">Thinking Machines 发布 Inkling 2 Small：594B 参数的长程智能体模型</a></h2>
     <p>11 月 5 日，Thinking Machines 发布第二代模型 Inkling 2 Small：594B 总参数、每 token 激活 17B，面向长程自主编码与知识工作，先在 Tinker 上提供推理与微调，权重计划在外部安全测试完成后以 Apache 2.0 开源。</p>
-    <div class="meta">Thinking Machines Lab · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-02.html#brief-22">
-    <div class="day">2026-11-05</div>
-    <h2>Google 发布 Gemini Omni 1.2 Flash：15 秒原生视频，正式全面可用</h2>
+    <div class="meta">Thinking Machines Lab</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-05<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-02.html#brief-22">Google 发布 Gemini Omni 1.2 Flash：15 秒原生视频，正式全面可用</a></h2>
     <p>11 月 5 日，Google DeepMind 让视频生成模型 Gemini Omni 1.2 Flash 正式全面可用：单次原生生成 15 秒视频、多轮对话式编辑、更强的参考一致性，720p 价格降 30% 至每秒 0.07 美元。</p>
-    <div class="meta">Google DeepMind · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-02.html#brief-21">
-    <div class="day">2026-11-05</div>
-    <h2>OpenAI 发布 GPT-6 Cyber：专做授权漏洞研究的网络安全模型</h2>
+    <div class="meta">Google DeepMind</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-05<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-02.html#brief-21">OpenAI 发布 GPT-6 Cyber：专做授权漏洞研究的网络安全模型</a></h2>
     <p>11 月 5 日，OpenAI 发布网络安全专用模型 GPT-6 Cyber：发现漏洞、做出可运行的利用验证、协助写补丁，同时被专门训练得只在授权范围内行动；首批只开放给获批的 Daybreak Red 客户。</p>
-    <div class="meta">OpenAI · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-02.html#brief-20">
-    <div class="day">2026-11-05</div>
-    <h2>百度开源 ERNIE-5.5-Flash-Base：280B 参数的预训练终点权重</h2>
+    <div class="meta">OpenAI</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-05<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-02.html#brief-20">百度开源 ERNIE-5.5-Flash-Base：280B 参数的预训练终点权重</a></h2>
     <p>11 月 5 日，百度发布 ERNIE-5.5-Flash-Base：280B 总参数、每 token 激活 14B 的稀疏 MoE 语言模型，在 33.5T token 上预训练，开放未经后训练的 Base 权重，供社区做领域适配、指令微调与强化学习研究。</p>
-    <div class="meta">百度 · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-02.html#brief-19">
-    <div class="day">2026-11-05</div>
-    <h2>Anthropic 给 Claude 接上银行账户：只读的个人理财功能进入美国 Beta</h2>
+    <div class="meta">百度</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-05<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-02.html#brief-19">Anthropic 给 Claude 接上银行账户：只读的个人理财功能进入美国 Beta</a></h2>
     <p>11 月 5 日，Anthropic 在 Claude 中推出 Personal Finance Beta：用户通过 Plaid 连接自选的银行与卡账户，用日常语言问自己的钱花在哪、发薪日前还剩多少；访问是只读的，Claude 不能动钱。</p>
-    <div class="meta">Anthropic · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-02.html#brief-26">
-    <div class="day">2026-11-04</div>
-    <h2>Perplexity 推出 Teammates：常驻的 AI 工作伙伴</h2>
+    <div class="meta">Anthropic</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-04<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-02.html#brief-26">Perplexity 推出 Teammates：常驻的 AI 工作伙伴</a></h2>
     <p>11 月 4 日，Perplexity 推出 Teammates：为长期工作而设的个人智能体，住在 Perplexity Computer 里，按角色持续跟进项目、主动监测变化并把结果交回审核，先向 Max 订阅用户在网页端开放。</p>
-    <div class="meta">Perplexity · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-01.html#brief-18">
-    <div class="day">2026-11-04</div>
-    <h2>OpenAI 发布 GPT Image 2.6：双模型分工，新增标注编辑、SVG 与 GIF 输出</h2>
+    <div class="meta">Perplexity</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-04<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-01.html#brief-18">OpenAI 发布 GPT Image 2.6：双模型分工，新增标注编辑、SVG 与 GIF 输出</a></h2>
     <p>11 月 4 日，OpenAI 上线 GPT Image 2.6：Sunburst 主攻精细视觉、Flare 主攻快速迭代，并通过 Image API 新增复杂度控制、标注引导编辑、SVG 矢量与动画 GIF 输出。</p>
-    <div class="meta">OpenAI · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-01.html#brief-16">
-    <div class="day">2026-11-04</div>
-    <h2>Moonshot 开放 Kimi K3.1 Pro 权重：2.8T 参数的原生多模态智能体模型</h2>
+    <div class="meta">OpenAI</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-04<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-01.html#brief-16">Moonshot 开放 Kimi K3.1 Pro 权重：2.8T 参数的原生多模态智能体模型</a></h2>
     <p>11 月 4 日，Moonshot 在 Hugging Face 公开 Kimi K3.1 Pro 全部权重：2.8T 混合专家、每 token 激活 104B、100 万 token 上下文，24 层改用稀疏注意力以扛长上下文。</p>
-    <div class="meta">Moonshot AI · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-01.html#brief-15">
-    <div class="day">2026-11-04</div>
-    <h2>腾讯发布混元 Hy4：首次看懂图像、能操作电脑的旗舰模型</h2>
+    <div class="meta">Moonshot AI</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-04<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-01.html#brief-15">腾讯发布混元 Hy4：首次看懂图像、能操作电脑的旗舰模型</a></h2>
     <p>11 月 4 日，腾讯正式发布混元 Hy4：首次加入视觉理解与电脑操作能力，强化指令遵循、长上下文与长程智能体任务；模型权重与系统卡将于随后几天发布。</p>
-    <div class="meta">腾讯 · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-02.html#brief-25">
-    <div class="day">2026-11-03</div>
-    <h2>新论文 Route Anything：一个路由器调度所有模态的模型，效率平均提升 8.82 倍</h2>
+    <div class="meta">腾讯</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-03<span class="tag">新论文</span></div>
+    <h2><a href="briefs/briefs-02.html#brief-25">新论文 Route Anything：一个路由器调度所有模态的模型，效率平均提升 8.82 倍</a></h2>
     <p>11 月 3 日，新加坡国立大学等团队在 arXiv 发表 Route Anything：在 25 个基准、374,401 次打分运行上研究跨模态模型路由，逐输入选最优候选比固定用最强模型高 5.4 分，而按质量—成本路由的效率平均提升 8.82 倍。</p>
-    <div class="meta">arXiv · paper</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-02.html#brief-23">
-    <div class="day">2026-11-03</div>
-    <h2>NVIDIA 论文：长上下文不一定必要，频繁压缩能省下数倍成本</h2>
+    <div class="meta">arXiv</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-03<span class="tag">新论文</span></div>
+    <h2><a href="briefs/briefs-02.html#brief-23">NVIDIA 论文：长上下文不一定必要，频繁压缩能省下数倍成本</a></h2>
     <p>11 月 3 日，NVIDIA 团队在 arXiv 发表《You don&#x27;t need long context》：在长程与长输入任务上，频繁把对话历史压缩成简短状态，模型几乎不丢准确率；而把上下文从 256K 压到 16K，可让解码速度提升 3.6–7 倍。</p>
-    <div class="meta">arXiv · paper</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-01.html#brief-17">
-    <div class="day">2026-11-03</div>
-    <h2>Google DeepMind 给 Antigravity 装上化学信息学技能：药物发现工作流一小时走完</h2>
+    <div class="meta">arXiv</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-03<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-01.html#brief-17">Google DeepMind 给 Antigravity 装上化学信息学技能：药物发现工作流一小时走完</a></h2>
     <p>11 月 3 日，DeepMind 发布 Antigravity 的 Cheminformatics Skills：以 RDKit 确定性工具加 ChEMBL、PubChem 数据源，让智能体在一小时内完成文献检索、成对分析与新型大环分子设计。</p>
-    <div class="meta">Google DeepMind · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-01.html#brief-14">
-    <div class="day">2026-11-02</div>
-    <h2>MIT CSAIL 的权重空间编程：让大模型直接读改另一个模型的权重</h2>
+    <div class="meta">Google DeepMind</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-02<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-01.html#brief-14">MIT CSAIL 的权重空间编程：让大模型直接读改另一个模型的权重</a></h2>
     <p>11 月 2 日，MIT CSAIL 公布“权重空间编程”实验：不用梯度下降、不用训练循环，GPT-6 Astra 直接读另一个网络的权重、推理它在算什么，再改写权重修复故障——在 Qwen3.5-0.8B 上只改 0.016% 的权重就把 MATH-500 从 7.9% 提到 48.1%，但作者自己也说明这主要是修掉了推理死循环，不是凭空注入数学能力。</p>
-    <div class="meta">MIT CSAIL · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-01.html#brief-13">
-    <div class="day">2026-11-02</div>
-    <h2>Anthropic 发布 FlashProve：不用看到权重，也能证明回答出自指定模型</h2>
+    <div class="meta">MIT CSAIL</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-11-02<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-01.html#brief-13">Anthropic 发布 FlashProve：不用看到权重，也能证明回答出自指定模型</a></h2>
     <p>11 月 2 日，Anthropic 开源可证明推理原型 FlashProve：服务方先公布模型权重的密码学指纹，之后每次回答附上一份零知识证明，验证方不用拿到权重、不用重跑大模型，就能在普通 CPU 上核对这份回答确实出自承诺过的那套权重。</p>
-    <div class="meta">Anthropic · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-01.html#brief-1">
-    <div class="day">2026-10-31</div>
-    <h2>DeepSeek 开源 Super Agent 研究原型：一个仓库的常驻主动编程助手</h2>
+    <div class="meta">Anthropic</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-10-31<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-01.html#brief-1">DeepSeek 开源 Super Agent 研究原型：一个仓库的常驻主动编程助手</a></h2>
     <p>10 月 31 日，DeepSeek Harness 团队开源 dsh-superagent 研究原型：常驻 Router 统一收 GitHub 与飞书消息，分派 Worker 在隔离会话里并行干活，目标是用最少的人类注意力换最大的价值；但它只是研究原型，不是正式产品。</p>
-    <div class="meta">DeepSeek · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-01.html#brief-10">
-    <div class="day">2026-10-30</div>
-    <h2>商汤开源 SenseNova-Loop-9B：9B 参数跑出 56 层计算的循环解码器</h2>
+    <div class="meta">DeepSeek</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-10-30<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-01.html#brief-10">商汤开源 SenseNova-Loop-9B：9B 参数跑出 56 层计算的循环解码器</a></h2>
     <p>10 月 30 日商汤开源 SenseNova-Loop-9B-Preview：一个 32 层解码器里有 24 层被共用权重执行两次，一次前向跑出 56 层计算，用计算深度换参数规模，面向长上下文与智能体任务。</p>
-    <div class="meta">SenseTime · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-01.html#brief-9">
-    <div class="day">2026-10-30</div>
-    <h2>OpenAI 发布 GPT-Rosalind-6：同一套权重，换一套生物研究的放行规则</h2>
+    <div class="meta">SenseTime</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-10-30<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-01.html#brief-9">OpenAI 发布 GPT-Rosalind-6：同一套权重，换一套生物研究的放行规则</a></h2>
     <p>10 月 30 日 OpenAI 发布 GPT-Rosalind-6：它与旗舰 GPT-6 Astra 共用同一套权重、没有新增训练，真正的设计在部署层——为合法生物研究放宽双用途请求的拒绝边界，同时只对受信准入的机构开放。</p>
-    <div class="meta">OpenAI · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-01.html#brief-8">
-    <div class="day">2026-10-30</div>
-    <h2>谷歌在轨 TPU 发回首个 AI 回答：Project Suncatcher 的太空算力“Hello World”</h2>
+    <div class="meta">OpenAI</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-10-30<span class="tag">新技术</span></div>
+    <h2><a href="briefs/briefs-01.html#brief-8">谷歌在轨 TPU 发回首个 AI 回答：Project Suncatcher 的太空算力“Hello World”</a></h2>
     <p>谷歌 Project Suncatcher 原型卫星在轨用数据中心级 TPU 运行星载 Gemma 4，地面上行一首太空俳句的提示并在斯瓦尔巴上空收到回诗，验证了从上行到执行再到下行的整条链路。</p>
-    <div class="meta">Google · tech</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-01.html#brief-7">
-    <div class="day">2026-10-29</div>
-    <h2>LeCun 等人把柏拉图表示假说变成 JEPA 定理：对齐的关键是正样本，不是规模</h2>
+    <div class="meta">Google</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-10-29<span class="tag">新论文</span></div>
+    <h2><a href="briefs/briefs-01.html#brief-7">LeCun 等人把柏拉图表示假说变成 JEPA 定理：对齐的关键是正样本，不是规模</a></h2>
     <p>Balestriero 与 LeCun 证明：用“同一场景的两次观测”作正样本训练的 JEPA，不同模态会学到只差一个旋转的同一表示；次词元预测则是坏视角，所以只能靠规模慢慢对齐。</p>
-    <div class="meta">arXiv · paper</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-01.html#brief-6">
-    <div class="day">2026-10-29</div>
-    <h2>Mistral 开源万亿参数 Large 4 权重：能自己部署的前沿编码与安全模型</h2>
+    <div class="meta">arXiv</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-10-29<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-01.html#brief-6">Mistral 开源万亿参数 Large 4 权重：能自己部署的前沿编码与安全模型</a></h2>
     <p>Mistral 把旗舰模型 Large 4（Le Chonk）的改进版权重公开，机构可在自有基础设施上检查、定制和部署它，并用三档推理模式调节性能与成本。</p>
-    <div class="meta">Mistral AI · model</div>
-  </a>
-  <a class="lesson" href="briefs/briefs-03.html#brief-39">
-    <div class="day">2026-10-27</div>
-    <h2>Google 发布 Genie 4：输入一句话，实时生成一个能走进去、能改动、能对话的世界</h2>
+    <div class="meta">Mistral AI</div>
+  </section>
+  <section class="card brief">
+    <div class="eyebrow">2026-10-27<span class="tag">新模型</span></div>
+    <h2><a href="briefs/briefs-03.html#brief-39">Google 发布 Genie 4：输入一句话，实时生成一个能走进去、能改动、能对话的世界</a></h2>
     <p>10月27日，Google DeepMind 发布世界模型 Genie 4：输入一句话，实时生成一个能走进去、能用键盘走动、用文字改动的世界，环境音、音乐与人物对话和画面同一趟生成；Gemini Omni 管世界长什么样，Gemini 3.8 Flash 在循环里当导演兼监工。目前只是研究预览，先给受信任测试者。</p>
-    <div class="meta">Google DeepMind · model</div>
-  </a>
+    <div class="meta">Google DeepMind</div>
+  </section>
 </main>
 <footer>归档自学习应用 · AI 前沿速递</footer>
 </div>
@@ -668,6 +670,7 @@
 <aside class="navdrawer" id="navdrawer" aria-label="课程目录">
   <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
   <h3>课程目录</h3>
+  <a href="briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
   <div id="ndlist"></div>
   <a class="nd-home" id="ndhome" href="index.html">← 回到首页</a>
 </aside>
