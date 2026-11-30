@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runway 开源 Praxis-1：从看视频学会动手，27B 世界动作模型直接控制机器人</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>Runway 开源 Praxis-1：从看视频学会动手，27B 世界动作模型直接控制机器人</h1>
+  <p class="thesis">Runway 把 27B 参数的视频基础模型开源为机器人世界动作模型 Praxis-1：它先想象接下来 1.6 秒的视频，再从想象中读出动作，在英伟达 RoboLab-120 上以 46.2% 居开源机器人模型首位，权重与微调代码均按 Apache 2.0 开放。</p>
+  <div class="meta">2026-11-11 · Runway</div>
+</header>
+
+<main>
+<section class="card brief c7" id="brief-56">
+  <div class="eyebrow">2026-11-11<span class="tag">新模型</span></div>
+  <h2>Runway 开源 Praxis-1：从看视频学会动手，27B 世界动作模型直接控制机器人</h2>
+  <div class="src">来源：<a href="https://runway.com/research/praxis-1-video-pretraining-to-robot-control">Runway · Praxis-1: From Video Pretraining to Robot Control | Runway Research</a></div>
+  <p>Runway 把 27B 参数的视频基础模型开源为机器人世界动作模型 Praxis-1：它先想象接下来 1.6 秒的视频，再从想象中读出动作，在英伟达 RoboLab-120 上以 46.2% 居开源机器人模型首位，权重与微调代码均按 Apache 2.0 开放。</p>
+  <p><b>这是什么：</b>Praxis-1 是 Runway 的世界动作模型（world action model），把视频生成模型改造成机器人控制策略：它不直接输出动作，而是先预测接下来一小段视频、再从这段想象的未来里读出机器人该怎么动。它建立在 Runway 的视频基础模型之上，共 27.2B 参数，权重与推理、微调代码按 Apache 2.0 开源，可商用；发布了三个检查点——中训后的基础模型、在 DROID 数据集上微调的版本、为双臂 YAM 机器人微调的版本，支持完整微调与 LoRA，另有 vLLM-Omni 与 LeRobot 支持。官方称它在英伟达 RoboLab-120 基准上 1,200 回合成功率 46.2%，是世界动作模型与开源机器人基础模型两项第一；但 46.2% 也意味着过半回合仍失败，且分数是 Runway 自测的。</p>
+  <p><b>为什么重要：</b>机器人部署的老难题是真实机器人数据又贵又少，靠遥操作攒数据扩不上去。Praxis-1 的解法是换数据源：通用视频里已经藏着物体如何运动、人的手如何操作的信息，先让模型学会预测视频，再把动作当成视频预测的副产品读出来。这样做的代价是两条：一是视频想象错了动作就跟着错——官方的对照实验显示，给定真实未来视频时动作误差只有部署时的约五分之一，说明瓶颈在想象未来而不在读动作；二是它仍然是策略执行器而非规划器，与前沿多模态智能体同台对比时，智能体能零样本规划更多任务，只是慢 15.6 倍、贵 51 倍，两者互补而非替代。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>视频骨干：扩散 Transformer，分条件编码器与速度解码器两部分（DDT 结构），在冻结的 Wan2.2 VAE 隐空间里工作，指令由冻结的 Qwen3.5-2B 文本编码器读入；20 层前馈层中有 17 层是混合专家（MoE），每层 1 个共享专家加 128 个路由专家，每个 token 选 8 个，单 token 激活约 2.8B 参数，总计 26.9B；专家均衡沿用 DeepSeek-V3 的路由偏置法，不用辅助损失。</li>
+    <li>分块因果注意力：机器人看不到未来，所以中训时把注意力改成按 1.6 秒一块推进，每块只能看到之前的块；训练用教师强制（teacher forcing），即用真实视频的干净块做上下文，可一次并行训四块；推理时默认读一块真实相机画面做上下文，再一块一块往前推。</li>
+    <li>动作专家：一个 16 层、宽 1024、约 3.14 亿参数的稠密 Transformer，与骨干分开；每层在交叉注意力与自注意力之间交替，交叉注意力分别读骨干 8 个编码器块（从浅到深铺开）的特征；每块它持有 1 个绝对位姿 token、8 个学到的未来 token 与 6 个动作 token（每 token 4 行动作）；它的查询能看到当前块之前干净的骨干帧与当前块带噪的骨干帧，等于在读骨干想象中的未来——骨干从不读专家，但动作损失仍通过交叉注意力反向训练骨干。</li>
+    <li>按机器人换的薄投影层：每种机器人只用自己的一组输入输出投影，把各自的位姿与动作格式翻译成共享格式，骨干与动作专家全机器人共用；单臂末端控制是 10 维（位置、6 维旋转、夹爪），双臂 YAM 是 20 维，人手则是 21 个关节点的三维位姿；位置与旋转都相对每块起始位姿，位置与夹爪按 1% 到 99% 分位数归一化并截断。</li>
+    <li>四阶段训练：先在 12 种生成任务上做视频预训练（文本到图像、视频、音频及带参考条件的生成，最长 20 秒片段）；再切到分块因果注意力，在 15fps 的具身视频（第一人称人类操作、机器人视频、通用视频与少量游戏）上中训；然后挂上动作专家做视频与动作联合中训，动作梯度与专家学习率在前 1,500 步内从 0 线性升到 1 以保护视频模型，并保留约 30% 纯视频任务；最后针对目标机器人整体微调，只有该机器人的投影层从零开始。</li>
+    <li>推理与实时分块：每次调用返回 24 行动作（15Hz，即 1.6 秒运动）与对应的预测视频，用两步联合欧拉去噪，单张 H100 上往返约 0.55 到 0.6 秒，不到返回运动时长的三分之一；可选的实时分块（RTC）让机器人在当前块执行过半时就请求下一块，新计划从手臂实际将到达的位置续上而不是与旧计划混合，静止等待时间从 32% 降到 5%。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-50.html">← 更新的一篇：Google 发布 Gemini 4 Hydrogen：为智能体日常执行而生的快速模型</a>
+  <a href="brief-55.html">更早的一篇：Anthropic 研究：每人派一个智能体反而更糟——多用户多智能体团队的协调崩溃 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

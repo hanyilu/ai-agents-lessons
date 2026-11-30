@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anthropic 开放自托管 Claude Managed Agents 私测：整个智能体服务搬进企业自己的基础设施</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>Anthropic 开放自托管 Claude Managed Agents 私测：整个智能体服务搬进企业自己的基础设施</h1>
+  <p class="thesis">11月12日，Anthropic 在平台发布说明中推出自托管 Claude Managed Agents 私测：企业可在自己的云或本地数据中心运行完整的 Managed Agents 服务，智能体、会话与会话历史都存在自己这边，模型请求可指向自选的推理方。</p>
+  <div class="meta">2026-11-12 · Anthropic</div>
+</header>
+
+<main>
+<section class="card brief c5" id="brief-52">
+  <div class="eyebrow">2026-11-12<span class="tag">新技术</span></div>
+  <h2>Anthropic 开放自托管 Claude Managed Agents 私测：整个智能体服务搬进企业自己的基础设施</h2>
+  <div class="src">来源：<a href="https://platform.claude.com/docs/en/managed-agents/self-hosted">Anthropic · Self-hosted Claude Managed Agents - Claude Platform Docs</a></div>
+  <p>11月12日，Anthropic 在平台发布说明中推出自托管 Claude Managed Agents 私测：企业可在自己的云或本地数据中心运行完整的 Managed Agents 服务，智能体、会话与会话历史都存在自己这边，模型请求可指向自选的推理方。</p>
+  <p><b>这是什么：</b>自托管 Claude Managed Agents 是把 Managed Agents 服务整体搬到客户基础设施上的版本：客户自己托管服务与沙箱，模型则在 Anthropic 或客户自选的推理方运行。它与托管服务共用同一套 API，Claude SDK 与 ant CLI 可以直接连自家服务器，其余 Managed Agents 文档同样适用。目前处于私测阶段，需联系 Anthropic 客户团队申请下载，每个版本由客户自行安装，发布包内含当版本的操作指南 operator-guide.md。</p>
+  <p><b>为什么重要：</b>托管智能体服务的设计难题是控制平面归谁：此前自托管沙箱只把工具执行搬到客户这边，API、智能体循环与会话存档仍在 Anthropic 手里，凭证与会话历史仍要出客户边界。自托管 Managed Agents 把整条控制平面都搬进来，换来数据存放位置与推理方选择的自主权。代价是责任随控制权一起转移：服务器、数据库、沙箱的加固与运维、异常用量的发现都成了客户的事；模型本身并不搬进来，每次模型调用仍要把对话发给推理方；而且自托管不是全功能平移，部分功能只在托管服务上有，迁移前须核对差异清单。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>三件套部署：一次部署由服务器、数据库与沙箱组成。服务器 cma-server 对外提供 API、运行智能体循环、存储智能体、会话与每段会话的历史，并在智能体需要模型时调用推理方，但它从不运行智能体的 shell 与文件工具；数据库须为 PostgreSQL 16 或更高版本，没有数据库时服务器只把数据放内存，重启即丢失；worker 是 ant beta:worker 命令或 SDK worker，从服务器取活，在客户沙箱里执行 shell 与文件工具。</li>
+    <li>三类凭证各管各的：服务器 API 密钥由应用、ant CLI 与管理 CLI 持有，用于访问自家服务器，相当于托管服务里的 Claude API 密钥；推理凭证只由服务器持有，用于向推理方发起模型调用，可以是 Claude API 密钥、云厂商凭证或自家模型网关接受的 token，应用与 worker 不需要它；环境密钥由轮询服务器的 worker 持有，只对应一个环境的任务队列与会话。</li>
+    <li>推理方可以自选：默认仍是 Claude API，也可以把模型调用指到 Amazon Bedrock、Google Cloud 上的 Claude 模型（Google 托管）、Microsoft Foundry 或自家模型网关；智能体定义里继续用 Claude API 的模型 ID，服务器负责翻译成对应推理方的调用；但每次模型调用仍要把至今的对话（包括工具输入与工具结果）发给推理方，自托管本身并不把模型流量留在客户网络内。</li>
+    <li>边界收紧到连接清单：服务器只在推理方是 Claude API 时才连接 Anthropic，且 Anthropic 对客户运行的服务器与日志没有远程访问；文档列出服务器会建立的全部连接、日志去向与谁能访问服务器；自托管沙箱的安全模型同样适用，只是原来归 Anthropic 的责任——加固服务器、托管记忆库、发现异常用量——转到了客户这边，每个信任级别需要独立部署。</li>
+    <li>取舍在先：自托管不是全功能平移，部分功能只在托管服务上提供，决定前须核对差异清单；每个版本都由客户自行安装，发布包内含当版本的操作指南，文档建议让 Claude 直接读这份指南来协助配置服务器与编写连接代码。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-54.html">← 更新的一篇：OpenAI 推出 Defense Factory：让智能体持续找漏洞、验漏洞、准备补丁的防御流水线</a>
+  <a href="brief-50.html">更早的一篇：Google 发布 Gemini 4 Hydrogen：为智能体日常执行而生的快速模型 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

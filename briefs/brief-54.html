@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenAI 推出 Defense Factory：让智能体持续找漏洞、验漏洞、准备补丁的防御流水线</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>OpenAI 推出 Defense Factory：让智能体持续找漏洞、验漏洞、准备补丁的防御流水线</h1>
+  <p class="thesis">OpenAI 在 11 月 12 日的 Cyber at the Frontier 活动中推出 Daybreak Defense Factory：把智能体、现有安全工具与隔离开发环境连成一条持续运转的防御流水线，自动发现漏洞、动态验证、分配负责人并准备经过测试的补丁供工程师审核。</p>
+  <div class="meta">2026-11-12 · OpenAI</div>
+</header>
+
+<main>
+<section class="card brief c4" id="brief-54">
+  <div class="eyebrow">2026-11-12<span class="tag">新技术</span></div>
+  <h2>OpenAI 推出 Defense Factory：让智能体持续找漏洞、验漏洞、准备补丁的防御流水线</h2>
+  <div class="src">来源：<a href="https://openai.com/the-defense-factory/">OpenAI · Defense Factory | OpenAI</a></div>
+  <p>OpenAI 在 11 月 12 日的 Cyber at the Frontier 活动中推出 Daybreak Defense Factory：把智能体、现有安全工具与隔离开发环境连成一条持续运转的防御流水线，自动发现漏洞、动态验证、分配负责人并准备经过测试的补丁供工程师审核。</p>
+  <p><b>这是什么：</b>Defense Factory 是 OpenAI 对自家安全运营的总结与产品化：一个持续运转、以智能体为先的防御流程，用来不断发现、验证并修复漏洞。它的前提是攻击方已经变了：智能体能跨会话积累对系统的理解、把多个弱点连成完整攻击链，还能成群结队地大规模行动；只靠定期扫描与人工响应已经跟不上。Defense Factory 不替换现有安全工具，而是做它们之间的胶水：智能体通过 MCP、CLI 或 API 调用已有的源码管理、安全扫描与工单工具，按可复用的技能（安全扫描、发现分流、修复发现等）执行工作流，在隔离、可复现的开发环境里调查发现并准备经过测试的修复，最后交给人审核。底层模型分两档：Astra、Sol、Terra、Luna 等通用模型与 Daybreak Blue、Daybreak Red 安全模型；执行侧是 Codex Desktop、Codex CLI 与 Codex Security CLI。</p>
+  <p><b>为什么重要：</b>值得学的是它对防御自动化的分寸感：OpenAI 没有把自主权一次性交给智能体，而是把要做的事与允许改的东西分开扩展——先从小批量加人工审核开始，跑通了再逐步去掉重复的人工步骤，人转向定边界、处理例外与检查结果。设计难题在于信任如何建立：自动化的每一步都可能放大错误——分流错了会埋掉真问题，补丁错了会引入新问题。所以整条流水线围绕可验证性组织：发现必须在隔离环境里动态复现才算数，补丁必须在运行的服务上测过修复效果与正常行为，部署后的修复还要独立复测；人保留对关键变更的审核权。代价是前期投入：可复现的环境、版本化的分流规则与可重复的评测都得先建起来，自动化才跑得动。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>五步防御循环：清点、发现、动态验证、归属分配、已验证修复，循环往复；SECURITY.md 文件是各步骤共享的系统上下文，每一步都读取已有的系统地图、归属信息与调查证据并把新学到的写回去，让后一轮只处理变化与未解决的风险，而不是从头开始。</li>
+    <li>清点先行：智能体把云记录、部署配置与服务归属数据对成一份资产清单，把暴露的端点连到代码与负责人，并保留证据与缺口；OpenAI 自己的实践里，服务与归属信息被做成可复用的输入后，归属分配的接受率达到 90.6%，第一天就关掉了 53 个紧急或高优先级问题。</li>
+    <li>发现触发自动调查：扫描工具的发现不再等人工处理，而是自动触发调查；Codex 按严重程度量表批量评估发现并补上服务与负责人上下文，量表与提示词都要版本化管理，并用可重复的评测与人工抽查校准优先级——OpenAI 跑下来发现 37% 的发现是重复问题。</li>
+    <li>动态验证筛掉误报：隔离的开发环境是关键一步，智能体在里面运行代码、复现漏洞、评估严重程度；环境搭建本身曾是瓶颈，OpenAI 先从能反复运行的少数服务做起，补齐缺失依赖与配置差异，区分“漏洞没复现”和“测试没跑起来”——最终 19.5% 的发现能在运行时复现，动态验证后的误报率是 0.81%。</li>
+    <li>修复准备与独立复测：补丁全部由 Codex 生成，在可复现环境里对着运行中的服务测试，既验安全修复、也验对正常行为的影响；经验被沉淀为 SECURITY.md 与可复用技能；合并后的补丁还要再独立复测一次，确认部署到全网后才算完成，自动重开则先保持关闭以处理部署延迟。</li>
+    <li>控制面与数据面分离：私有网络内，控制面负责工作负载编排、策略执行与凭证代理，数据面是装有智能体工具链、技能与应用的开发容器；安全与审计通过主机活动、基础设施安全与智能体审计记录横跨两者提供监督。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-58.html">← 更新的一篇：Anthropic 推出 Claude Meetings：Claude 进会议室，边开会边把活干了</a>
+  <a href="brief-52.html">更早的一篇：Anthropic 开放自托管 Claude Managed Agents 私测：整个智能体服务搬进企业自己的基础设施 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

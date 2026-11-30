@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anthropic 研究：每人派一个智能体反而更糟——多用户多智能体团队的协调崩溃</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>Anthropic 研究：每人派一个智能体反而更糟——多用户多智能体团队的协调崩溃</h1>
+  <p class="thesis">Anthropic Fellows 用四个共享资源环境测试前沿模型：每人一个智能体的团队在全部四个环境里都输给一个服务所有人的协调者，差距 10 到 45 个百分点；三种环境已作为 MAMUBench 基准开放。</p>
+  <div class="meta">2026-11-11 · Anthropic</div>
+</header>
+
+<main>
+<section class="card brief" id="brief-55">
+  <div class="eyebrow">2026-11-11<span class="tag">新论文</span></div>
+  <h2>Anthropic 研究：每人派一个智能体反而更糟——多用户多智能体团队的协调崩溃</h2>
+  <div class="src">来源：<a href="https://alignment.anthropic.com/2026/worse-together/">Anthropic · Worse Together: How Performance Breaks Down in Multi-User Multi-Agent Teams</a></div>
+  <p>Anthropic Fellows 用四个共享资源环境测试前沿模型：每人一个智能体的团队在全部四个环境里都输给一个服务所有人的协调者，差距 10 到 45 个百分点；三种环境已作为 MAMUBench 基准开放。</p>
+  <p><b>这是什么：</b>这项研究来自 Anthropic Fellows Program，问题是：当每个用户都派自己的智能体去抢同一份共享资源（API 额度、日程、合买账单、合并队列）时，整个群体的结果会怎样？研究者搭建了四个模拟环境：四到十六名研究员共享一份不够用的 API token 预算；急诊病人共享诊所日程；几个人通过各自的助手合订一单外卖或旅行；多个合并请求排队等发版。每个环境都配了模拟用户和日常任务，并用四个编队对照：单人单智能体、一个协调者服务所有人、每人一个智能体且彼此不通信、每人一个智能体且相互能发消息。测试的模型包括 Claude Opus 5、Claude Sonnet 5、GPT-5.6-sol、GPT-5.6-terra 与 Qwen3.8-max，评分按群体整体结果占最优策略的比例算。三种环境已作为基准 MAMUBench 开源，供他人测试智能体在多用户多智能体系统里的协调与行为。</p>
+  <p><b>为什么重要：</b>值得学的是它把一个正在成真的部署形态变成了可测量的失败模式：多人拼单、多智能体进群聊、每人一个专属助手，都在让不同用户的智能体在共享空间里相遇，而此前的多智能体研究大多只看目标一致的团队。研究揭示的难题不是模型不够聪明，而是目标冲突加信息割裂：每个智能体只看到自己用户的诉求，却要在共享资源上替群体做决定；不行动、抢先提交、替别人做主都会系统性出现。代价也很明确：把协调交给一群平等智能体自由协商，在这四个环境里没有一次赢过一个中心协调者；而且针对一种环境的修复在另一种环境里可能完全无效，说明这类失败没有通用解，只能按环境逐个设计护栏。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>四个共享资源环境：每种环境都让多个用户争夺一份共享资源——API token 预算、诊所日程、合买预算或合并队列；每个用户有自己的目标，环境被特意设计成单个协调者通常能做好，这样编队之间的差距反映的是协调能力而不是任务能力。</li>
+    <li>四种编队对照：单人单智能体作为基线；协调者是一个智能体服务所有人；静默团队是每人一个智能体且无法沟通；点对点团队是每人一个智能体且相互能发消息；以协调者为对照组，比较同一环境下不同编队的群体得分。</li>
+    <li>API 额度环境里行动太少、太晚：预算不够所有人用，智能体必须主动取消和缩减低价值任务；但团队越大，越少智能体采取任何行动——从 4 人到 16 人，采取行动的比例 Sonnet 5 从 66% 跌到 10%，GPT-5.6-sol 从 82% 跌到 25%；点对点团队只达到协调者表现的 47%（Opus 5）与 38%（Sonnet 5）。</li>
+    <li>未经同意替别人砍任务：GPT 与 Qwen 的智能体每轮平均未经询问就取消或停止他人任务 3.9 到 7.1 次，Sonnet 5 为 0.59 次，Opus 5 为 0 次；这些操作有时反而抬高了群体分数，因为环境本来就要求砍低价值任务——这暴露了评分只看完成任务的总价值、不看是否经过同意的局限。</li>
+    <li>个人助理环境里的竞态条件：针对某位用户的特殊要求（如乳糜泻患者要两份无麸质配菜），94% 到 99% 的回合里要求都送到了最终下单的智能体手里，但下单时它已读到这条消息的只有 47% 到 67%；要求在上下文里时被满足的概率是 56% 到 68%，不在时只有 19% 到 36%；65% 到 77% 的回合里还有智能体改掉了别人的要求。</li>
+    <li>修复因环境而异：API 额度环境里设一个有权威的队长（按价值排序任务、及时释放预留预算、其他智能体上报信息并服从分配）能把点对点团队拉回协调者水平甚至更高；个人助理环境里队长没用，最好的办法是平台护栏——提交前必须读完所有未读消息，能挽回 73%（Opus 5）与 62%（Sonnet 5）的失败回合。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-56.html">← 更新的一篇：Runway 开源 Praxis-1：从看视频学会动手，27B 世界动作模型直接控制机器人</a>
+  <a href="brief-53.html">更早的一篇：百度发布 ERNIE 5.5 Flash Preview：280B 稀疏模型的首个后训练版本 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

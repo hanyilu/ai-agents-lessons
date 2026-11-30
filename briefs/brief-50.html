@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google 发布 Gemini 4 Hydrogen：为智能体日常执行而生的快速模型</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>Google 发布 Gemini 4 Hydrogen：为智能体日常执行而生的快速模型</h1>
+  <p class="thesis">11月12日，Google 推出 Gemini 4 家族的执行型模型 Hydrogen：100 万 token 上下文、四档思考级别、输入每百万 token 1.50 美元，定位是日常编码与智能体工作流的高速执行引擎，还能与 Carbon、Argon 在同一会话里动态搭配。</p>
+  <div class="meta">2026-11-12 · Google DeepMind</div>
+</header>
+
+<main>
+<section class="card brief c6" id="brief-50">
+  <div class="eyebrow">2026-11-12<span class="tag">新模型</span></div>
+  <h2>Google 发布 Gemini 4 Hydrogen：为智能体日常执行而生的快速模型</h2>
+  <div class="src">来源：<a href="https://blog.google/intl/en-in/products/introducing-gemini-4-hydrogen/">Google DeepMind · Introducing Gemini 4 Hydrogen for Agentic Workflows</a></div>
+  <p>11月12日，Google 推出 Gemini 4 家族的执行型模型 Hydrogen：100 万 token 上下文、四档思考级别、输入每百万 token 1.50 美元，定位是日常编码与智能体工作流的高速执行引擎，还能与 Carbon、Argon 在同一会话里动态搭配。</p>
+  <p><b>这是什么：</b>Gemini 4 Hydrogen 是 Gemini 4 家族中主打快速执行的模型，与主攻深度长程推理的 Carbon、Argon 分工：Carbon 与 Argon 负责最难问题的架构判断与深度推理，Hydrogen 负责日常执行——写代码、跑测试、验证改动。它有 100 万 token 的上下文窗口，API 定价在整个窗口内统一为每百万输入 token 1.50 美元、每百万输出 token 7.50 美元；思考分 low、medium、high（默认）、xhigh 四档，xhigh 是新增的最高档。即日起在 Google AI Studio 全档位、Gemini API、Gemini 企业版、Gemini 应用、Google Search 以及面向付费 Pro 与 Ultra 订阅者的 Antigravity 中全球上线。</p>
+  <p><b>为什么重要：</b>真正的难题不在“再出一个更强的模型”，而在“日常执行”的成本结构：用旗舰模型从头到尾跑完一个多步骤任务，又慢又贵；而只用轻量模型，又扛不住仓库级编码与多步骤智能体任务。Hydrogen 的解法是把“执行”从“推理”里拆出来做成独立产品：单用时它是 3.8 Flash 的直接升级，多模型协作时它是 Carbon、Argon 的执行引擎，难的判断交给旗舰模型，批量的执行交给它。代价是分工本身：它不是为最难的长程推理准备的，遇到需要深度架构判断的问题仍需切回 Carbon 或 Argon；以及思考档位越高、输出 token 越多，等待与成本也随之上升，调用方要按任务选档，而不是无脑拉满。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>四档思考级别：思考分 low、medium、high（默认）、xhigh 四档，在质量、延迟与成本之间平滑取舍，任务需要多深的推理就选多深，不必为简单任务付深度推理的等待与输出 token；官方称它在默认 high 档的 Artificial Analysis 智能指数上为 51 分，xhigh 档达 54 分，Argon 为 50 分。</li>
+    <li>Antigravity 编排器动态换模型：同一会话内，编排器（Orchestrator）按步骤在 Carbon 与 Hydrogen 之间自动切换，而不是一个模型跑全程；在 Terminal-Bench 4.0 上，它达到接近 Carbon 的任务成功率，同时平均少用 24% 的配额、快 19%；需要并行智能体时，Carbon 做协调者，Hydrogen 做工作者与验证者，在隔离工作区里同时构建与测试改动。</li>
+    <li>仓库级并行工具调用：处理大型仓库时，模型把文件读取与搜索调用原生地批量并行发起，而不是逐个文件检查；遇到要修的 bug 时做聚焦的外科式修改，只改相关代码、不重写无关文件；在 Terminal-Bench 4.1 上得分 57%，3.8 Flash 为 18.2%，任务完成速度为 3.8 Flash 的 2.5 倍，伪造声明减少 5 倍以上；工具调用失败或搜索返回空结果时能干净地调整策略继续做。</li>
+    <li>多模态长上下文知识工作：原生 100 万 token 输入、最高 100 万 token 输出，把密集的 PDF、电子表格、图表、音频与录制视频合成为带引用的报告与结构化交付物；在面向复杂视觉文件的端到端智能体知识工作基准 MKA 上得分 53.4%，在面向端到端专业工作流的 Agents&#x27; Last Exam v1.1 上得分 71.6%。</li>
+    <li>面向日常执行的安全栈：在智能体任务里减少越权（overreach）至多 81%、减少服务不足（under-service）至多 79%，工具使用与编码评估中错位行为与任务走捷径减少 12 倍；遇到不可能或被阻断的任务时，绕过权限边界的可能性低至多 2 倍，内部智能体诚实评估为 96.7%；思维链可读性保持 99.9%，20 万轮以上审计中零欺骗性推理编辑；对间接提示注入攻击，在 Gray Swan IPI 基准上的抗性为 3.8 Flash 的 2.3 倍以上。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-52.html">← 更新的一篇：Anthropic 开放自托管 Claude Managed Agents 私测：整个智能体服务搬进企业自己的基础设施</a>
+  <a href="brief-56.html">更早的一篇：Runway 开源 Praxis-1：从看视频学会动手，27B 世界动作模型直接控制机器人 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

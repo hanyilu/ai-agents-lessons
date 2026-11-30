@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>百度发布 ERNIE 5.5 Flash Preview：280B 稀疏模型的首个后训练版本</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>百度发布 ERNIE 5.5 Flash Preview：280B 稀疏模型的首个后训练版本</h1>
+  <p class="thesis">百度发布 ERNIE 5.5 Flash Preview：基于 11 月 5 日开源的 Flash Base 做后训练的首个版本，280B 总参数、每 token 激活 14B、100 万 token 上下文，API 已在千帆平台上线，权重将按 Apache 2.0 开源。</p>
+  <div class="meta">2026-11-11 · 百度</div>
+</header>
+
+<main>
+<section class="card brief c2" id="brief-53">
+  <div class="eyebrow">2026-11-11<span class="tag">新模型</span></div>
+  <h2>百度发布 ERNIE 5.5 Flash Preview：280B 稀疏模型的首个后训练版本</h2>
+  <div class="src">来源：<a href="https://ernie.baidu.com/release/ernie-5-5-flash-preview/">百度 · Introducing ERNIE 5.5 Flash Preview · ERNIE</a></div>
+  <p>百度发布 ERNIE 5.5 Flash Preview：基于 11 月 5 日开源的 Flash Base 做后训练的首个版本，280B 总参数、每 token 激活 14B、100 万 token 上下文，API 已在千帆平台上线，权重将按 Apache 2.0 开源。</p>
+  <p><b>这是什么：</b>ERNIE 5.5 Flash Preview 是百度 ERNIE 5.5 Flash 的首个后训练版本，建在 11 月 5 日发布的预训练终点权重 Flash Base 之上。它是稀疏混合专家（MoE）模型：总参数 280B，每 token 只激活 14B，上下文 100 万 token，官方定位是编码、3D 建模、知识工作与内容创作，强调在保持快速解码的同时兼顾能力。API 现已在百度千帆平台上线；权重尚未公开，官方称将按 Apache 2.0 开源。百度同时明确这是一个中间检查点：后训练还没做完，正式版还会继续改进，个别能力可能仍有短板。</p>
+  <p><b>为什么重要：</b>值得学的是这次发布的形态本身：它不是一个完成品，而是一次公开的中间检查点发布。百度把未完成训练的模型先放出来跑 API，让开发者在真实任务上试用并反馈，再用这些反馈决定正式版的改进方向——好处是正式版发布前就能拿到真实使用数据，代价是现在测到的能力不等于最终能力，基于它搭建的东西要准备好迎接变化。另一个看点是它的能力路线：不拼通用聊天，而是把训练与评测对准四类能端到端交付的长程任务——做游戏、做 3D、做研究报告、做视频，用 11 小时写完整游戏、双智能体分工建 Blender 场景这类整活来证明长程规划与工具调用，而不是只给基准分数。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>稀疏激活的规模设计：总参数 280B、每 token 只激活 14B 的 MoE 结构，配合 100 万 token 上下文；思路是把容量做大、把单次计算做小，让长上下文与长程任务在推理成本可控的前提下跑起来，解码速度是这次发布明确强调的指标。</li>
+    <li>以后训练版本分阶段交付：先放出预训练终点权重 Flash Base，再放出基于它后训练的 Preview 中间检查点，最后才是正式版；Preview 的定位就是边用边改，官方明说训练尚未完成、部分能力可能仍有短板，正式版会在此基础上继续改进。</li>
+    <li>游戏开发的领域训练与评测：针对游戏开发加了领域训练数据与专门的评测框架，覆盖玩法机制实现、玩法逻辑编排、运行时状态管理与资产管线；长程任务里用规划、执行与迭代精进三段能力推进，并把试玩中发现的问题（如角色悬空、朝向不一致）转成代码里的可度量测试，用不断增长的测试集驱动迭代，直到开发目标全部达成。</li>
+    <li>3D 与 CAD 的工具化训练：针对 Blender 与 CAD 做了专门训练，模型通过写 Python 脚本调用 Blender API 或 FreeCAD 来做参数化建模与空间推理；官方演示里两个智能体分工协作，一个建机场、一个建飞机，再统一比例、位置与镜头，说明任务被拆成可并行推进又保持协调的子任务。</li>
+    <li>知识工作的环境化训练：面向金融、法律等领域建了 30 万个工作空间、1,000 万份 40 多种格式的参考文件，训练环境从 10 到 100 个文件的个人工作空间到上千文件的企业知识库不等；模型的工作方式是先按请求拆解步骤，再把多源材料合成为电子表格、文档或幻灯片等专业交付物。</li>
+    <li>视频创作的全流程环境：建了 15 万多个创作环境，覆盖从概念、脚本、分镜到视觉资产与配音的完整管线，支持 1,000 多种创作技能，已产出约 5,300 分钟成片；模型先用 Blender 程序化搭建分镜场景，再以此指导视频生成模型完成最终画面。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-55.html">← 更新的一篇：Anthropic 研究：每人派一个智能体反而更糟——多用户多智能体团队的协调崩溃</a>
+  <a href="brief-47.html">更早的一篇：Google DeepMind 发布 AlphaGenome 2：按细胞类型预测 DNA 变异如何致病 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>
