@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NVIDIA 发布 Cosmos 3 四个开源检查点：驾驶与机器人都能交互仿真</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>NVIDIA 发布 Cosmos 3 四个开源检查点：驾驶与机器人都能交互仿真</h1>
+  <p class="thesis">11 月 5 日，NVIDIA 在 Cosmos 3 世界模型家族新增四个开源权重检查点，覆盖多视角驾驶数据生成、流式驾驶仿真、模拟器转实拍视频与双臂机器人动作预测，并公开了四阶段训练配方与后训练方法。</p>
+  <div class="meta">2026-11-05 · NVIDIA</div>
+</header>
+
+<main>
+<section class="card brief c4" id="brief-27">
+  <div class="eyebrow">2026-11-05<span class="tag">新模型</span></div>
+  <h2>NVIDIA 发布 Cosmos 3 四个开源检查点：驾驶与机器人都能交互仿真</h2>
+  <div class="src">来源：<a href="https://huggingface.co/blog/nvidia/cosmos-interactive-world-simulation">NVIDIA · New NVIDIA Cosmos 3 Open Models for Interactive World Simulation</a></div>
+  <p>11 月 5 日，NVIDIA 在 Cosmos 3 世界模型家族新增四个开源权重检查点，覆盖多视角驾驶数据生成、流式驾驶仿真、模拟器转实拍视频与双臂机器人动作预测，并公开了四阶段训练配方与后训练方法。</p>
+  <p><b>这是什么：</b>Cosmos 3 是 NVIDIA 的世界模型开发平台，目标是给机器人与自动驾驶造出能交互的仿真环境：策略在里面采取行动，环境要能算出接下来会看到什么。这次新增的四个检查点都是 Cosmos 3 Nano（16B 可训练参数）的后训练版本，用 OpenMDW 1.1 许可发布，商用与非商用均可；随附技术报告、后训练配方、推理笔记本与可供 agent 调用的技能说明。四个检查点各管一摊：Transfer-Auto 离线生成多视角驾驶数据，Sim-Auto 流式输出驾驶观测，Sim-Transfer 把物理模拟器的控制渲染成实拍感视频，Sim-Bimanual 根据双臂机器人的动作预测下一帧画面。它们解决的是同一个瓶颈：真实世界里采数据又贵又慢，而只会播固定视频的生成模型没法让策略练“行动—反馈”的闭环。</p>
+  <p><b>为什么重要：</b>它值得学，因为它把世界模型从“生成一段好看的视频”推进到“生成一个能练策略的环境”，而这要同时满足三个互相牵制的要求：外观与几何必须一致（相机画面与激光雷达要对得上），生成必须跟得上交互（流式输出、延迟要低），还要能适配团队自己的传感器与机器人。NVIDIA 的解法是把一个基座拆成四个专用检查点，并把后训练配方整个公开，让团队能自己适配而不是只跑演示。代价也写在官方页里：NVIDIA 坦言，还需要更多工作来测清这些模型在哪些地方能忠实支撑策略学习与评估、极限在哪；运行门槛也不低，需要 Linux、NVIDIA GPU、Docker 与容器工具包，官方公布的流式配置是在一块 GB200 上测的，这不是最低配置。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>Transfer-Auto：离线生成多视角驾驶数据：双向模型，一次生成最多 11 个相机视角（含鱼眼）的同步视频与联合 RGB–LiDAR；每相机一张 World Scenario Map（WSM）控制场景结构与交通运动，文本提示管外观；可加初始 RGB 图锚定外观，LiDAR 生成另加对齐的高精地图距离图控制；改天气、光照、时段可扩充训练覆盖。</li>
+    <li>Sim-Auto：把离线模型蒸馏成流式仿真：Transfer-Auto 的因果蒸馏版，每次只生成一小段同步相机视频与 LiDAR，靠已生成历史与更新后的驾驶控制滚动推进，只需几次去噪步；要闭环交互还需仿真运行时与 WSM 渲染器根据驾驶输入更新控制；适配新传感器要先改 Transfer-Auto，再蒸馏成 Sim-Auto。</li>
+    <li>Sim-Transfer：模拟器管物理、模型管画面：物理模拟器算运动、接触与物理状态，输出深度、分割、边缘、模糊四类空间控制加文本提示，模型据此渲染策略能直接用的彩色观测；文本只管外观，物理与真实状态仍留在模拟器里；流程是动作→模拟器更新→空间控制→生成 RGB→下一个策略动作。</li>
+    <li>Sim-Bimanual：从动作直接预测下一帧画面：输入一张起始图，机器人或相机一动就生成接下来的观测，支持 YAM 与 AgiBot 两种双臂机器人，可由策略或人手摇杆控制；一次控制序列可在改视角与做操作之间切换；混合动作示例用 59 个控制值、训练时补到 64，模式里定好坐标系、旋转、夹爪标定、有效掩码与控制范围；时间要对齐，T 次转移需要 T+1 个观测。</li>
+    <li>四阶段训练配方：Stage 0 双向适配，用完整录制片段学领域与控制到视频的关系；Stage 1 教师强制，用已录观测与可用控制预测每段，干净答案与未来目标被遮住；Stage 2 一致性蒸馏，用冻结教师教学生在 4 步去噪内生成每段；Stage 3 自我强制，在学生自己生成的历史上训练，冻结教师与辅助分数模型提供分布匹配信号——因为稍有偏差的物体一旦进入后续帧的历史，误差会累积。</li>
+    <li>流式生成的推理结构：Mixture-of-Transformers 骨干用注意力连接文本处理与视觉生成两个网络；生成器按提示、可用控制与已生成历史预测每小段；去噪把带噪的压缩视频表示（latent）精炼成片段，时间因果注意力只读已有历史与控制、挡住未来目标观测，键值缓存留给下一次预测；初始图之后每个 latent 时间步代表 4 帧 RGB，Transfer 每段预测一步，报告里优化过的 Bimanual 配置预测两步，段越小，新控制越快生效。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-33.html">← 更新的一篇：DeepMind 提出 Fan Factories：批量分解 1024 位 RSA，每把新增密钥便宜约 30 倍</a>
+  <a href="brief-24.html">更早的一篇：Thinking Machines 发布 Inkling 2 Small：594B 参数的长程智能体模型 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

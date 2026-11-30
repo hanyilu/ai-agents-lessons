@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenAI 发布 BioBasicsBench：让 AI 读真实湿实验数据的 100 道题</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>OpenAI 发布 BioBasicsBench：让 AI 读真实湿实验数据的 100 道题</h1>
+  <p class="thesis">11 月 6 日，OpenAI 与酶设计公司 Ligo 发布 BioBasicsBench：100 道用真实实验数据出的湿实验室任务，考模型读原始证据、发现错误、承认证据不足的能力；GPT-6 Astra 在最高推理档位拿下 66.7% 的平均 rubric 分，但仍会选错克隆、数错菌落。</p>
+  <div class="meta">2026-11-06 · OpenAI</div>
+</header>
+
+<main>
+<section class="card brief" id="brief-29">
+  <div class="eyebrow">2026-11-06<span class="tag">新技术</span></div>
+  <h2>OpenAI 发布 BioBasicsBench：让 AI 读真实湿实验数据的 100 道题</h2>
+  <div class="src">来源：<a href="https://openai.com/index/measuring-how-ai-agents-handle-wet-lab-science/">OpenAI · Measuring how AI agents handle everyday wet-lab science</a></div>
+  <p>11 月 6 日，OpenAI 与酶设计公司 Ligo 发布 BioBasicsBench：100 道用真实实验数据出的湿实验室任务，考模型读原始证据、发现错误、承认证据不足的能力；GPT-6 Astra 在最高推理档位拿下 66.7% 的平均 rubric 分，但仍会选错克隆、数错菌落。</p>
+  <p><b>这是什么：</b>湿实验室（wet lab）指用生物样本做实验的实验室，日常工作多是失败的实验、模糊的图像与互相矛盾的观测。现有评测多用论文里挑出来的干净图表，会漏掉这种模糊性与排错。BioBasicsBench 由 OpenAI 与酶设计公司 Ligo 共建，包含 100 道任务，覆盖蛋白方法、成像与流式细胞术、定量与检测、核酸方法、分子克隆五个领域；输入是原始证据——凝胶与印迹图像、菌落平板、显微镜图像栈、测序读段、仪器导出文件、实验台照片与操作视频；每道题配专家写的评分标准（rubric），按条给部分分。任务考的不是背生物知识，而是三件事：解读原始实验数据、发现错误、认清证据不足以支撑结论。</p>
+  <p><b>为什么重要：</b>它值得学，因为它把科学智能体的及格线从“答对题”挪到了“别把科学家带偏”：读错一张图或漏看对照出问题，会让科学家得出错误结论、把时间花在没用的实验上。评测的设计本身就是一课：用真实实验数据、按条给分的 rubric、以及专门收录的失败案例，来量模型在证据面前的诚实程度。OpenAI 自己也划了线：更高的分数不等于实验室里可靠的判断；而且局限同样明确——只测了自家 7 个模型，没有人类基线与外部模型对照，发布时也未公开数据集、评分标准与评分代码，外界暂时无法复现这些分数。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>任务从真实实验里长出来：Ligo 的科学家用自己实验的数据出题，每题由提问、原始证据与专家写的评分标准组成；每题过三轮评审：没写这道题的另一位 Ligo 科学家、外部湿实验室的博士级科学家、最后一次内部复核，复核范围包括提问、证据、评分标准、作者说明与一次已评分的模型作答。</li>
+    <li>输入保留原始证据的形态：任务不给整理好的图表，给的是实验室每天真正面对的材料：31 题含凝胶与印迹图像、27 题含实验方案与笔记、20 题含表格与仪器导出文件、14 题含显微成像，另有测序文件、仪器屏幕照片、操作视频与菌落平板；还会附上参考资料，如 ladder 图与质粒图谱，帮模型解读证据；一道题可以同时包含好几种数据。</li>
+    <li>按条给分的评分标准：模型交结构化答案，给出结论、测量值或建议，必要时附推理；评分按 rubric 的单项标准逐条给分，结论、数值结果、支撑推理、承认证据不足都可能得分，所以部分正确的分析也能拿到部分分；分数是 mean reward，即平均拿到可用分的百分比，不是做对题目的比例。</li>
+    <li>一次跑 18,500 个评分答案：共测 7 个模型（GPT-5.2、5.4、5.5、5.6 Sol、GPT-6.1 Sol、GPT-6 Luna、GPT-6 Astra），覆盖 37 种模型与推理档位组合，每种组合每题试 5 次；95% 置信区间按整题重采样算出，五次尝试绑在一起。xhigh 是七个模型都有报告的最高推理档位，Astra 在该档位拿 66.7%（区间 60.3–73.1%），GPT-5.6 Sol 为 43.8%，且 Astra 每题平均只用 4,704 个输出 token，约为 Sol 的 9,099 个的一半。</li>
+    <li>好例子：模型怎么读对证据：一个任务里，GPT-5.6 Sol 只凭死细胞染料的信号把细胞判为死亡；Astra 发现检测窗口会同时收到另一种染料的光，单凭亮度下不了结论，要求更好的对照来分开信号。另一题里，Sol 见阴性对照板上没有菌落就直接下结论，Astra 注意到平板边缘手写标注是 LB Kan50（卡那霉素），与实验用的氨苄青霉素不符，于是判定这块对照板不可靠。还有显微镜 z-stack 任务：细胞随深度扫描时隐时现，Sol 找生物学解释，Astra 认出这是一组不同深度的切片。</li>
+    <li>坏例子：分数高照样会错：菌落 PCR 任务里，Astra 能把两组条带分对，却先入为主认定更大的 PCR 产物代表克隆成功，选了 4、6、7、8 号泳道，而按对照比较应选 5、9、10 号——视觉分组对了，实验身份贴反了，选错会导向纯化错误的质粒。数菌落时它分不开紧邻的菌落、漏掉看得见的菌落、还把空白琼脂标成菌落，整板多算约 12%。另有一题里它明明看到液泡有深有浅两种对比，却只按对焦更好的一组下了“液泡普遍更暗”的结论，把矛盾的观测丢掉了。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-30.html">← 更新的一篇：Meta 把 Muse Wonder 的能力下放到 Muse 与 Meta AI：会记事、会死磕的专用模型</a>
+  <a href="brief-28.html">更早的一篇：Anthropic 详解 Claude 的智能体记忆：会“做梦”整理记忆的四层设计 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

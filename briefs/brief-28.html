@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anthropic 详解 Claude 的智能体记忆：会“做梦”整理记忆的四层设计</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>Anthropic 详解 Claude 的智能体记忆：会“做梦”整理记忆的四层设计</h1>
+  <p class="thesis">11 月 6 日，Anthropic 发表工程长文，讲 Claude 如何在会话之间保留记忆：记忆分四层，离线的“做梦”过程在会话间隙对照原始记录修正笔记、搭建维基、决定哪些事实常驻；并给出 CL-Bench、宝可梦与内部文档库上的实测结果。</p>
+  <div class="meta">2026-11-06 · Anthropic</div>
+</header>
+
+<main>
+<section class="card brief c2" id="brief-28">
+  <div class="eyebrow">2026-11-06<span class="tag">新技术</span></div>
+  <h2>Anthropic 详解 Claude 的智能体记忆：会“做梦”整理记忆的四层设计</h2>
+  <div class="src">来源：<a href="https://www.anthropic.com/research/components-of-agent-memory">Anthropic · The components of agent memory</a></div>
+  <p>11 月 6 日，Anthropic 发表工程长文，讲 Claude 如何在会话之间保留记忆：记忆分四层，离线的“做梦”过程在会话间隙对照原始记录修正笔记、搭建维基、决定哪些事实常驻；并给出 CL-Bench、宝可梦与内部文档库上的实测结果。</p>
+  <p><b>这是什么：</b>“智能体记忆”在这里有明确定义：Claude 从经验（与用户的互动、被分派的任务）中获得、跨会话以可读上下文保存的知识；它明确排除三种东西：权重的变化、单次会话内的学习，以及压缩（用摘要替换旧对话轮次）。记忆分四层：最底层是可搜索的会话记录（transcripts），往上是 Claude 自己写的记忆笔记，再往上是维基这类记忆表征，最顶层是每个新会话开始时预先注入的一小部分上下文。把各层在会话间隙重新整理的过程，Anthropic 称为“做梦”（dreaming），灵感来自 Letta 与 UC Berkeley 提出的 sleep-time compute：模型利用互动之间的空闲时间重组已有上下文。这是一篇设计总结，不是产品发布：实验用的是 Claude Managed Agents 与 Claude Code 自动记忆等研究配置。</p>
+  <p><b>为什么重要：</b>它值得学，因为长期智能体的核心难题不是“能不能记住”，而是“在不知道未来需要什么时，提前判断什么值得记”：记的东西可能一开始就错、可能随环境过时，还会被此后每个会话照单全收；记太多则挤占上下文、拖慢检索。Anthropic 的答案是把判断留给模型、把修正推到后台：只告诉 Claude 记忆是干什么的、不规定它具体怎么写，对强模型反而更有效——在测试里，硬性规定“只记录失败”反而削弱了记忆带来的提升；但对较弱的模型，明确提示“先读记忆、再验证假说”几乎让分数翻倍。代价同样写在文里：做梦要花算力，节奏怎么定仍是开放问题；而且所有结果都是 Anthropic 自己的小规模评测（25 道文档题、单次游戏运行），未经独立复现。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>记忆笔记是关于未来的预测：写下一条规则，就是预测这个模式以后还会出现；写下一个已验证的事实，就是预测以后的会话会想直接信任它而不复查。CL-Bench 1.0 数据库问答任务里，Claude 每题开新会话，只能读一个跨会话保留的记忆目录；答错后可以记录失败、提出出错原因的假说、验证假说，再把结论写成规则。Opus 5 是第一个完整走通这个循环的模型，多数条目同时写清规则、怎么知道规则为真、已答过的问题与发现的陷阱。</li>
+    <li>显著性判断：记什么、不记什么：宝可梦红测试里，Sonnet 3.7 什么都记，约 1 万步时写了 413 个记忆文件、225 个文件夹，只拿到 1 个徽章；Fable 5 只写 9 个文件加一个 global.md 仪表盘，拿到 4 个徽章。关键差别：屏幕上每回合都能直接读到的信息（有多少钱、人在地图哪）不必记；只有 Claude 自己推出来的策略、计划与验证过的规则，丢了就没了，才值得写进记忆。Opus 5.5 也用小文件夹跟踪当前目标与下一步，通关了游戏。</li>
+    <li>做梦修正错误记忆：会话中写的笔记可能一开始就错，也可能随环境变化而过时，但以后的会话会照单全收。做梦的做法是拿笔记回头对照原始会话记录核对。宝可梦例子：Claude 误记月见山入口的宝可梦中心在东侧，据此认定“月见山已通过”，结果三次掉下单向悬崖回到原路；对该记忆文件夹做梦后，Claude 对照记录发现错误并改写笔记，随后直接回到山洞，最终到达华蓝市；未修正的对照分支始终没到华蓝市。</li>
+    <li>做梦搭建维基：维基是一组由 Claude 写和维护的页面，每页汇总一个主题的知识并链接到其他笔记，链接构成一张地图，帮 Claude 在记忆里定位。约 35 万份内部文件（约 4.2 亿 token）的测试里，Opus 5 智能体用 128 轮做梦探索文件、写或修正链接页面、合并重复、对照来源核查说法；25 道题的得分随做梦轮数从 2 轮的 13% 升到 128 轮的 48%；搜索加维基从 54% 升到 61%，而单用搜索是 53%，且每题省约 2 万 token。</li>
+    <li>做梦把笔记推上记忆层级：做梦可以把笔记浮到层级顶端，智能体框架在每个新会话开始时预先把它注入 Claude 的上下文，不用它去搜索、甚至不用它知道要去找。但注入层必须保持小：注入的上下文占 token，错笔记会被带进每个会话；而且载入不等于照做，Anthropic 的文档提醒，指令文件越长，遵循度越低。Claude Code 的自动记忆就是这么做的：只加载 MEMORY.md 的前 200 行或 25KB 作为索引，告诉 Claude 它知道什么、去哪找。</li>
+    <li>按目标塑形记忆与修补缺口：做梦还能按特定目标组织记忆生长。并购法律简报测试里，初始指令没说合同条款最重要，多个智能体同时往一张共享合同条款表里写、互相覆盖，结果简报只包含 57 个评分事实中的 41 个；Claude 在做梦循环里反思失败、改写建维基的指令、重建维基，改为每份合同单独成页、由一个智能体逐字引用条款，最终简报满足全部 57 项标准。做梦还会补链接缺口：一次任务里它找到 9 个指向未建页面的链接并改指到已有的同文档页面，还新增 3 页（含索引）。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-29.html">← 更新的一篇：OpenAI 发布 BioBasicsBench：让 AI 读真实湿实验数据的 100 道题</a>
+  <a href="brief-33.html">更早的一篇：DeepMind 提出 Fan Factories：批量分解 1024 位 RSA，每把新增密钥便宜约 30 倍 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

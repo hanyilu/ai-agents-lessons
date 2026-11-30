@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepMind 提出 Fan Factories：批量分解 1024 位 RSA，每把新增密钥便宜约 30 倍</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>DeepMind 提出 Fan Factories：批量分解 1024 位 RSA，每把新增密钥便宜约 30 倍</h1>
+  <p class="thesis">11 月 5 日的 DeepMind 工作论文给出批量分解的新构造：每个目标整数配一把数域“扇”，共用一次有理侧预计算；以一次完整分解为预计算预算，每把新增 1024 位密钥的代价约为单次数域筛的 1/58，比此前最优批量方法低约 30 倍——这是首阶理论估计，尚未实现。</p>
+  <div class="meta">2026-11-05 · Google DeepMind</div>
+</header>
+
+<main>
+<section class="card brief c3" id="brief-33">
+  <div class="eyebrow">2026-11-05<span class="tag">新论文</span></div>
+  <h2>DeepMind 提出 Fan Factories：批量分解 1024 位 RSA，每把新增密钥便宜约 30 倍</h2>
+  <div class="src">来源：<a href="https://storage.googleapis.com/deepmind-media/papers/Fan_Factories_Multiple_Number_Fields_in_Factorization_Factories_and_Batch_NFS.pdf">Google DeepMind · Fan Factories: Multiple Number Fields in Factorization Factories and Batch NFS</a></div>
+  <p>11 月 5 日的 DeepMind 工作论文给出批量分解的新构造：每个目标整数配一把数域“扇”，共用一次有理侧预计算；以一次完整分解为预计算预算，每把新增 1024 位密钥的代价约为单次数域筛的 1/58，比此前最优批量方法低约 30 倍——这是首阶理论估计，尚未实现。</p>
+  <p><b>这是什么：</b>分解大整数最快的经典方法是数域筛（NFS），时间写作 L[1/3, c]，常数 c 越小越快：通用筛 c≈1.923，多域筛（MNFS）c≈1.9019。要分解很多把同尺寸密钥时，可以共用一部分工作：Coppersmith 1993 年的 factorization factory 先花一次大代价预计算有理侧、存下有理范数光滑的数对，每把密钥复用它；但预计算预算只有一次完整分解时，单多项式工厂毫无增益，最优仍是每把各跑 MNFS。Fan Factories 的新构造是：给每个目标整数配一把由多个数域组成的“扇”，全部共用同一批预计算的有理数对，并给出任意预算下每把密钥最小代价的闭式解。论文由两智能体协作完成，一个生成证明、一个验证；代数恒等式与可行性见证由 Lean 4 机器验证。</p>
+  <p><b>为什么重要：</b>它值得学，因为它讲的是批量攻击的经济学，而非单把密钥的攻防：现实中的攻击者面对的往往是一批密钥、一份档案，预计算摊到每一把上的成本才是真正的威胁模型。论文的巧妙处在于找出了一个被忽视三十年的中间地带：预计算不多不少、恰好一次分解时，此前所有方法都认为共享没有意义，而一把扇让共享重新变得划算——每把密钥的指数常数从 1.9019 降到 1.7929。代价与边界同样明确：这是首阶理论估计，低阶项未定、不能直接读成实测耗时；没有任何 fan factory 被实现过；增益只在预算指数 1.902 到约 1.950 的窄带里存在，预算再大就回到单多项式工厂；无预计算的批量模式增益至多 0.018 个指数单位；论文声明 2048 位及以上 RSA 不受影响。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>数域筛的记账单位：指数常数 c——分解整数 N 的启发式时间写作 L[1/3, c]，c 越小越快；通用数域筛 c≈1.923，多域筛 MNFS c≈1.9019；论文所有改进都体现为 c 的下降，c 差 0.1 在 1024 位规模上就是数十倍的代价差（首阶换算），但这只是首阶估计，低阶项未定，不能直接读成实测耗时。</li>
+    <li>Coppersmith 工厂：一次预计算、多把密钥复用——有理多项式 x−m 只依赖 N 的大小，与具体 N 无关；先筛一遍有理侧，把有理范数光滑的数对 (a,b) 存下来；每把目标密钥复用这批数对，只需再筛代数侧；1993 年的工厂预计算代价 L[2.007]，每把密钥 L[1.639]；但预算只有一次完整分解时，单多项式工厂还不如不用预计算，最优仍是每把各跑 MNFS 的 L[1.9019]。</li>
+    <li>扇：每个目标配一把数域——新构造给每个目标整数配 L[τ] 个代数多项式组成的一把“扇”，全部共用同一批预计算的有理数对；批量光滑性测试一次检验整把扇：每把扇里每个域只需贡献较少的关系（矩阵维度由 L[β] 降到每域 L[γ]），测试代价随之下降；测试代价低于线性代数代价时省下的部分，正好就是最优扇指数 τ=β−γ 的来源。</li>
+    <li>闭式权衡与相变点：预算定扇的大小——对任意预计算预算 L[c]，论文给出每把密钥最小代价的闭式函数 F(c)；预算指数在 1.902 到约 1.950 之间时扇严格优于此前所有方法；预算为一次通用筛（c≈1.923）时，每把密钥 L[1.7929]，对 1.9019；超过相变点 ctr≈1.9496，最优扇缩为单个多项式，代价触底于 Coppersmith 工厂的 L[1.6386]；增益集中在小预算区，最大约 0.1098。</li>
+    <li>无预计算的批量模式：增益很小——M=L[μ] 把同尺寸整数一起分解、不用预计算时，每把配扇仍优于 MNFS 与单多项式批量筛，但只在 μ&lt;0.2785 时成立，指数增益至多 0.018；批量模式不比线性代数多用内存，也不存候选表。</li>
+    <li>验证与边界：Lean 4 只验代数部分——闭式权衡背后的代数恒等式与四个预算点上的精确有理可行性见证由 Lean 4 机器验证；但运行时间估计建立在数域筛标准启发式假设上，未被验证；没有任何 fan factory 被实现过，1024 位下的 1/58 与 30 倍是把低阶项置零的首阶换算；论文声明 2048 位及以上 RSA 不受影响；证明由两智能体协作完成，一个生成、一个验证。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-28.html">← 更新的一篇：Anthropic 详解 Claude 的智能体记忆：会“做梦”整理记忆的四层设计</a>
+  <a href="brief-27.html">更早的一篇：NVIDIA 发布 Cosmos 3 四个开源检查点：驾驶与机器人都能交互仿真 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

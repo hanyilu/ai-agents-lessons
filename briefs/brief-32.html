@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google DeepMind 智能体攻下 1024 位 RSA 签名伪造：391 核年复现，两智能体四天跑完</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>Google DeepMind 智能体攻下 1024 位 RSA 签名伪造：391 核年复现，两智能体四天跑完</h1>
+  <p class="thesis">11 月 6 日，Google DeepMind 公布：两智能体在人类密码学家指导下复现了 1024 位 RSA 签名伪造计算，只用 391 CPU 核年（原先 1380 核年），并给出更快的仿射根算法；论文同时声明，2048 位及以上 RSA 不受影响。</p>
+  <div class="meta">2026-11-06 · Google DeepMind</div>
+</header>
+
+<main>
+<section class="card brief c5" id="brief-32">
+  <div class="eyebrow">2026-11-06<span class="tag">新论文</span></div>
+  <h2>Google DeepMind 智能体攻下 1024 位 RSA 签名伪造：391 核年复现，两智能体四天跑完</h2>
+  <div class="src">来源：<a href="https://storage.googleapis.com/deepmind-media/papers/Faster_Affine_Root_and_a_1024bit%20Computation.pdf">Google DeepMind · Modular Roots from a Restricted Oracle: Faster Affine Roots and a 1024-bit Computation</a></div>
+  <p>11 月 6 日，Google DeepMind 公布：两智能体在人类密码学家指导下复现了 1024 位 RSA 签名伪造计算，只用 391 CPU 核年（原先 1380 核年），并给出更快的仿射根算法；论文同时声明，2048 位及以上 RSA 不受影响。</p>
+  <p><b>这是什么：</b>RSA 签名先把调用方的数据按固定格式填充，再对填充后的块求 e 次根（签名）。论文研究的就是这个过程能被利用到什么程度：攻击者先离线向一个会求 e 次根的 oracle（预言机）提问，拿到一批选定输入的根；oracle 撤走后，再对随机目标求根。oracle 分两种：无限制 oracle 接受任何输入；仿射 oracle 只接受固定格式 c+z，z 是调用方能控制的小整数，正好模拟签名接口先填充再签名的形态。论文有三项结果：证明格式约束在可变部分够大时不再起作用；把仿射问题的每根代价从 L[1/3, 1.8171] 降到 L[1/3, 1.5803]（L 记号是数域筛类算法的启发式时间度量，常数越小越快）；以及在 1024 位规模上完整复现 9 月 Shea 等人论文的无限制 oracle 计算。计算由两个 cooperating AI agents 完成：主管智能体写设计、设检查点、审计每个结果，执行智能体写代码、跑分布式任务、修故障；人类研究员只发了约 20 条短消息，多为批准。两篇工作论文均未经同行评审。</p>
+  <p><b>为什么重要：</b>它值得学在三处。第一，AI 辅助科研的速度与分工：一个通常推进缓慢的密码学方向，数周内拿出两篇论文，一次大计算从约五个月压缩到 3.2 天，靠的不是新算法，而是两智能体分工把工程做扎实——写约 3.35 万行新代码、跑 336 次分布式实验、现场排除 32 位索引溢出这类只有大规模才会暴露的故障。第二，安全建模的教训：危险不在密钥长度本身，而在攻击者能控制多少签名输入——能控制半个块以上时，填充格式基本不再提供保护；这是接口设计问题，不是纯数学问题。第三，证据要分层读：391 核年是实测复现，1600 倍是新算法的理论换算、未在 1024 位规模跑过；全部复杂度结论依赖数域筛标准启发式假设；论文用黑体声明 2048 位及以上 RSA 不受影响。代价同样写在论文里：oracle 模型本身来自 9 月人类团队的论文，智能体做的是复现与改进，不是凭空发现攻击面。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>仿射 oracle 模型：先离线问、再在线算——算法分两阶段：离线阶段向 oracle 提问，拿到一批选定剩余类的 e 次根；oracle 随即撤走，在线阶段对随机目标求根，全程不再提问；提问必须在目标出现前选定，即非自适应。无限制 oracle 接受任何剩余类；仿射 oracle 只接受固定格式 c+z，z 是调用方能控制的小整数，模拟签名接口先填充再签名的真实形态。</li>
+    <li>平方根阈值：格式何时不再起作用——把目标剩余类写成两个可接受输入之根的商，归结为行列式为 N 的二维格上的最近向量问题；当可变部分 z 能取到约 √N 大小（1024 位下即一半比特）时，仿射 oracle 用平均每个查询两次提问加常数次重随机化就能模拟无限制 oracle；低于 √N，每少一位，重随机化次数下界翻四倍。实测 1024 位、半比特窗口平均每次查询 1.26 次重随机化。</li>
+    <li>PKCS#1 v1.5 的分类：哪些接口落入无限制情形——PKCS#11 的 CKM_RSA_PKCS 机制接受至多 nB−11 字节数据（nB 为模长字节数）；调用方数据超过约半个块、或 1024 位下用 64 字节摘要时，格式不增加难度，等同于原始映射；32 字节摘要仍落在仿射问题里；若设备在内部先算摘要、调用方碰不到摘要值，则两种 oracle 模型都不适用。</li>
+    <li>更快的仿射根算法：多阶段提前终止——旧算法每个目标都要重付下降初始化的代价，摊到每根 L[1.8171]；新算法用最优多阶段提前终止做光滑性测试：候选数逐段筛，某段已找到的光滑部分太小就立刻丢弃，阶段阈值对任意阶段数都有最优解；再加只用可接受输入的因子基扩展；单目标每根降至 L[1.5803]，离线代价 L[1.6373] 时在线每根趋近 L[1.3867]，仍远低于分解模数的 L[1.923]。</li>
+    <li>1024 位复现计算：两智能体分工跑大工程——在 Shea 等人 9 月论文的同一模数、多项式与因子基界上，用 C++ 与 CADO-NFS 复现无限制 oracle 算法；首根 391 CPU 核年（离线 318、在线 73），原为 1380 核年，约 3.5 倍；筛法两阶段分别省 2.7 与 4 倍，下降省 2.2 倍、求根省约 6 倍；同一台机器上优化后的筛子比 CADO-NFS 快 1.8–4.4 倍且找到相同关系，说明节省主要来自代码而非硬件。主管智能体写设计、设检查点、审计每个结果，执行智能体写代码、跑分布式任务、修故障；人类研究员约 20 条短消息多为批准；共写约 33500 行新代码、跑 336 次分布式实验，3.2 天完成（峰值约 30 万核与 16 块 GPU），排除了 82–85 比特下降节点被筛子丢弃、32 位索引溢出导致首根算错等故障。</li>
+    <li>证据分层与边界：实测与理论分开记——391 核年是实测复现；1600 倍是把 L 常数从 1.8171 降到 1.5803 换算出的理论估计，DeepMind 称其对应 32 字节摘要情形，未在 1024 位规模实测；论文用黑体声明 2048 位及以上 RSA 不受影响；全部复杂度结论依赖数域筛标准启发式假设，且工作论文未经同行评审。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-34.html">← 更新的一篇：Grok API 从 11 月 7 日起默认给文本加隐形水印：七个模型、为合欧盟 AI 法案</a>
+  <a href="brief-31.html">更早的一篇：PSI 宣布 AI 证明了 Aaronson–Ambainis 猜想：18 年量子难题，Lean 已验算通过 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>
