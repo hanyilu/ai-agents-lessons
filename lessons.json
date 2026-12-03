@@ -1,5 +1,26 @@
 [
   {
+    "day": 32,
+    "file": "day-32-mixture-of-experts.html",
+    "title": "混合专家 MoE：一个模型里住着一群专家，门控决定谁上场",
+    "date": "2026-12-02",
+    "minutes": 18
+  },
+  {
+    "day": 31,
+    "file": "day-31-model-editing.html",
+    "title": "模型编辑：不用重训，直接改模型脑子里的一个知识点",
+    "date": "2026-12-01",
+    "minutes": 18
+  },
+  {
+    "day": 30,
+    "file": "day-30-model-merging.html",
+    "title": "模型合并：不用再训一遍，把几个专才的权重拼成一个通才",
+    "date": "2026-11-30",
+    "minutes": 18
+  },
+  {
     "day": 29,
     "file": "day-29-knowledge-distillation.html",
     "title": "知识蒸馏：大模型教小模型，教的是判断不是答案",
