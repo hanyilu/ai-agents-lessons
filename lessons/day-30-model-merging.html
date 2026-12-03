@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 30 天：模型合并：不用再训一遍，把几个专才的权重拼成一个通才</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI AGENTS 深入学习 · 第 30 天</div>
+  <h1>模型合并：不用再训一遍，把几个专才的权重拼成一个通才</h1>
+  <p class="thesis">第 29 天讲了蒸馏：请老师把判断教给学生。但还有更便宜的一招——连教都不用教，直接把几个已经训好的专才模型的权重平均一下，拼成一个通才。这叫模型合并。关键不在“平均”这个动作，而在它为什么居然能工作：同底座微调出的模型落在同一个低误差盆地里，平均点还在盆底；以及它什么时候会翻车：不同任务的更新方向一冲突，平均就互相抵消。</p>
+  <div class="meta">2026-11-30 · 约 18 分钟</div>
+</header>
+
+<main>
+<section class="card">
+  <div class="eyebrow">01 为什么能平均</div>
+  <h2>同一个起点，同一个盆地</h2>
+  <p>微调不是从零开始：每个专才模型都从同一个预训练底座出发，只在自己的任务数据上走了几步。Model Soups 的论文说，这些微调模型“常常落在同一个低误差盆地里”——就像从同一个营地出发的几个人，散开后还在同一片山谷里。</p>
+  <p>在同一个盆地里，两点之间的直线也基本在盆底：平均权重约等于取中间位置，损失不会跳起来。反过来，两个从不同起点随机初始化训出的模型，各自在不同的山谷里，中间隔着高误差的山脊，直接平均等于把模型扔到山脊上——两个本事一起毁掉。后端类比：同一个 git 仓库分出的分支可以 merge，两个不同仓库的代码直接拼文件，拼不出能跑的程序。</p>
+  <ul>
+    <li>平均成立的前提是同底座、同架构（同构模型）。</li>
+    <li>不同起点训出的模型不能直接平均。</li>
+    <li>盆地越平，平均越安全——这也是 soup 比单个模型更稳的原因之一。</li>
+  </ul>
+  <div class="anim"><h3>动画：同一个盆地里，平均点还在盆底</h3><div class="cap">机制示意，不是真实模型行为：盆地是损失曲面的示意，真实高维空间无法画成二维山谷。</div><div class="step"><div class="n">1</div><div><div class="lab">起点</div><div class="txt">两个专才都从同一个预训练底座出发。</div><div class="ro">同一出发点</div></div></div><div class="step"><div class="n">2</div><div><div class="lab">专才 A</div><div class="txt">A 在数学数据上微调，落在盆地的一侧。</div><div class="ro">落点 A：数学</div></div></div><div class="step"><div class="n">3</div><div><div class="lab">专才 B</div><div class="txt">B 在代码数据上微调，落在盆地的另一侧。</div><div class="ro">落点 B：代码</div></div></div><div class="step"><div class="n">4</div><div><div class="lab">平均点</div><div class="txt">A、B 的中点还在盆底：平均后的损失没有跳起来。</div><div class="ro">中点仍在盆底</div></div></div><div class="step"><div class="n">5</div><div><div class="lab">不同起点</div><div class="txt">两个随机初始化训出的模型各在各的山谷，中点落在高误差的山脊上。</div><div class="ro">中点在山脊上</div></div></div><div class="step"><div class="n">6</div><div><div class="lab">结论</div><div class="txt">同底座才能平均；不同起点平均，等于同时毁掉两个模型。</div><div class="ro">前提：同底座</div></div></div></div>
+</section>
+
+<section class="card c2">
+  <div class="eyebrow">02 能力的向量视角</div>
+  <h2>任务向量：能力是底座上的一层差</h2>
+  <p>把微调看成底座上加了一层“差”：任务向量 τ = 微调权重 − 底座权重。它就是这个专才相对底座多出来的那点本事。合并的本质不是平均权重本身，而是平均这些差，再加回底座：θ_merge = θ_base + 平均(τ₁, τ₂, …)。</p>
+  <p>这样看，能力变成了可以加减的向量：加上数学专才的向量，模型数学变好；减掉某个向量，还能把不想要的倾向洗掉。TIES 和 DARE 都是在这个视角上做的精加工。</p>
+  <ul>
+    <li>任务向量把“能力”变成了可运算的差值。</li>
+    <li>合并 = 平均差值，再加回底座。</li>
+    <li>向量视角下，减法也能用来去掉不想要的能力。</li>
+  </ul>
+</section>
+
+<section class="card c3">
+  <div class="eyebrow">03 直接平均的毛病</div>
+  <h2>两种干扰：冗余与符号冲突</h2>
+  <p>直接平均任务向量有两个毛病。第一是冗余：微调改动的参数里，大量是无关紧要的小抖动——DARE 的测量说，SFT 模型的 delta 通常在 0.002 以内，极度冗余。平均时这些小抖动互相叠加，会把真正重要的更新稀释掉。</p>
+  <p>第二是符号冲突：同一个参数，A 模型想往 +0.5 推，B 模型想往 −0.4 推。直接平均得 +0.05——两个方向互相抵消，谁的本事都没留下。TIES 的论文指出，这两种干扰都会把合并后参数的幅度压小、抹掉细微差别，这正是朴素平均效果打折的根源。</p>
+  <ul>
+    <li>冗余参数：小抖动叠加，稀释重要更新。</li>
+    <li>符号冲突：正负方向互相抵消。</li>
+    <li>两种干扰都让合并后的参数幅度变小、差别变模糊。</li>
+  </ul>
+</section>
+
+<section class="card c4">
+  <div class="eyebrow">04 解冲突的办法</div>
+  <h2>TIES 三步：剪、投票、只合对齐的</h2>
+  <p>TIES-Merging 的做法是三步。先剪（Trim）：每个任务向量只保留幅度最大的参数，其余清零——小抖动不配进合并。任务向量越稀疏，冲突天然越少。</p>
+  <p>再投票定方向（Elect Sign）：每个参数看所有模型更新幅度的总和，取占优的方向当最终符号。最后只合对齐的（Disjoint Merge）：只平均符号和最终方向一致的那些值，方向相反的直接丢弃、不参与平均。冲突的参数宁可不要，也不要互相抵消。</p>
+  <ul>
+    <li>Trim：只留幅度最大的参数，小抖动清零。</li>
+    <li>Elect Sign：按总幅度投票，定每个参数的最终方向。</li>
+    <li>Disjoint Merge：只平均方向一致的值，冲突值直接丢弃。</li>
+  </ul>
+  <div class="anim"><h3>动画：TIES 三步：剪、投票、只合对齐的</h3><div class="cap">机制示意，不是真实模型行为：数字是示意，真实合并按参数逐个投票。</div><div class="step"><div class="n">1</div><div><div class="lab">三个向量</div><div class="txt">同一个参数：A 想 +0.5，B 想 −0.4，C 想 +0.3。</div><div class="ro">同一参数，三种意见</div></div></div><div class="step"><div class="n">2</div><div><div class="lab">直接平均</div><div class="txt">直接平均得 +0.05：正负互相抵消，谁的本事都没留下。</div><div class="ro">平均后几乎归零</div></div></div><div class="step"><div class="n">3</div><div><div class="lab">剪</div><div class="txt">先剪：只留幅度最大的参数，小抖动清零、不参与合并。</div><div class="ro">剪掉小抖动</div></div></div><div class="step"><div class="n">4</div><div><div class="lab">投票</div><div class="txt">再投票：正向总幅度更大，这个参数的最终方向定为 +。</div><div class="ro">正向占优</div></div></div><div class="step"><div class="n">5</div><div><div class="lab">只合对齐</div><div class="txt">最后只平均方向一致的 A 和 C，B 的 −0.4 直接丢弃。</div><div class="ro">只合方向一致的</div></div></div><div class="step"><div class="n">6</div><div><div class="lab">结论</div><div class="txt">合并值 +0.4：数学能力留住了，代码的干扰没进来。</div><div class="ro">冲突宁可丢掉</div></div></div></div>
+</section>
+
+<section class="card c5">
+  <div class="eyebrow">05 更莽的稀疏化</div>
+  <h2>DARE：随机扔掉 90%，再放大补回来</h2>
+  <p>DARE 的做法看起来很莽：把任务向量里 90% 甚至 99% 的参数随机清零，剩下的乘以 1/(1−p) 放大——丢 90% 就乘 10 倍。期望上，处理后的向量和原来相等：每个参数要么归零、要么被放大，平均下来还是原来的值。</p>
+  <p>之所以敢扔，是因为微调的 delta 极度冗余：同一个能力信号分散在成千上万个参数上，扔掉任意 90%，剩下的 10% 仍带着足够的信号。模型越大越耐扔：70B 的模型扔 99% 也几乎不掉性能。DARE 常和 TIES 组合：先稀疏化、再解冲突，mergekit 里这就是 dare_ties 标准配方。</p>
+  <ul>
+    <li>随机丢弃 + 按比例放大，期望上等于原向量。</li>
+    <li>微调 delta 极度冗余，90% 扔掉仍保留能力。</li>
+    <li>DARE + TIES 是社区标准配方（mergekit 的 dare_ties）。</li>
+  </ul>
+  <div class="visual"><h3>合并流水线：专才的权重拼成通才</h3><div class="cap">零训练、零 GPU：合并只做权重算术，不跑一次梯度。</div><ol class="vflow"><li>同底座微调 N 个专才</li><div class="varrow">↓</div><li>算任务向量</li><div class="varrow">↓</div><li>DARE 稀疏化</li><div class="varrow">↓</div><li>TIES 解冲突</li><div class="varrow">↓</div><li>一个通才模型</li></ol></div>
+</section>
+
+<section class="card c6">
+  <div class="eyebrow">06 实测数字</div>
+  <h2>平均出来的模型，比最好的单个还强</h2>
+  <p>Model Soups：72 个 CLIP ViT-B/32 微调模型做贪心 soup，ImageNet 81.03%，比超参数搜索里最好的单个模型 80.38% 高 0.7 个点，接近 72 个模型集成 81.19% 的水平——但推理成本只有一个模型。分布偏移测试上 soup 平均 50.75%，单个最好模型只有 47.83%。ViT-G 的贪心 soup 做到 90.94%，当时是 ImageNet 新纪录。</p>
+  <p>TIES：在多个任务上比最强基线平均高 2.3%（NLP）和 1.7%（视觉）；没见过的任务上，T5-large 高 4.4%。DARE：WizardLM 与 WizardMath 合并后，GSM8K 零样本准确率从 WizardLM 的 2.2 涨到 66.3，还超过了 WizardMath 本身的 64.2——合并后的模型在 70 亿参数档里登上 Open LLM Leaderboard 第一。</p>
+  <ul>
+    <li>Soup：一个模型的成本，接近集成的分数。</li>
+    <li>TIES：多任务合并比最强基线高 2.3%。</li>
+    <li>DARE 合并：数学能力 2.2 → 66.3，还超过了数学专才本身。</li>
+  </ul>
+</section>
+
+<section class="card c7">
+  <div class="eyebrow">07 边界与误区</div>
+  <h2>四个误区：合并不是万能复印机</h2>
+  <p>误区一：什么模型都能合——不能。必须同底座、同架构，差一个分词器或一层结构都合不了；持续预训练过的模型 delta 变大（约 0.03），DARE 扔 90% 就不适用了。误区二：合得越多越好——任务越多冲突越多，能力会互相拖累，贪心 soup 要用验证集逐个试、不好就踢出去。</p>
+  <p>误区三：合并能创造能力——不能。合并是把已有的能力拼在一起，不会长出任何一个专才都没有的新本事；想突破上限，还是要回第 28 天的强化学习或第 29 天的蒸馏。落地建议：先拿 mergekit 跑 dare_ties，评测集（第 13 天）对比底座、各专才、合并后三档分数；合并后仍要像第 13 天那样持续评测。</p>
+  <ul>
+    <li>同底座同架构是硬前提，不同起点不能合。</li>
+    <li>冲突多了会互相拖累，贪心挑选 + 验证集说了算。</li>
+    <li>合并拼的是已有能力，不创造新能力。</li>
+  </ul>
+</section>
+
+<section class="card takeaways">
+  <div class="eyebrow">要点回顾</div>
+  <h2>这课记住什么</h2>
+  <ul>
+    <li>平均能成立的前提：同底座微调的模型落在同一个低误差盆地里，平均点还在盆底；不同起点训出的模型不能直接平均。</li>
+    <li>任务向量 τ = 微调权重 − 底座权重：能力是底座上的一层差，合并就是平均这些差再加回底座。</li>
+    <li>直接平均有两种干扰：冗余小抖动稀释重要更新，符号冲突让正负方向互相抵消。</li>
+    <li>TIES 三步：剪掉小幅参数、投票定最终符号、只平均方向一致的值，冲突宁可丢掉。</li>
+    <li>DARE：随机丢 90% 甚至 99% 的 delta 参数、剩下放大 1/(1−p)，期望上等于原向量；模型越大越耐扔。</li>
+    <li>实测：ViT-G 贪心 soup ImageNet 90.94%；TIES 比最强基线高 2.3%（NLP）；DARE 合并让 GSM8K 从 2.2 涨到 66.3。</li>
+    <li>合并零训练、零 GPU，推理成本只有一个模型；但拼的是已有能力，不创造新能力。</li>
+    <li>落地：mergekit 的 dare_ties 起手，评测集对比底座、专才、合并后三档分数；持续预训练过的模型别用 DARE。</li>
+  </ul>
+</section>
+
+<section class="card quiz">
+  <div class="eyebrow">自测</div>
+  <h2>A 模型想把某个参数往 +0.5 推，B 模型想往 −0.4 推。直接平均这个参数，结果会怎样？</h2>
+  <div class="opt right">A. +0.05，两个方向互相抵消，谁的本事都没留下 ✓</div>
+  <div class="opt">B. +0.45，两个能力叠加了</div>
+  <div class="opt">C. −0.4，B 模型赢了</div>
+  <div class="opt">D. 参数不变，平均对它没影响</div>
+  <div class="exp"><b>解析：</b>直接平均是 (0.5 + (−0.4)) / 2 ≈ +0.05：正负方向互相抵消，参数几乎回到原点，两个专才的本事都被稀释了。这就是 TIES 要解决的符号冲突：先投票定方向，只平均方向一致的值，方向相反的直接丢弃。</div>
+</section>
+
+<section class="card sources">
+  <div class="eyebrow">证据</div>
+  <h2>论文与文章</h2>
+  <ul>
+    <li><a href="https://arxiv.org/abs/2203.05482">Model soups: averaging weights of multiple fine-tuned models improves accuracy without increasing inference time</a>（Mitchell Wortsman, Gabriel Ilharco, Samir Yitzhak Gadre, et al. (University of Washington / Google / Meta)，ICML 2022 2022）<br>支持：同底座微调模型落在同一低误差盆地，权重平均提升准确率与鲁棒性；ViT-G 贪心 soup ImageNet 90.94%（当时新纪录），CLIP ViT-B/32 soup 81.03% 对比最好单个 80.38%、集成 81.19%，分布偏移平均 50.75% 对比 47.83%。<br><span class="b">边界：结论来自图像分类与文本分类微调；LLM 上的多任务合并效果以后两篇为准，数字不可直接外推到大模型推理任务。</span></li>
+    <li><a href="https://arxiv.org/abs/2306.01708">TIES-Merging: Resolving Interference When Merging Models</a>（Prateek Yadav, Derek Tam, Leshem Choshen, Colin Raffel, Mohit Bansal (UNC Chapel Hill / IBM Research)，NeurIPS 2023 2023）<br>支持：两种干扰（冗余参数、符号冲突）会压小合并后参数幅度；三步 Trim / Elect Sign / Disjoint Merge；领域内比最强基线高 2.3%（NLP）/ 1.7%（视觉），未见任务上 T5-large 高 4.4%。<br><span class="b">边界：实验覆盖 T5、ViT 等模型与多任务微调；合并超参数（保留比例）需验证集调，没有验证集时效果会打折。</span></li>
+    <li><a href="https://arxiv.org/abs/2311.03099">Language Models are Super Mario: Absorbing Abilities from Homologous Models as a Free Lunch</a>（Le Yu, Bowen Yu, Haiyang Yu, Fei Huang, Yongbin Li (Alibaba Group)，arXiv 2023）<br>支持：DARE 随机丢弃 delta 参数并按 1/(1−p) 重缩放，可扔掉 90% 甚至 99% 的 delta；WizardLM + WizardMath 合并后 GSM8K 零样本 2.2 → 66.3，超过 WizardMath 本身的 64.2，合并模型在 7B 档登上 Open LLM Leaderboard 第一。<br><span class="b">边界：delta 值域小（0.002–0.005）时成立；持续预训练过的模型 delta 增至约 0.03，DARE 不适用；数字是论文评测配置下的结果。</span></li>
+  </ul>
+</section>
+</main>
+<footer>归档自学习应用 · 第 30 天 · 2026-11-30</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var inLessons = /\/lessons\//.test(location.pathname);
+  var jsonUrl = inLessons ? '../lessons.json' : 'lessons.json';
+  var prefix = inLessons ? '' : 'lessons/';
+  home.href = inLessons ? '../index.html' : 'index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepSeek：DeepSeekMath-V2 开源，证明写完自己挑错、自己改到严密为止</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #4c1d95; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px; padding: 1px 10px; margin-left: 8px; vertical-align: 1px; }
+  .src { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+  .src a { color: #1d4ed8; }
+  .blab { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; margin-top: 14px; }
+  .brief h2 { font-size: 19px; }
+  .brief h2 a { color: inherit; text-decoration: none; }
+  .brief .meta { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+  .sect { margin: 30px 0 0; font-size: 20px; }
+  .more { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+  .prevnext { margin-top: 24px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .prevnext a { display: block; font-size: 14px; color: #1d4ed8; text-decoration: none; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI 前沿速递</div>
+  <h1>DeepSeek：DeepSeekMath-V2 开源，证明写完自己挑错、自己改到严密为止</h1>
+  <p class="thesis">DeepSeek 11 月 27 日开源 DeepSeekMath-V2：专攻自然语言定理证明的模型，配一个会给证明打分的验证器，生成器靠验证器做强化学习、靠自我验证迭代改证明，IMO 2025 达金牌水平，Putnam 2024 得 118/120。</p>
+  <div class="meta">2026-11-27 · DeepSeek</div>
+</header>
+
+<main>
+<section class="card brief c7" id="brief-109">
+  <div class="eyebrow">2026-11-27<span class="tag">新模型</span></div>
+  <h2>DeepSeek：DeepSeekMath-V2 开源，证明写完自己挑错、自己改到严密为止</h2>
+  <div class="src">来源：<a href="https://github.com/deepseek-ai/DeepSeek-Math-V2">DeepSeek · DeepSeekMath-V2: Towards Self-Verifiable Mathematical Reasoning</a></div>
+  <p>DeepSeek 11 月 27 日开源 DeepSeekMath-V2：专攻自然语言定理证明的模型，配一个会给证明打分的验证器，生成器靠验证器做强化学习、靠自我验证迭代改证明，IMO 2025 达金牌水平，Putnam 2024 得 118/120。</p>
+  <p><b>这是什么：</b>DeepSeekMath-V2 是 DeepSeek 发布的自然语言定理证明模型，基于 DeepSeek-V3.2-Exp-Base。它由两部分组成：一个写证明的生成器，和一个用大语言模型做的证明验证器。验证器按专家评分标准给证明打分：1 分是完整严密、每一步都有依据；0.5 分是大逻辑正确但有小错或省略；0 分是有致命逻辑错误或关键缺口。生成器以验证器的分数为奖励做强化学习，并被训练成会自我验证、迭代修改自己的证明。权重、代码、论文与模型在各基准上的预测输出随仓库一起公开，仓库为 Apache 2.0 许可，模型使用另受 DeepSeek 模型许可约束；官方未提供聊天界面或 API。</p>
+  <p><b>为什么重要：</b>值得学在它换了强化学习的奖励来源。只奖最终答案的训练能把 AIME 这类数值题刷到饱和，却教不会定理证明：答案蒙对了不等于推导对，而且证明题常常根本没有数值答案可供奖励。DeepSeekMath-V2 的解法是把“验证”本身做成模型：验证器成了可迁移的奖励函数，生成器则被逼着在交卷前自己找错、自己改，这才让强化学习能用在没有标准答案的难题上。代价也要看清：验证器自己也会犯错，会编造不存在的问题，所以才需要元验证再查一遍；而且金牌成绩来自放大测试时算力——大量采样、反复验证与搜索，不是一次生成的结果；分数全部出自官方自己的评估。</p>
+  <div class="blab">深入讲解</div>
+  <ul>
+    <li>三档评分验证器：输入一道题与一篇证明，验证器先按专家评分标准逐项找出证明里的问题、写出问题摘要，再给整篇证明打分：1 分是完整严密、每一步都有依据；0.5 分是大逻辑正确但有小错或省略；0 分是有致命逻辑错误或关键缺口。冷启动数据来自数学竞赛题库 AoPS 的 17503 道题：先用 DeepSeek-V3.2-Exp-Thinking 生成候选证明并多轮打磨，再由数学专家按同一标准逐篇打分。</li>
+    <li>格式与分数双奖励：验证器用 GRPO 做强化学习，奖励是两项相乘。格式奖励只检查回答里是否出现“Here is my evaluation of the solution:”以及 boxed 分数，缺了就得零分；分数奖励按预测分与专家分的接近程度给，越接近越高。两项相乘意味着格式不对、分数再准也没用，逼模型先把“先列问题、再给分”的结构写对。</li>
+    <li>元验证防编造问题：只按分数奖励训练，验证器会走捷径——分数猜对，指出的问题却是编的。为此另训一个元验证器：它读入问题、证明与验证器的分析，判断指出的问题是否真实存在、是否足以支撑给出的分数，同样输出问题摘要与 0/0.5/1 的质量分；这个质量分乘进验证器的奖励。验证集上验证分析的质量分由此从 0.85 升到 0.96，分数预测准确率不变。</li>
+    <li>自验证生成器：生成器写完证明后，还要按同一标准写一份自我分析、给自己打分。奖励同时看两样：证明本身的得分占 0.76 权重，自我分析的质量占 0.24——自我分析要分数判得准、指出的问题要真实。于是模型被逼着在交卷前自己找错、自己改，认错比嘴硬更划算；它学会的不是多采样碰运气，而是把奖励函数的要求内化成自我检查。</li>
+    <li>放大验证算力自动标注：生成器越强，越难找到能难住验证器的新证明。做法是给每篇证明生成多份独立验证分析，再对指出问题的分析做多份元验证、多数通过才算数；取最低分且有足够多份有效分析支撑的记为该分，全过关的记 1 分，拿不准的丢弃或转人工。最后两轮训练迭代里，这套全自动标注完全取代了人工标注，标注质量经抽查与专家判断一致。</li>
+    <li>测试时搜索筛证明：解最难的题时不靠一次生成。先并行采样 64 个候选证明、每个配 64 份验证分析；每轮取平均验证分最高的 64 个，配上指出问题的分析去改写，循环最多 16 轮，直到有证明通过全部 64 次验证。IMO 2025 解出 5/6、CMO 2024 拿金牌、Putnam 2024 得 118/120，都是在这套搜索下取得的，代价是算力随轮数成倍花。</li>
+  </ul>
+</section>
+
+<nav class="prevnext">
+  <a href="brief-108.html">← 更新的一篇：蚂蚁 Robbyant：LingBot-Map 2.0 与 LingBot-Navi 开源，机器人边走边修地图、跨任务记住地方</a>
+  <a href="brief-107.html">更早的一篇：Sber：GigaChat 4 开源 708B 混合注意力模型，快慢双模式合进一个检查点 →</a>
+</nav>
+</main>
+<footer>归档自学习应用 · AI 前沿速递</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var jsonUrl = '../lessons.json';
+  var prefix = '../lessons/';
+  home.href = '../index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>

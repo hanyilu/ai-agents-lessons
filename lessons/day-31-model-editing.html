@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 31 天：模型编辑：不用重训，直接改模型脑子里的一个知识点</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f2ec; color: #222; line-height: 1.75; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { background: linear-gradient(135deg, #1e1b4b, #4c1d95); color: #fff; border-radius: 16px; padding: 28px 26px; }
+  .kicker { font-size: 13px; letter-spacing: 2px; opacity: .85; }
+  header h1 { margin: 10px 0 12px; font-size: 26px; line-height: 1.4; }
+  .thesis { font-size: 16px; opacity: .95; margin: 0 0 14px; }
+  .meta { font-size: 13px; opacity: .75; }
+  section.card { background: #fff; border-radius: 14px; padding: 22px 24px; margin-top: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #2563eb; }
+  section.card.c2 { border-left-color: #7c3aed; }
+  section.card.c3 { border-left-color: #0891b2; }
+  section.card.c4 { border-left-color: #d97706; }
+  section.card.c5 { border-left-color: #dc2626; }
+  section.card.c6 { border-left-color: #059669; }
+  section.card.c7 { border-left-color: #4f46e5; }
+  .eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 700; color: #6b7280; }
+  h2 { margin: 6px 0 12px; font-size: 20px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre { background: #1e1e2e; color: #e8e8f0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .anim { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .anim h3 { margin: 0 0 4px; font-size: 16px; }
+  .anim .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .step { display: flex; gap: 12px; background: #fff; border: 1px solid #e8e6f2; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .step .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #4c1d95; color: #fff; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; }
+  .step .lab { font-weight: 700; font-size: 14px; }
+  .step .txt { font-size: 14px; color: #333; }
+  .step .ro { display: inline-block; margin-top: 4px; font-family: monospace; font-size: 12px; background: #f1f0f8; border-radius: 6px; padding: 1px 8px; color: #4c1d95; }
+  .takeaways { background: #fffbeb; border: 1px solid #f5d98b; }
+  .quiz { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .quiz .opt { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .quiz .opt.right { border-color: #22c55e; background: #f0fdf4; }
+  .quiz .exp { margin-top: 10px; font-size: 14px; background: #fff; border-radius: 8px; padding: 10px 12px; }
+  .sources { font-size: 14px; }
+  .sources li { margin-bottom: 14px; }
+  .sources a { color: #1d4ed8; }
+  .sources .b { color: #6b7280; font-size: 13px; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: #9ca3af; }
+  header { padding-right: 66px; }
+  .navbtn { position: fixed; top: 14px; right: 14px; z-index: 100; width: 40px; height: 40px; border-radius: 50%; border: none; background: #fff; color: #1e1b4b; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .navoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 101; display: none; }
+  .navoverlay.open { display: block; }
+  .navdrawer { position: fixed; top: 0; right: 0; width: min(320px, 85vw); height: 100%; background: #fff; z-index: 102; transform: translateX(100%); transition: transform .25s ease; overflow-y: auto; padding: 20px; box-shadow: -2px 0 12px rgba(0,0,0,.2); }
+  .navdrawer.open { transform: translateX(0); }
+  .navdrawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .nd-close { position: absolute; top: 12px; right: 14px; border: none; background: none; font-size: 22px; cursor: pointer; color: #666; }
+  .nd-item { display: block; text-decoration: none; color: inherit; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+  .nd-item.cur { border-color: #4c1d95; background: #f5f3ff; }
+  .nd-day { font-size: 12px; color: #6b7280; font-weight: 700; letter-spacing: 1px; }
+  .nd-title { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .nd-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .nd-home { display: block; margin-top: 14px; font-size: 14px; color: #1d4ed8; text-decoration: none; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+
+  .visual { background: #f8f7ff; border: 1px solid #e4e1f5; border-radius: 12px; padding: 16px; margin-top: 14px; }
+  .visual h3 { margin: 0 0 4px; font-size: 16px; }
+  .visual .cap { font-size: 12px; color: #6b7280; margin-bottom: 12px; }
+  .vbar { margin-bottom: 10px; }
+  .vbar .vlab { font-size: 14px; font-weight: 700; }
+  .vbar .vval { font-size: 13px; color: #4c1d95; font-weight: 700; }
+  .vbar .vtrack { background: #e8e6f2; border-radius: 6px; height: 14px; margin-top: 4px; }
+  .vbar .vfill { background: linear-gradient(90deg, #1e1b4b, #7c3aed); border-radius: 6px; height: 14px; }
+  .vflow { list-style: none; margin: 0; padding: 0; }
+  .vflow li { background: #fff; border: 1px solid #e8e6f2; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; }
+  .vflow li + .varrow { text-align: center; color: #9ca3af; font-size: 14px; margin: -2px 0 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">AI AGENTS 深入学习 · 第 31 天</div>
+  <h1>模型编辑：不用重训，直接改模型脑子里的一个知识点</h1>
+  <p class="thesis">事实存在模型权重里，会过期；重训太贵、微调动全身。模型编辑像动手术：先定位知识住在哪一层，再把一条事实直接写进权重——不用梯度、不用重训。</p>
+  <div class="meta">2026-12-01 · 约 18 分钟</div>
+</header>
+
+<main>
+<section class="card">
+  <div class="eyebrow">01 为什么要改权重</div>
+  <h2>事实会过期：重训太贵，微调动全身</h2>
+  <p>模型出厂那天，知识就开始过期：首相换人、公司改名、产品涨价。想改有三条路：重训——贵到没法为一条事实跑一次；微调——几条新事实的梯度会顺带改动不相关的权重，牵一发动全身；RAG——外挂一张纸条，模型本体还是旧的。</p>
+  <p>第四条路是模型编辑：直接改权重里存的那条事实，像给数据库做一次 UPDATE，不动别的行。代价是先要回答一个问题：知识到底住在哪？后端类比：改一行配置要先找到配置项在哪个文件、哪一行，改错了地方，服务起不来。</p>
+  <ul>
+    <li>重训贵、微调动全身、RAG 不改本体。</li>
+    <li>编辑 = 定点改一条权重里的事实。</li>
+    <li>前提是先定位：知识到底住在哪。</li>
+  </ul>
+</section>
+
+<section class="card c2">
+  <div class="eyebrow">02 知识住在哪</div>
+  <h2>因果追踪：弄坏再恢复，定位到中间层 MLP</h2>
+  <p>ROME 的第一步不是改，是找。做法叫因果追踪：先让模型正常跑一遍，记下它答对时每个位置的激活；再往主语的 token 上加高斯噪声，把答案弄坏；然后逐个把某个位置、某一层的激活恢复成干净值，看答案回来多少。恢复得越多，那个位置就越关键。</p>
+  <p>在 GPT-2 XL 上测 1000 条事实：干净时正确答案的概率平均 27.0%，弄坏主语后掉到 8.47%。恢复中间层（第 15 层）主语最后一个 token 的状态，恢复效果最强，平均间接效应 8.7%。再分开看：同一位置上 MLP 的贡献是 6.6%，注意力只有 1.6%。结论是两段式：中间层 MLP 在主语最后一个 token 处把事实“想起来”，上层注意力再把它搬到最后位置去输出。</p>
+  <ul>
+    <li>干净 27.0% → 弄坏 8.47%。</li>
+    <li>第 15 层主语末 token 恢复最强（8.7%）。</li>
+    <li>MLP 6.6% vs 注意力 1.6%。</li>
+  </ul>
+  <div class="anim"><h3>动画：因果追踪：弄坏再恢复，找到知识住在哪</h3><div class="cap">机制示意，不是真实模型行为：数字是论文实测的平均值，恢复过程是示意，真实追踪逐个恢复每个位置的状态。</div><div class="step"><div class="n">1</div><div><div class="lab">干净运行</div><div class="txt">先让模型正常回答：埃菲尔铁塔在哪？正确答案巴黎的概率平均 27.0%。</div><div class="ro">巴黎 27.0%</div></div></div><div class="step"><div class="n">2</div><div><div class="lab">加噪弄坏</div><div class="txt">往主语的 token 上加高斯噪声，把答案弄坏：巴黎的概率掉到 8.47%。</div><div class="ro">巴黎 8.47%</div></div></div><div class="step"><div class="n">3</div><div><div class="lab">逐个恢复</div><div class="txt">逐个把某个位置、某一层的激活恢复成干净值，看答案回来多少。</div><div class="ro">逐层试</div></div></div><div class="step"><div class="n">4</div><div><div class="lab">中间层峰值</div><div class="txt">第 15 层、主语最后一个 token 处恢复最强：平均间接效应 8.7%。</div><div class="ro">恢复 8.7%</div></div></div><div class="step"><div class="n">5</div><div><div class="lab">MLP 还是注意力</div><div class="txt">同一位置上，MLP 的贡献 6.6%，注意力只有 1.6%——是 MLP 在召回事实。</div><div class="ro">MLP 主导</div></div></div><div class="step"><div class="n">6</div><div><div class="lab">结论</div><div class="txt">事实的召回发生在中间层 MLP；上层注意力只负责把结果搬到最后位置去输出。</div><div class="ro">两段式</div></div></div></div>
+</section>
+
+<section class="card c3">
+  <div class="eyebrow">03 怎么改：键值记忆</div>
+  <h2>MLP 是一本键值记忆，改就是换一张值</h2>
+  <p>为什么偏偏是 MLP？因为 MLP 的输出矩阵可以看成一张键值表：输入是主语的表示 k（钥匙），输出是属性的表示 v（值），矩阵 W 就是“用 k 查出 v”的那张表。模型回答“埃菲尔铁塔在哪”，本质是拿“埃菲尔铁塔”这把钥匙去中间层 MLP 里查“巴黎”这个值。</p>
+  <p>ROME 的改法就是换一张值：算出新事实对应的钥匙 k*（主语在那一层的表示，取多个随机前缀的平均，让编辑在不同说法下都生效），再算出想要的新值 v*，然后解一个带约束的最小二乘——新钥匙必须查出新值，旧钥匙的答案尽量不动。解是闭式公式，一次秩一更新写进矩阵，不用梯度下降。GPT-2 XL 上改第 18 层，一次编辑约 2 秒。</p>
+  <ul>
+    <li>MLP 输出矩阵 = 键值表。</li>
+    <li>k 是主语表示，v 是属性表示。</li>
+    <li>秩一更新 = 解方程直接写，不跑梯度。</li>
+  </ul>
+  <div class="anim"><h3>动画：ROME：给键值表换一张值</h3><div class="cap">机制示意，不是真实模型行为：钥匙与值的向量是示意，真实写入是一次矩阵秩一更新。</div><div class="step"><div class="n">1</div><div><div class="lab">旧的键值表</div><div class="txt">中间层 MLP 是一张键值表：钥匙是主语的表示，值是属性的表示。</div><div class="ro">旧值：巴黎</div></div></div><div class="step"><div class="n">2</div><div><div class="lab">新事实</div><div class="txt">要改的事实：埃菲尔铁塔在罗马。先算新钥匙 k*：主语在那一层的表示。</div><div class="ro">新值：罗马</div></div></div><div class="step"><div class="n">3</div><div><div class="lab">算新值 v*</div><div class="txt">再算出想要的新值 v*：让模型在 k* 处输出罗马的那组向量。</div><div class="ro">目标值已算好</div></div></div><div class="step"><div class="n">4</div><div><div class="lab">带约束求解</div><div class="txt">解一个带约束的最小二乘：新钥匙必须查出新值，旧钥匙的答案尽量不动。</div><div class="ro">闭式求解</div></div></div><div class="step"><div class="n">5</div><div><div class="lab">秩一写入</div><div class="txt">解是闭式公式，一次秩一更新写进矩阵。不用梯度下降，约 2 秒改一条。</div><div class="ro">写入完成</div></div></div><div class="step"><div class="n">6</div><div><div class="lab">改后验证</div><div class="txt">再问埃菲尔铁塔在哪，模型答罗马；问别的主语，答案不受影响。</div><div class="ro">改对且没改坏</div></div></div></div>
+</section>
+
+<section class="card c4">
+  <div class="eyebrow">04 ROME 实测</div>
+  <h2>改一条，准不准：三关都要过</h2>
+  <p>编辑要过三关：efficacy——改完直接问，答对新答案了吗；generalization——换个说法问，还答对吗；specificity——问别的主语、别的事，别被带偏。三关都要过，单关高分不算数。</p>
+  <p>CounterFact 是 21,919 条反事实断言的考场：ROME 在 GPT-2 XL 上综合 89.2，GPT-J（6B）上 91.5；微调和超网络方法要么换说法就垮，要么殃及邻近事实。zsRE 上 10,000 条问答，ROME 的 efficacy 做到 99.8%。一句话：改一条事实，ROME 又准又稳。</p>
+  <ul>
+    <li>三关：改对、换说法也对、别的不受影响。</li>
+    <li>CounterFact 上 GPT-J 综合 91.5。</li>
+    <li>zsRE 上 efficacy 99.8%。</li>
+  </ul>
+</section>
+
+<section class="card c5">
+  <div class="eyebrow">05 从一条到一万条</div>
+  <h2>MEMIT：把一万条记忆分摊到多层</h2>
+  <p>ROME 一次改一条，改多了就不行：在 zsRE 上一次改 10,000 条，ROME 的综合分只剩 2.6——每条编辑各自写矩阵，互相踩脚，specificity 直接归零。原因是单层、单次写入的容量就这么大。</p>
+  <p>MEMIT 把同一批记忆分摊到多个关键层：GPT-J 上改第 3–8 层，GPT-NeoX 上改第 6–10 层，每层只存一部分；再把 ROME 的单条求解换成批量最小二乘，一次算出所有新记忆的写入量。结果：GPT-J 上 10,000 条 CounterFact 编辑，综合 85.8（efficacy 98.9、generalization 88.6、specificity 73.7）；zsRE 10,000 条，efficacy 96.7、换说法 89.7。批量编辑这条路，MEMIT 比 ROME 高出一个量级。</p>
+  <ul>
+    <li>ROME 一次改 10,000 条，zsRE 综合只剩 2.6。</li>
+    <li>MEMIT 分摊到多层 + 批量求解。</li>
+    <li>GPT-J 上 10,000 条综合 85.8。</li>
+  </ul>
+  <div class="visual"><h3>编辑流水线：从一条事实到一万条</h3><div class="cap">定位关键层、分摊写入、一次批量求解：改一万条也不用跑一次梯度。</div><ol class="vflow"><li>因果追踪定位关键层</li><div class="varrow">↓</div><li>算钥匙 k* 与新值 v*</li><div class="varrow">↓</div><li>分摊到多个 MLP 层</li><div class="varrow">↓</div><li>批量最小二乘写入</li><div class="varrow">↓</div><li>一次改一万条事实</li></ol></div>
+</section>
+
+<section class="card c6">
+  <div class="eyebrow">06 改了存储，没改推理</div>
+  <h2>改了一个，推理没跟上：多跳直接崩掉</h2>
+  <p>会背新答案，不等于会用新答案。MQuAKE 考的是多跳问题：先把“埃菲尔铁塔在巴黎”改成“在罗马”，再问“埃菲尔铁塔所在城市的首都是哪里”——正确答案要跟着变。ROME 改过的 GPT-J，多跳准确率从编辑前的 43.4% 掉到 7.6%；MEMIT 也一样，从 40.5% 掉到 7.0%。</p>
+  <p>为什么？编辑只改了“存”的那一格，模型推理时取用知识的路径没跟着变——存和用比想象中更脱节。反例是 MeLLo：不改权重，把编辑过的事实存进外部记忆，推理时一步步拆问题、查记忆、自查，GPT-J 上做到 38.9%，配 GPT-3.5 做到 52.1%。结论很实际：要改事实本身，用编辑；要让推理链跟着变，靠外部记忆 + 检索。</p>
+  <ul>
+    <li>ROME 改后多跳 43.4% → 7.6%。</li>
+    <li>MEMIT 改后多跳 40.5% → 7.0%。</li>
+    <li>MeLLo 外部记忆 + 迭代自查做到 38.9% / 52.1%。</li>
+  </ul>
+</section>
+
+<section class="card c7">
+  <div class="eyebrow">07 边界与误区</div>
+  <h2>编辑不是万能：能改事实，改不了推理</h2>
+  <p>编辑有明确的适用面：它改的是“主语–关系–宾语”这样的方向性事实三元组，改不了技能（让模型会写 Rust）、改不了风格、也改不了价值观。超出这个形状的问题，别指望编辑兜底。</p>
+  <p>还有两条红线。第一，改多了会漏：MEMIT 改 10,000 条后 specificity 是 73.7，已经低于没改过的模型（83.5）——邻近事实开始被误伤。第二，编辑不是免费午餐：权重是共享的存储，写进去的新事实会挤占原来的容量；评估只看“改没改对”会高估，真正要看的是改完之后模型别的能力还剩多少。</p>
+  <ul>
+    <li>只改事实三元组，不改技能与风格。</li>
+    <li>10,000 条后 specificity 73.7，低于未编辑的 83.5。</li>
+    <li>评编辑要看“改对 + 没改坏”两边。</li>
+  </ul>
+</section>
+
+<section class="card takeaways">
+  <div class="eyebrow">要点回顾</div>
+  <h2>这课记住什么</h2>
+  <ul>
+    <li>事实会过期，重训贵、微调动全身，编辑是定点改一条权重里的事实。</li>
+    <li>因果追踪：弄坏主语、逐个恢复，定位到中间层 MLP 在主语最后一个 token 处召回事实。</li>
+    <li>MLP 输出矩阵是一张键值表：k 是主语表示，v 是属性表示。</li>
+    <li>ROME 解带约束的最小二乘，一次秩一更新写进矩阵，不跑梯度，约 2 秒改一条。</li>
+    <li>编辑过三关：改对、换说法也对、别的不受影响。</li>
+    <li>MEMIT 把记忆分摊到多个关键层 + 批量求解，一次改一万条，GPT-J 综合 85.8。</li>
+    <li>改了存储不等于改了推理：多跳准确率 43.4% → 7.6%，推理链要靠外部记忆。</li>
+    <li>编辑只改事实三元组；改多了会误伤邻近事实，评编辑要看“改对 + 没改坏”。</li>
+  </ul>
+</section>
+
+<section class="card quiz">
+  <div class="eyebrow">自测</div>
+  <h2>ROME 把“埃菲尔铁塔在巴黎”改成“在罗马”。随后问“埃菲尔铁塔所在城市的首都是哪里”，最可能发生什么？</h2>
+  <div class="opt right">A. 答出罗马，但推理到首都这一步大概率出错 ✓</div>
+  <div class="opt">B. 直接答巴黎，编辑根本没生效</div>
+  <div class="opt">C. 顺利答出罗马和意大利首都，全对</div>
+  <div class="opt">D. 模型拒绝回答，因为两个事实冲突</div>
+  <div class="exp"><b>解析：</b>MQuAKE 实测：ROME 改过的 GPT-J 单跳能答出新答案（罗马），但多跳准确率从编辑前的 43.4% 掉到 7.6%。编辑只改了“存”的那一格，推理链没跟着变——改事实靠编辑，让推理跟上要靠外部记忆。</div>
+</section>
+
+<section class="card sources">
+  <div class="eyebrow">证据</div>
+  <h2>论文与文章</h2>
+  <ul>
+    <li><a href="https://arxiv.org/abs/2202.05262">Locating and Editing Factual Associations in GPT</a>（Kevin Meng, David Bau, Alex Andonian, Yonatan Belinkov (MIT CSAIL / Northeastern)，NeurIPS 2022 2022）<br>支持：因果追踪：GPT-2 XL 上 1000 条事实，干净时正确答案概率 27.0%，弄坏主语后 8.47%；第 15 层主语末 token 恢复效应 8.7%，MLP 6.6% 对注意力 1.6%；ROME 在 CounterFact 上 GPT-2 XL 综合 89.2、GPT-J 91.5，GPT-2 XL 上一次编辑约 2 秒。<br><span class="b">边界：实验在 GPT-2 XL（1.5B）与 GPT-J（6B）上；结论是否适用于更大模型、以及事实以外的知识（技能、风格）未经验证；一次只改一条事实。</span></li>
+    <li><a href="https://arxiv.org/abs/2210.07229">Mass-Editing Memory in a Transformer</a>（Kevin Meng, Arnab Sen Sharma, Alex Andonian, Yonatan Belinkov, David Bau，ICLR 2023 2023）<br>支持：GPT-J 上一次改 10,000 条 CounterFact 编辑，综合 85.8（efficacy 98.9、generalization 88.6、specificity 73.7）；zsRE 10,000 条 efficacy 96.7、paraphrase 89.7；同等规模下 ROME 的 zsRE 综合只剩 2.6。<br><span class="b">边界：10,000 条后 specificity 73.7 已低于未编辑模型的 83.5，批量编辑仍有误伤；只覆盖方向性事实三元组。</span></li>
+    <li><a href="https://arxiv.org/abs/2305.14795">MQuAKE: Assessing Knowledge Editing in Language Models via Multi-Hop Questions</a>（Zexuan Zhong, Zhengxuan Wu, Christopher D. Manning, Christopher Potts, Danqi Chen (Princeton / Stanford)，EMNLP 2023 2023）<br>支持：ROME 改过的 GPT-J 多跳准确率从 43.4% 掉到 7.6%，MEMIT 从 40.5% 掉到 7.0%；对照方法 MeLLo（外部记忆 + 迭代自查）在 GPT-J 上 38.9%、GPT-3.5 上 52.1%。<br><span class="b">边界：评测用反事实编辑与 Wikidata 时间更新构造，真实生产中的编辑分布可能不同；MeLLo 的分数依赖外部检索器的质量。</span></li>
+  </ul>
+</section>
+</main>
+<footer>归档自学习应用 · 第 31 天 · 2026-12-01</footer>
+</div>
+<button class="navbtn" id="navbtn" aria-label="打开课程目录">☰</button>
+<div class="navoverlay" id="navoverlay"></div>
+<aside class="navdrawer" id="navdrawer" aria-label="课程目录">
+  <button class="nd-close" id="ndclose" aria-label="关闭目录">×</button>
+  <h3>课程目录</h3>
+  <a href="../briefs.html" style="display:block;background:#eef2ff;color:#1a3a8f;font-weight:700;border-radius:8px;padding:10px 12px;margin-bottom:12px;text-decoration:none;">AI 前沿速递 →</a>
+  <div id="ndlist"></div>
+  <a class="nd-home" id="ndhome" href="../index.html">← 回到首页</a>
+</aside>
+<script>
+(function(){
+  var btn = document.getElementById('navbtn');
+  var overlay = document.getElementById('navoverlay');
+  var drawer = document.getElementById('navdrawer');
+  var list = document.getElementById('ndlist');
+  var home = document.getElementById('ndhome');
+  var inLessons = /\/lessons\//.test(location.pathname);
+  var jsonUrl = inLessons ? '../lessons.json' : 'lessons.json';
+  var prefix = inLessons ? '' : 'lessons/';
+  home.href = inLessons ? '../index.html' : 'index.html';
+  function open(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function close(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', open);
+  document.getElementById('ndclose').addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  var cur = location.pathname.split('/').pop();
+  fetch(jsonUrl).then(function(r){ return r.json(); }).then(function(items){
+    list.innerHTML = '';
+    items.forEach(function(it){
+      var a = document.createElement('a');
+      a.className = 'nd-item' + (it.file === cur ? ' cur' : '');
+      a.href = prefix + it.file;
+      a.innerHTML = '<div class="nd-day">第 ' + it.day + ' 天</div><div class="nd-title">' + it.title + '</div><div class="nd-meta">' + it.date + ' · 约 ' + it.minutes + ' 分钟</div>';
+      list.appendChild(a);
+    });
+  }).catch(function(){
+    list.innerHTML = '<p style="font-size:14px;color:#666;">目录加载失败，请点“回到首页”查看全部课程。</p>';
+  });
+})();
+</script>
+</body>
+</html>
